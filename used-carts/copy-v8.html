@@ -1,0 +1,3199 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>copy v8</title></head>
+<body style="font-family:sans-serif;padding:20px"><button id="b" style="font-size:22px;padding:14px 26px">COPY HOME+DASH v8</button> <span id="m"></span>
+<textarea id="t" style="width:100%;height:70vh;margin-top:12px">Screens:
+  scrHome:
+    Properties:
+      Fill: =RGBA(13,31,23,1)
+      OnVisible: |-
+        =ClearCollect(colUnits, &#x27;แคตตาล็อกรถตามสภาพ – รถรายคัน&#x27;); If(IsBlank(varCat), Set(varCat, &quot;ทั้งหมด&quot;)); If(IsBlank(varOffer), Set(varOffer, &quot;all&quot;)); If(IsBlank(varSort), Set(varSort, &quot;report&quot;)); Set(varCanEdit, DataSourceInfo(&#x27;แคตตาล็อกรถตามสภาพ – รถรายคัน&#x27;, DataSourceInfo.EditPermission)); Set(varIsMgr, DataSourceInfo(&#x27;แคตตาล็อกรถตามสภาพ – รุ่นรถ&#x27;, DataSourceInfo.EditPermission)); ClearCollect(colRsv, Filter(&#x27;แคตตาล็อกรถตามสภาพ – การจอง&#x27;, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; || &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;))
+    Children:
+      - imgHomeHead:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 266, 370)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(19,41,31,1)
+            BorderColor: =RGBA(42,74,58,1)
+            BorderThickness: =0
+      - lblHomeTitle:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-620, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-220)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(36) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;แคตตาล็อกรถตามสภาพ&quot;
+            Size: |-
+              =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(238,245,240,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+      - lblHomeSub:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-620, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-220)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;Beyond Green · นับจากรถที่ CM ลงในระบบ&quot;
+            Size: |-
+              =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(157,184,169,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - imgRsvBtnBg:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-392, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-196)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(36) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(201,165,74,1)
+            BorderColor: =RGBA(201,165,74,1)
+            BorderThickness: =1
+            RadiusTopLeft: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblHomeRsvBtn:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-392, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-196)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(36) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;🔒 การจอง&quot; &amp; With({p: CountRows(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;))}, If(varIsMgr &amp;&amp; p &gt; 0, &quot; (รออนุมัติ &quot; &amp; p &amp; &quot;)&quot;, &quot;&quot;))
+            Size: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(26,20,5,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+            Align: =Align.Center
+            OnSelect: =Navigate(scrRsv, ScreenTransition.Cover)
+      - imgCMBtnBg:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-196) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 14, 56)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(36) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(127,209,155,1)
+            BorderColor: =RGBA(127,209,155,1)
+            BorderThickness: =1
+            RadiusTopLeft: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Visible: =varCanEdit
+      - lblHomeCMBtn:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-196) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 14, 56)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(36) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;📷 CM ลงข้อมูล&quot;
+            Size: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(13,31,23,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+            Align: =Align.Center
+            Visible: =varCanEdit
+            OnSelect: =Set(varUnit, Blank()); NewForm(frmUnit); Navigate(scrCMUnit, ScreenTransition.Cover)
+      - imgDashBtnBg:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-588) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(36) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: |-
+              =RGBA(24,51,38,1)
+            BorderColor: |-
+              =RGBA(127,209,155,1)
+            BorderThickness: |-
+              =1
+            RadiusTopLeft: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Visible: |-
+              =Parent.Width &gt;= 900
+      - lblHomeDashBtn:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-588, 20)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 14, 74)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 176, 260)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 36, 24)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =If(Parent.Width &gt;= 900, &quot;📊 แดชบอร์ด&quot;, &quot;📊 ดูแดชบอร์ด ›&quot;)
+            Size: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: |-
+              =RGBA(127,209,155,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: |-
+              =FontWeight.Bold
+            Align: |-
+              =If(Parent.Width &gt;= 900, Align.Center, Align.Left)
+            OnSelect: |-
+              =Navigate(scrDash, ScreenTransition.Cover)
+      - imgKpiAvail:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(20 + 0 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 82, 100)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(72) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(13,31,23,1)
+            BorderColor: =RGBA(42,74,58,1)
+            BorderThickness: =1
+            RadiusTopLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblKpiAvailN:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 0 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 90, 108)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value = &quot;พร้อมส่งมอบ&quot;) - Coalesce(Sum(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0), &quot;#,##0&quot;)
+            Size: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(127,209,155,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+      - lblKpiAvailT:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 0 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 124, 142)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;คัน ขาย/เช่าได้&quot;
+            Size: |-
+              =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(157,184,169,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - imgKpiPO:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(20 + 1 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 82, 100)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(72) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(13,31,23,1)
+            BorderColor: =RGBA(42,74,58,1)
+            BorderThickness: =1
+            RadiusTopLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblKpiPON:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 1 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 90, 108)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value = &quot;รอซ่อม/เตรียมรถ&quot;), &quot;#,##0&quot;)
+            Size: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(238,245,240,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+      - lblKpiPOT:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 1 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 124, 142)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;คัน รอซ่อม/เตรียมรถ&quot;
+            Size: |-
+              =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(157,184,169,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - imgKpiAll:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(20 + 2 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 82, 100)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(72) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(13,31,23,1)
+            BorderColor: =RGBA(42,74,58,1)
+            BorderThickness: =1
+            RadiusTopLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblKpiAllN:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 2 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 90, 108)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;), &quot;#,##0&quot;)
+            Size: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(238,245,240,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+      - lblKpiAllT:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 2 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 124, 142)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;คัน ลงในระบบแล้ว&quot;
+            Size: |-
+              =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(157,184,169,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - imgKpiRsv:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(20 + 3 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 82, 100)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(72) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: =RGBA(13,31,23,1)
+            BorderColor: =RGBA(42,74,58,1)
+            BorderThickness: =1
+            RadiusTopLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblKpiRsvN:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 3 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 90, 108)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =Text(Coalesce(Sum(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0), &quot;#,##0&quot;)
+            Size: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(201,165,74,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: =FontWeight.Bold
+      - lblKpiRsvT:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =(20 + 3 * (((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 124, 142)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 40 - 30) / 4 - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;คัน กำลังจอง&quot;
+            Size: |-
+              =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(157,184,169,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - txtSearch:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: |-
+              =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 168, 184)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 320, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-40)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(44) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Default: |-
+              =&quot;&quot;
+            HintText: |-
+              =&quot;🔎 ค้นหารุ่น เช่น Precedent&quot;
+            Size: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: =RGBA(238,245,240,1)
+            Fill: =RGBA(13,31,23,1)
+            BorderColor: =RGBA(42,74,58,1)
+            BorderThickness: =1
+            HoverFill: =RGBA(13,31,23,1)
+            PressedFill: =RGBA(13,31,23,1)
+            FocusedBorderColor: =RGBA(127,209,155,1)
+            RadiusTopLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingLeft: |-
+              =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - galCats:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            X: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 352, 17)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 166, 236)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-369, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-34)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 42, 84)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Items: |-
+              =Table({t:&quot;ทั้งหมด&quot;},{t:&quot;2 ที่นั่ง&quot;},{t:&quot;4 ที่นั่ง&quot;},{t:&quot;6–8 ที่นั่ง&quot;},{t:&quot;อเนกประสงค์/บรรทุก&quot;},{t:&quot;อื่นๆ&quot;})
+            WrapCount: |-
+              =If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 6, 3)
+            TemplateSize: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            TemplatePadding: |-
+              =(3) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            ShowScrollbar: =false
+          Children:
+            - imgCatBg:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: =If(varCat = ThisItem.t, RGBA(127,209,155,0.14), RGBA(13,31,23,1))
+                  BorderColor: =If(varCat = ThisItem.t, RGBA(127,209,155,1), RGBA(42,74,58,1))
+                  BorderThickness: =1
+                  RadiusTopLeft: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblCat:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: =ThisItem.t
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =If(varCat = ThisItem.t, RGBA(127,209,155,1), RGBA(157,184,169,1))
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Align: =Align.Center
+                  OnSelect: =Set(varCat, ThisItem.t)
+      - galOffer:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            X: |-
+              =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 216, 322)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 480, ((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-34)*0.58)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Items: |-
+              =Table({t:&quot;ขาย+เช่า ทั้งหมด&quot;,k:&quot;all&quot;},{t:&quot;ขายได้&quot;,k:&quot;sale&quot;},{t:&quot;เช่าได้&quot;,k:&quot;rent&quot;})
+            WrapCount: |-
+              =3
+            TemplateSize: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            TemplatePadding: |-
+              =(3) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            ShowScrollbar: =false
+          Children:
+            - imgOfferBg:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: =If(varOffer = ThisItem.k, RGBA(127,209,155,0.14), RGBA(13,31,23,1))
+                  BorderColor: =If(varOffer = ThisItem.k, RGBA(127,209,155,1), RGBA(42,74,58,1))
+                  BorderThickness: =1
+                  RadiusTopLeft: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblOffer:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: =ThisItem.t
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =If(varOffer = ThisItem.k, RGBA(127,209,155,1), RGBA(157,184,169,1))
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Align: =Align.Center
+                  OnSelect: =Set(varOffer, ThisItem.k)
+      - galSort:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            X: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-17-340, 17+((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-34)*0.6)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 216, 322)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 340, ((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-34)*0.4)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Items: |-
+              =Table({t:&quot;เรียงตามรายงาน&quot;,k:&quot;report&quot;},{t:&quot;คงเหลือมากสุด&quot;,k:&quot;avail&quot;})
+            WrapCount: |-
+              =2
+            TemplateSize: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            TemplatePadding: |-
+              =(3) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            ShowScrollbar: =false
+          Children:
+            - imgSortBg:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: =If(varSort = ThisItem.k, RGBA(127,209,155,0.14), RGBA(13,31,23,1))
+                  BorderColor: =If(varSort = ThisItem.k, RGBA(127,209,155,1), RGBA(42,74,58,1))
+                  BorderThickness: =1
+                  RadiusTopLeft: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(17) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblSort:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: =ThisItem.t
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =If(varSort = ThisItem.k, RGBA(127,209,155,1), RGBA(157,184,169,1))
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Align: =Align.Center
+                  OnSelect: =Set(varSort, ThisItem.k)
+      - galModels:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            X: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, 274, 378)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, (Parent.Height / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-274, (Parent.Height / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-378)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Items: |-
+              =With({src: Filter(&#x27;แคตตาล็อกรถตามสภาพ – รุ่นรถ&#x27;, &#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ยังไม่เปิด&quot; &amp;&amp; (varCat = &quot;ทั้งหมด&quot; || &#x27;หมวด&#x27;.Value = varCat) &amp;&amp; (varOffer = &quot;all&quot; || (varOffer = &quot;sale&quot; &amp;&amp; &#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;เช่าเท่านั้น&quot;) || (varOffer = &quot;rent&quot; &amp;&amp; &#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ขายเท่านั้น&quot;)) &amp;&amp; (IsBlank(txtSearch.Text) || txtSearch.Text in Title))}, If(varSort = &quot;avail&quot;, Sort(src As m, CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;พร้อมส่งมอบ&quot;), SortOrder.Descending), src))
+            WrapCount: |-
+              =Max(2, RoundDown(((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 24) / 330, 0))
+            TemplateSize: |-
+              =(428) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            TemplatePadding: |-
+              =(6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            ShowScrollbar: =false
+          Children:
+            - lblCardBg:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: =RGBA(24,51,38,1)
+                  BorderColor: =RGBA(42,74,58,1)
+                  BorderThickness: =1
+                  RadiusTopLeft: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  OnSelect: =Set(varModel, ThisItem); Navigate(scrModel, ScreenTransition.Cover)
+            - imgCard:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(1) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(1) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-2) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(200) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: =ThisItem.&#x27;รูปรุ่น&#x27;.Large
+                  ImagePosition: =ImagePosition.Fill
+                  Fill: =RGBA(15,36,25,1)
+                  RadiusTopLeft: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  OnSelect: =Set(varModel, ThisItem); Navigate(scrModel, ScreenTransition.Cover)
+            - lblNoImg:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(80) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(44) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;🛒&quot; &amp; Char(10) &amp; &quot;ยังไม่มีรูป&quot;
+                  Size: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Align: =Align.Center
+                  Visible: =IsBlank(ThisItem.&#x27;รูปรุ่น&#x27;.Large)
+                  OnSelect: =Set(varModel, ThisItem); Navigate(scrModel, ScreenTransition.Cover)
+            - lblCardName:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(214) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(26) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: =Upper(ThisItem.Title)
+                  Size: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: =FontWeight.Bold
+                  OnSelect: =Set(varModel, ThisItem); Navigate(scrModel, ScreenTransition.Cover)
+            - lblCardCat:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(242) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =ThisItem.&#x27;หมวด&#x27;.Value &amp; &quot; · ลงข้อมูล &quot; &amp; CountIf(colUnits, &#x27;รุ่น&#x27;.Id = ThisItem.ID &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;) &amp; &quot; คัน&quot; &amp; With({r: Coalesce(Sum(Filter(colRsv, &#x27;รุ่น&#x27;.Id = ThisItem.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0)}, If(r &gt; 0, &quot; · 🔒 จอง &quot; &amp; r &amp; &quot; คัน&quot;, &quot;&quot;))
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblCardAvail:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(266) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, &#x27;รุ่น&#x27;.Id = ThisItem.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;พร้อมส่งมอบ&quot;) - Coalesce(Sum(Filter(colRsv, &#x27;รุ่น&#x27;.Id = ThisItem.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0), &quot;#,##0&quot;)
+                  Size: |-
+                    =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(127,209,155,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: =FontWeight.Bold
+            - lblCardAvailT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + Len(lblCardAvail.Text) * 17 + 6) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(280) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-120) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คันพร้อมขาย/เช่า&quot;
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblTagSale:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(314) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(62) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(26) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;ขายได้&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(201,165,74,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: =FontWeight.Bold
+                  Align: =Align.Center
+                  Fill: =RGBA(201,165,74,0.16)
+                  Visible: |-
+                    =ThisItem.&#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;เช่าเท่านั้น&quot;
+            - lblTagRent:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(If(ThisItem.&#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;เช่าเท่านั้น&quot;, 84, 16)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(314) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(62) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(26) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;เช่าได้&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(108,182,232,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: =FontWeight.Bold
+                  Align: =Align.Center
+                  Fill: =RGBA(108,182,232,0.16)
+                  Visible: |-
+                    =ThisItem.&#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ขายเท่านั้น&quot;
+            - lblTagPark:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + If(ThisItem.&#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;เช่าเท่านั้น&quot;, 68, 0) + If(ThisItem.&#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ขายเท่านั้น&quot;, 68, 0)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(314) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(96) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(26) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;ฝากจอด &quot; &amp; CountIf(colUnits, &#x27;รุ่น&#x27;.Id = ThisItem.ID &amp;&amp; &#x27;จัดเก็บที่&#x27;.Value = &quot;รถฝากจอด&quot; &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;)
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Align: =Align.Center
+                  Fill: =RGBA(255,255,255,0.06)
+                  Visible: =CountIf(colUnits, &#x27;รุ่น&#x27;.Id = ThisItem.ID &amp;&amp; &#x27;จัดเก็บที่&#x27;.Value = &quot;รถฝากจอด&quot; &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;) &gt; 0
+            - imgCardLine:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(352) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(1) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: =RGBA(42,74,58,1)
+                  BorderThickness: =0
+            - lblPriceK:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(362) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(100) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;ราคาขาย&quot;
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblCardPrice:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(110) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(362) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-126) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =If(ThisItem.&#x27;เปิดให้&#x27;.Value = &quot;เช่าเท่านั้น&quot;, &quot;–&quot;, If(IsBlank(ThisItem.&#x27;ราคาขายต่ำสุด (บาท)&#x27;), &quot;สอบถามราคา&quot;, &quot;฿&quot; &amp; Text(ThisItem.&#x27;ราคาขายต่ำสุด (บาท)&#x27;, &quot;#,##0&quot;) &amp; If(ThisItem.&#x27;ราคาขายสูงสุด (บาท)&#x27; &gt; ThisItem.&#x27;ราคาขายต่ำสุด (บาท)&#x27;, &quot; – ฿&quot; &amp; Text(ThisItem.&#x27;ราคาขายสูงสุด (บาท)&#x27;, &quot;#,##0&quot;), &quot;&quot;)))
+                  Size: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: =FontWeight.Bold
+                  Align: =Align.Right
+            - lblRentK:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(388) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(100) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;ค่าเช่า&quot;
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblRentV:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(110) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(388) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))-126) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =If(ThisItem.&#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ขายเท่านั้น&quot;, &quot;เซลล์เสนอตามเรตเช่า&quot;, &quot;–&quot;)
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Align: =Align.Right
+                  Italic: =true
+  scrDash:
+    Properties:
+      Fill: =RGBA(13,31,23,1)
+      OnVisible: |-
+        =ClearCollect(colUnits, &#x27;แคตตาล็อกรถตามสภาพ – รถรายคัน&#x27;); ClearCollect(colRsv, Filter(&#x27;แคตตาล็อกรถตามสภาพ – การจอง&#x27;, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; || &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;)); ClearCollect(colDStatus, ForAll(Table({k: &quot;พร้อมส่งมอบ&quot;, c: RGBA(127,209,155,1)}, {k: &quot;รอซ่อม/เตรียมรถ&quot;, c: RGBA(232,162,92,1)}, {k: &quot;จองแล้ว&quot;, c: RGBA(201,165,74,1)}, {k: &quot;ขาย/ปล่อยเช่าแล้ว&quot;, c: RGBA(157,184,169,1)}) As s, {k: s.k, c: s.c, n: CountIf(colUnits, &#x27;สถานะ&#x27;.Value = s.k)})); ClearCollect(colDLoc, ForAll(Table({k: &quot;คลัง (สำนักงาน)&quot;}, {k: &quot;รถฝากจอด&quot;}, {k: &quot;Global House&quot;}, {k: &quot;สาขาภูเก็ต&quot;}, {k: &quot;สาขาสมุย&quot;}, {k: &quot;สาขาหาดใหญ่&quot;}, {k: &quot;สาขากระบี่&quot;}, {k: &quot;อื่นๆ&quot;}) As s, {k: s.k, n: CountIf(colUnits, &#x27;จัดเก็บที่&#x27;.Value = s.k &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;)})); ClearCollect(colDModels, Sort(ForAll(Filter(&#x27;แคตตาล็อกรถตามสภาพ – รุ่นรถ&#x27;, &#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ยังไม่เปิด&quot;) As m, {name: m.Title, tot: CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;), rd: CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;พร้อมส่งมอบ&quot;), fx: CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;รอซ่อม/เตรียมรถ&quot;), rs: Coalesce(Sum(Filter(colRsv, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0)}), tot, SortOrder.Descending)); ClearCollect(colDSales, Sort(ForAll(Distinct(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now() || &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;), &#x27;เซลล์ผู้จอง&#x27;) As d, {name: d.Value, q: Coalesce(Sum(Filter(colRsv, &#x27;เซลล์ผู้จอง&#x27; = d.Value &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0), lots: CountRows(Filter(colRsv, &#x27;เซลล์ผู้จอง&#x27; = d.Value &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now())), pend: CountRows(Filter(colRsv, &#x27;เซลล์ผู้จอง&#x27; = d.Value &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;))}), q, SortOrder.Descending)); ClearCollect(colDExp, Sort(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now() &amp;&amp; &#x27;หมดอายุ&#x27; &lt; DateAdd(Now(), 2, TimeUnit.Days)), &#x27;หมดอายุ&#x27;, SortOrder.Ascending)); Set(varDashAt, Now())
+    Children:
+      - imgDashTop:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: |-
+              =RGBA(19,41,31,1)
+            BorderColor: |-
+              =Color.Transparent
+            BorderThickness: |-
+              =0
+            RadiusTopLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblDashBack:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =((((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)))) / 2) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;‹ กลับ&quot;
+            Size: |-
+              =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: |-
+              =RGBA(127,209,155,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            OnSelect: |-
+              =Back()
+      - lblDashTitle:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =((((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)))) / 2) + 100) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) - 330) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;📊 แดชบอร์ด&quot;
+            Size: |-
+              =(18) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: |-
+              =RGBA(238,245,240,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: |-
+              =FontWeight.Bold
+      - imgDashRefBg:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =((((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)))) / 2) + If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) - 216) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(200) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Image: |-
+              =&quot;&quot;
+            Fill: |-
+              =RGBA(24,51,38,1)
+            BorderColor: |-
+              =RGBA(42,74,58,1)
+            BorderThickness: |-
+              =1
+            RadiusTopLeft: |-
+              =(21) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusTopRight: |-
+              =(21) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomLeft: |-
+              =(21) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            RadiusBottomRight: |-
+              =(21) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+      - lblDashRefresh:
+          Control: Label@2.5.1
+          Properties:
+            X: |-
+              =((((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)))) / 2) + If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) - 216) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(24) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(200) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =(42) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Text: |-
+              =&quot;↻ อัปเดตข้อมูล&quot;
+            Size: |-
+              =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Color: |-
+              =RGBA(127,209,155,1)
+            PaddingLeft: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingRight: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingTop: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            PaddingBottom: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            FontWeight: |-
+              =FontWeight.Bold
+            Align: |-
+              =Align.Center
+            OnSelect: |-
+              =ClearCollect(colUnits, &#x27;แคตตาล็อกรถตามสภาพ – รถรายคัน&#x27;); ClearCollect(colRsv, Filter(&#x27;แคตตาล็อกรถตามสภาพ – การจอง&#x27;, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; || &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;)); ClearCollect(colDStatus, ForAll(Table({k: &quot;พร้อมส่งมอบ&quot;, c: RGBA(127,209,155,1)}, {k: &quot;รอซ่อม/เตรียมรถ&quot;, c: RGBA(232,162,92,1)}, {k: &quot;จองแล้ว&quot;, c: RGBA(201,165,74,1)}, {k: &quot;ขาย/ปล่อยเช่าแล้ว&quot;, c: RGBA(157,184,169,1)}) As s, {k: s.k, c: s.c, n: CountIf(colUnits, &#x27;สถานะ&#x27;.Value = s.k)})); ClearCollect(colDLoc, ForAll(Table({k: &quot;คลัง (สำนักงาน)&quot;}, {k: &quot;รถฝากจอด&quot;}, {k: &quot;Global House&quot;}, {k: &quot;สาขาภูเก็ต&quot;}, {k: &quot;สาขาสมุย&quot;}, {k: &quot;สาขาหาดใหญ่&quot;}, {k: &quot;สาขากระบี่&quot;}, {k: &quot;อื่นๆ&quot;}) As s, {k: s.k, n: CountIf(colUnits, &#x27;จัดเก็บที่&#x27;.Value = s.k &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;)})); ClearCollect(colDModels, Sort(ForAll(Filter(&#x27;แคตตาล็อกรถตามสภาพ – รุ่นรถ&#x27;, &#x27;เปิดให้&#x27;.Value &lt;&gt; &quot;ยังไม่เปิด&quot;) As m, {name: m.Title, tot: CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;), rd: CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;พร้อมส่งมอบ&quot;), fx: CountIf(colUnits, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;รอซ่อม/เตรียมรถ&quot;), rs: Coalesce(Sum(Filter(colRsv, &#x27;รุ่น&#x27;.Id = m.ID &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0)}), tot, SortOrder.Descending)); ClearCollect(colDSales, Sort(ForAll(Distinct(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now() || &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;), &#x27;เซลล์ผู้จอง&#x27;) As d, {name: d.Value, q: Coalesce(Sum(Filter(colRsv, &#x27;เซลล์ผู้จอง&#x27; = d.Value &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0), lots: CountRows(Filter(colRsv, &#x27;เซลล์ผู้จอง&#x27; = d.Value &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now())), pend: CountRows(Filter(colRsv, &#x27;เซลล์ผู้จอง&#x27; = d.Value &amp;&amp; &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;))}), q, SortOrder.Descending)); ClearCollect(colDExp, Sort(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now() &amp;&amp; &#x27;หมดอายุ&#x27; &lt; DateAdd(Now(), 2, TimeUnit.Days)), &#x27;หมดอายุ&#x27;, SortOrder.Ascending)); Set(varDashAt, Now())
+      - galDash:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            X: |-
+              =((((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)))) / 2)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Y: |-
+              =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Width: |-
+              =(If((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) &gt;= 900, Min((Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)), 1100), (Parent.Width / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Height: |-
+              =((Parent.Height / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            Items: |-
+              =[1]
+            TemplateSize: |-
+              =(2730) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            TemplatePadding: |-
+              =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            ShowScrollbar: |-
+              =true
+          Children:
+            - lblDashAt:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(26) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;นับจากรถที่ CM ลงในระบบ · อัปเดตล่าสุด &quot; &amp; Text(varDashAt, &quot;dd/mm/yyyy hh:mm&quot;)
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDKTot:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 0 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDKTotN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 0 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDKTotT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 0 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(92) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน ลงในระบบ (ยังไม่ขาย)&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDKRd:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 1 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDKRdN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 1 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value = &quot;พร้อมส่งมอบ&quot;), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(127,209,155,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDKRdT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 1 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(92) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน พร้อมส่งมอบ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDKRs:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 2 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDKRsN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 2 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(Coalesce(Sum(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;จองอยู่&quot; &amp;&amp; &#x27;หมดอายุ&#x27; &gt; Now()), &#x27;จำนวนคัน&#x27;), 0), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(201,165,74,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDKRsT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 2 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(92) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน กำลังจอง&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDKFx:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 3 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDKFxN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 3 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value = &quot;รอซ่อม/เตรียมรถ&quot;), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(232,162,92,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDKFxT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 3 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(92) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน รอซ่อม/เตรียมรถ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDKSd:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 4 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDKSdN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 4 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(50) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, &#x27;สถานะ&#x27;.Value = &quot;ขาย/ปล่อยเช่าแล้ว&quot;), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDKSdT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 4 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(92) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 40) / 5 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน ขาย/ปล่อยเช่าแล้ว&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDH1:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(150) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;1. สรุปตามสถานะ&quot;
+                  Size: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - galDStatus:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(190) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Items: |-
+                    =colDStatus
+                  TemplateSize: |-
+                    =(44) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  TemplatePadding: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  ShowScrollbar: |-
+                    =false
+                Children:
+                  - lblDSK:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =(200) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.k
+                        Size: |-
+                          =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - imgDSBg:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(220) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 310) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =RGBA(13,31,23,1)
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - imgDSBar:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(220) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =(Max(4, ((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 310) * ThisItem.n / Max(1, CountRows(colUnits)))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =ThisItem.c
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - lblDSN:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 84) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =(68) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =Text(ThisItem.n, &quot;#,##0&quot;)
+                        Size: |-
+                          =(13) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        FontWeight: |-
+                          =FontWeight.Bold
+                        Align: |-
+                          =Align.Right
+            - lblDH2:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(380) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;2. สรุปตามรุ่น&quot;
+                  Size: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDMHname:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(420) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.38) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;รุ่น&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Left
+            - lblDMHtot:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(420) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;ลงในระบบ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - lblDMHrd:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.55) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(420) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;พร้อมส่งมอบ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - lblDMHrs:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.70) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(420) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.13) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;กำลังจอง&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - lblDMHav:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.84) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(420) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.13) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;ว่างจริง&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - galDModels:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(456) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(1080) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Items: |-
+                    =colDModels
+                  TemplateSize: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  TemplatePadding: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  ShowScrollbar: |-
+                    =false
+                Children:
+                  - imgDMRow:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(2) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =If(ThisItem.tot &gt; 0, RGBA(24,51,38,1), RGBA(24,51,38,0.45))
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - lblDMname:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.38) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.name
+                        Size: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        FontWeight: |-
+                          =FontWeight.Bold
+                        Align: |-
+                          =Align.Left
+                  - lblDMtot:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =Text(ThisItem.tot, &quot;#,##0&quot;)
+                        Size: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Align: |-
+                          =Align.Right
+                  - lblDMrd:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.55) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =Text(ThisItem.rd, &quot;#,##0&quot;)
+                        Size: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(127,209,155,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Align: |-
+                          =Align.Right
+                  - lblDMrs:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.70) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.13) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =Text(ThisItem.rs, &quot;#,##0&quot;)
+                        Size: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(201,165,74,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Align: |-
+                          =Align.Right
+                  - lblDMav:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.84) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.13) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =Text(Max(0, ThisItem.rd - ThisItem.rs), &quot;#,##0&quot;)
+                        Size: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(127,209,155,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        FontWeight: |-
+                          =FontWeight.Bold
+                        Align: |-
+                          =Align.Right
+            - lblDH3:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(1550) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;3. สรุปตามที่จัดเก็บ (รถที่ยังไม่ขาย)&quot;
+                  Size: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - galDLoc:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(1590) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(352) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Items: |-
+                    =colDLoc
+                  TemplateSize: |-
+                    =(44) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  TemplatePadding: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  ShowScrollbar: |-
+                    =false
+                Children:
+                  - lblDLK:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =(200) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.k
+                        Size: |-
+                          =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - imgDLBg:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(220) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 310) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =RGBA(13,31,23,1)
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - imgDLBar:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(220) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =(Max(4, ((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 310) * ThisItem.n / Max(1, CountIf(colUnits, &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;)))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =(22) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =RGBA(108,182,232,1)
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - lblDLN:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 84) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =(68) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =Text(ThisItem.n, &quot;#,##0&quot;)
+                        Size: |-
+                          =(13) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        FontWeight: |-
+                          =FontWeight.Bold
+                        Align: |-
+                          =Align.Right
+            - lblDH4:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(1960) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;4. การจองตามเซลล์&quot;
+                  Size: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDSum:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2000) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(60) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;รออนุมัติ &quot; &amp; CountRows(Filter(colRsv, &#x27;สถานะ&#x27;.Value = &quot;รออนุมัติ&quot;)) &amp; &quot; รายการ  ·  ใกล้หมดอายุใน 2 วัน &quot; &amp; CountRows(colDExp) &amp; &quot; รายการ&quot; &amp; If(CountRows(colDSales) = 0, Char(10) &amp; &quot;ยังไม่มีการจอง&quot;, &quot;&quot;)
+                  Size: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(232,162,92,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDSHn:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2062) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.45) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;เซลล์&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Left
+            - lblDSHq:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.48) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2062) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.15) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คันที่จอง&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - lblDSHl:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.65) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2062) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.15) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;รายการ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - lblDSHp:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.82) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2062) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.15) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;รออนุมัติ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  Align: |-
+                    =Align.Right
+            - galDSales:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2094) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(236) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Items: |-
+                    =colDSales
+                  TemplateSize: |-
+                    =(44) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  TemplatePadding: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  ShowScrollbar: |-
+                    =true
+                Children:
+                  - imgDSRow:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(2) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =RGBA(24,51,38,1)
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - lblDSRn:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.45) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.name
+                        Size: |-
+                          =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        FontWeight: |-
+                          =FontWeight.Bold
+                  - lblDSRq:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.48) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.15) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.q
+                        Size: |-
+                          =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(201,165,74,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        FontWeight: |-
+                          =FontWeight.Bold
+                        Align: |-
+                          =Align.Right
+                  - lblDSRl:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.65) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.15) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.lots
+                        Size: |-
+                          =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Align: |-
+                          =Align.Right
+                  - lblDSRp:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.82) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) * 0.15) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.pend
+                        Size: |-
+                          =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(232,162,92,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Align: |-
+                          =Align.Right
+            - lblDExpH:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2340) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;⏰ การจองที่จะหมดอายุภายใน 2 วัน&quot;
+                  Size: |-
+                    =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - galDExp:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  X: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2375) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(176) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Items: |-
+                    =colDExp
+                  TemplateSize: |-
+                    =(44) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  TemplatePadding: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  ShowScrollbar: |-
+                    =true
+                Children:
+                  - imgDERow:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(2) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Image: |-
+                          =&quot;&quot;
+                        Fill: |-
+                          =RGBA(24,51,38,1)
+                        BorderColor: |-
+                          =Color.Transparent
+                        BorderThickness: |-
+                          =0
+                        RadiusTopLeft: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusTopRight: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomLeft: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        RadiusBottomRight: |-
+                          =(8) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  - lblDER:
+                      Control: Label@2.5.1
+                      Properties:
+                        X: |-
+                          =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Y: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Width: |-
+                          =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Height: |-
+                          =((Parent.TemplateHeight / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1))) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Text: |-
+                          =ThisItem.Title &amp; &quot;  ·  &quot; &amp; ThisItem.&#x27;รุ่น&#x27;.Value &amp; &quot;  ·  &quot; &amp; ThisItem.&#x27;จำนวนคัน&#x27; &amp; &quot; คัน  ·  &quot; &amp; ThisItem.&#x27;เซลล์ผู้จอง&#x27; &amp; &quot;  ·  หมด &quot; &amp; Text(ThisItem.&#x27;หมดอายุ&#x27;, &quot;dd/mm hh:mm&quot;)
+                        Size: |-
+                          =(11) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        Color: |-
+                          =RGBA(238,245,240,1)
+                        PaddingLeft: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingRight: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingTop: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                        PaddingBottom: |-
+                          =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDH5:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2570) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(34) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;5. ความคืบหน้าการลงข้อมูลของ CM&quot;
+                  Size: |-
+                    =(14) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - imgDCAll:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 0 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2610) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDCAllN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 0 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2620) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountRows(colUnits), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(238,245,240,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDCAllT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 0 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2662) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน ลงข้อมูลแล้วทั้งหมด&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDCNoPic:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 1 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2610) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDCNoPicN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 1 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2620) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, IsBlank(&#x27;รูปหลัก&#x27;.Large) &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(224,122,108,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDCNoPicT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 1 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2662) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน ยังไม่มีรูปหลัก&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDCNoPrice:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 2 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2610) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDCNoPriceN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 2 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2620) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colUnits, IsBlank(&#x27;ราคาขาย (บาท)&#x27;) &amp;&amp; &#x27;สถานะ&#x27;.Value &lt;&gt; &quot;ขาย/ปล่อยเช่าแล้ว&quot;), &quot;#,##0&quot;)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(232,162,92,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDCNoPriceT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 2 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2662) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;คัน ยังไม่มีราคาขาย&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - imgDCNoUnit:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =(16 + 3 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10)) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2610) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(90) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Image: |-
+                    =&quot;&quot;
+                  Fill: |-
+                    =RGBA(13,31,23,1)
+                  BorderColor: |-
+                    =RGBA(42,74,58,1)
+                  BorderThickness: |-
+                    =1
+                  RadiusTopLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusTopRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomLeft: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  RadiusBottomRight: |-
+                    =(12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+            - lblDCNoUnitN:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 3 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2620) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(40) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =Text(CountIf(colDModels, tot = 0), &quot;#,##0&quot;) &amp; &quot; / &quot; &amp; CountRows(colDModels)
+                  Size: |-
+                    =(20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  FontWeight: |-
+                    =FontWeight.Bold
+            - lblDCNoUnitT:
+                Control: Label@2.5.1
+                Properties:
+                  X: |-
+                    =(16 + 3 * (((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 + 10) + 12) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Y: |-
+                    =(2662) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Width: |-
+                    =(((Parent.TemplateWidth / If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)) - 32 - 30) / 4 - 20) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Height: |-
+                    =(30) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Text: |-
+                    =&quot;รุ่น ที่ยังไม่มีรถในระบบ&quot;
+                  Size: |-
+                    =(10) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  Color: |-
+                    =RGBA(157,184,169,1)
+                  PaddingLeft: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingRight: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingTop: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+                  PaddingBottom: |-
+                    =(0) * If(App.Width &gt;= 1600, Min(2, App.Width / 1440), 1)
+
+</textarea>
+<script>document.getElementById('b').onclick=()=>{const t=document.getElementById('t');t.select();const ok=document.execCommand('copy');document.getElementById('m').textContent=ok?'copied '+t.value.length:'failed';};</script></body></html>
