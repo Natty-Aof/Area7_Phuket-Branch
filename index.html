@@ -1586,6 +1586,7 @@ textarea.fc{min-height:70px;resize:vertical;}
               👷 อะไหล่ที่ Stock จ่ายออกจากคลังหลักแล้ว แต่ช่างยังไม่ได้เคลียร์ใบเบิก — ยังไม่นับเป็นจ่ายออกจริงจนกว่าจะเคลียร์
             </div>
           </div>
+          <div id="tsFilterBar"></div>
           <div id="techStockBox"></div>
         </div>
         <div id="tsTabExternal" class="hidden">
@@ -4379,11 +4380,68 @@ function loadTechStock(){
   });
 }
 
+var _tsShow = {hold:true, pend:true};
+var _tsRaw = [];
 function renderTechStock(list){
+  _tsRaw = list || [];
+  _tsRender();
+}
+function tsToggle(k){
+  _tsShow[k] = !_tsShow[k];
+  // กันไม่ให้ติ๊กออกหมดทั้งสองอัน
+  if(!_tsShow.hold && !_tsShow.pend){ _tsShow[k] = true; toast('ต้องเลือกอย่างน้อย 1 สถานะ'); }
+  _tsRender();
+}
+function tsFilterLabel(){
+  if(_tsShow.hold && _tsShow.pend) return 'ทุกสถานะ';
+  return _tsShow.hold ? 'เฉพาะ: ถืออยู่ ยังไม่ส่งเคลียร์' : 'เฉพาะ: ช่างส่งเคลียร์แล้ว รอแอดมินปิดงาน';
+}
+function _tsRender(){
+  // กรองตามสถานะที่เลือก — ระดับรายการ: ส่วนที่ "ถืออยู่" และส่วนที่ "รอปิดงาน" ของอะไหล่ตัวเดียวกันแยกกันได้
+  var out = [];
+  var cntHold = 0, cntPend = 0;
+  (_tsRaw||[]).forEach(function(t){
+    (t.items||[]).forEach(function(it){
+      var pend = it.qtyPendingClearance||0, act = it.qty - pend;
+      if(act>0) cntHold++; if(pend>0) cntPend++;
+    });
+    var items = [];
+    (t.items||[]).forEach(function(it){
+      var pend = it.qtyPendingClearance||0, act = it.qty - pend;
+      var useAct = _tsShow.hold ? act : 0, usePend = _tsShow.pend ? pend : 0;
+      if(useAct + usePend <= 0) return;
+      var c = {}; for(var k in it) c[k] = it[k];
+      c.qty = useAct + usePend; c.qtyPendingClearance = usePend;
+      items.push(c);
+    });
+    if(!items.length) return;
+    var t2 = {}; for(var k2 in t) t2[k2] = t[k2];
+    t2.items = items; out.push(t2);
+  });
+  var bar = document.getElementById('tsFilterBar');
+  if(bar){
+    var chip = function(key, label, n, color){
+      var on = _tsShow[key];
+      return '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px;border-radius:20px;font-size:13px;'
+        +'border:1.5px solid '+color+';background:'+(on?color:'#fff')+';color:'+(on?'#fff':color)+';user-select:none">'
+        +'<input type="checkbox" '+(on?'checked':'')+' onchange="tsToggle(\''+key+'\')" style="accent-color:'+color+'"> '+label+' ('+n+')</label>';
+    };
+    bar.innerHTML = '<div class="card" style="padding:10px 14px;margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+      +'<span style="font-size:12px;color:var(--g400);font-weight:600">แสดงสถานะ:</span>'
+      + chip('hold','🔧 ถืออยู่ ยังไม่ส่งเคลียร์',cntHold,'#1565c0')
+      + chip('pend','🕐 ช่างส่งเคลียร์แล้ว รอแอดมินปิดงาน',cntPend,'#e65100')
+      +'<span style="font-size:11px;color:var(--g400)">(ตัวเลขในวงเล็บ = จำนวนรายการอะไหล่) · รายงานพิมพ์/Excel จะออกตามที่เลือก</span>'
+      +'</div>';
+  }
+  _renderTechStockCards(out);
+}
+
+function _renderTechStockCards(list){
   var box = document.getElementById('techStockBox');
   if(!box) return;
+  window._tsList = list || [];
   if(!list.length){
-    box.innerHTML = '<div class="card" style="padding:24px;text-align:center;color:var(--g400)">ไม่มีอะไหล่ค้างอยู่กับช่างคนไหนเลยค่ะ 🎉</div>';
+    box.innerHTML = '<div class="card" style="padding:24px;text-align:center;color:var(--g400)">ไม่มีอะไหล่ค้างตามสถานะที่เลือกค่ะ 🎉</div>';
     return;
   }
   window._tsList = list;
@@ -4478,7 +4536,7 @@ function tsReport(idx, fmt){
       +'<h2>รายงานอะไหล่ค้างที่ช่าง (คลังช่าง)</h2>'
       +'<div class="meta"><b>ช่าง:</b> '+esc(t.name||t.email)+' &nbsp;|&nbsp; <b>สาขา:</b> '+esc(branchLabel(t.branch))
       +' &nbsp;|&nbsp; <b>ใบเบิกค้าง:</b> '+t.openReqCount+' ใบ &nbsp;|&nbsp; <b>รวม:</b> '+t.items.length+' รายการ / '+total+' ชิ้น</div>'
-      +'<div class="meta">พิมพ์เมื่อ '+esc(dstr)+'</div>'
+      +'<div class="meta"><b>สถานะที่แสดง:</b> '+esc(tsFilterLabel())+' &nbsp;|&nbsp; พิมพ์เมื่อ '+esc(dstr)+'</div>'
       +'<table><thead><tr><th style="width:36px">#</th><th>Part No.</th><th>ชื่ออะไหล่</th><th>จำนวน</th><th>สถานะ</th><th>เลขที่ใบเบิก</th></tr></thead><tbody>'+rows+'</tbody></table>'
       +'<div class="sig"><div>ช่างผู้รับ ........................................</div><div>ผู้ตรวจสอบ ........................................</div></div>'
       +'</div>';
