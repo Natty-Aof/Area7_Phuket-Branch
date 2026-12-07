@@ -4386,7 +4386,13 @@ function renderTechStock(list){
     box.innerHTML = '<div class="card" style="padding:24px;text-align:center;color:var(--g400)">ไม่มีอะไหล่ค้างอยู่กับช่างคนไหนเลยค่ะ 🎉</div>';
     return;
   }
-  box.innerHTML = list.map(function(t){
+  window._tsList = list;
+  var _tsBar = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">'
+    +'<span style="font-size:12px;color:var(--g400)">📄 รายงานทุกคน:</span>'
+    +'<button class="btn bo bsm" onclick="tsReport(-1,\'pdf\')">🖨️ พิมพ์/PDF (แยกหน้าต่อช่าง)</button>'
+    +'<button class="btn bo bsm" onclick="tsReport(-1,\'csv\')">📊 Excel ทุกคน</button>'
+    +'</div>';
+  box.innerHTML = _tsBar + list.map(function(t,_ti){
     var rows = t.items.map(function(it){
       var activeQty = it.qty - (it.qtyPendingClearance||0);
       var statusBadge = '';
@@ -4416,9 +4422,77 @@ function renderTechStock(list){
         +'<div style="font-weight:700;color:var(--gd);font-size:14px">👷 '+(t.name||t.email)+'</div>'
         +'<span style="font-size:11px;color:var(--g400)">'+branchLabel(t.branch)+' | ใบเบิกค้าง '+t.openReqCount+' ใบ</span>'
       +'</div>'
+      +'<div style="display:flex;gap:6px;margin-bottom:8px">'
+        +'<button class="btn bo bsm" onclick="tsReport('+_ti+',\'pdf\')">🖨️ พิมพ์/PDF</button>'
+        +'<button class="btn bo bsm" onclick="tsReport('+_ti+',\'csv\')">📊 Excel</button>'
+      +'</div>'
       +'<div style="background:#f8faf9;border-radius:8px;padding:8px 10px">'+rows+'</div>'
     +'</div>';
   }).join('');
+}
+
+// ── รายงานคลังช่างรายคน (พิมพ์/PDF + Excel CSV) — ใช้ข้อมูลที่โหลดอยู่แล้ว ไม่ต้องเรียก API เพิ่ม ──
+function tsReport(idx, fmt){
+  var all = window._tsList || [];
+  var list = (idx<0) ? all : [all[idx]];
+  list = list.filter(Boolean);
+  if(!list.length){ toast('ไม่มีข้อมูลให้ออกรายงาน'); return; }
+  var esc = function(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var stOf = function(it){
+    var pend = it.qtyPendingClearance||0, act = it.qty - pend;
+    if(pend>0 && act>0) return 'ถืออยู่ '+act+' / รอปิดงาน '+pend;
+    if(pend>0) return 'ส่งเคลียร์แล้ว รอแอดมินปิดงาน';
+    return 'ถืออยู่ ยังไม่ส่งเคลียร์';
+  };
+  var now = new Date();
+  var dstr = now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+  var fname = 'คลังช่าง_' + (idx<0 ? 'ทุกคน' : String(list[0].name||list[0].email).replace(/[\\\/:*?"<>|\s]+/g,'_')) + '_' + now.toISOString().slice(0,10);
+
+  if(fmt==='csv'){
+    var q = function(v){ v=String(v==null?'':v); return '"'+v.replace(/"/g,'""')+'"'; };
+    var lines = [['ช่าง','อีเมล','สาขา','Part No.','ชื่ออะไหล่','จำนวนค้าง','หน่วย','ถืออยู่','รอปิดงาน','สถานะ','เลขที่ใบเบิก'].map(q).join(',')];
+    list.forEach(function(t){
+      t.items.forEach(function(it){
+        var pend = it.qtyPendingClearance||0;
+        lines.push([t.name||'', t.email||'', branchLabel(t.branch), it.partNo, it.nameEN||'', it.qty, it.unit||'ชิ้น',
+          it.qty-pend, pend, stOf(it), (it.reqIds||[]).join(' ')].map(q).join(','));
+      });
+    });
+    var blob = new Blob(['﻿'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fname+'.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('📊 ดาวน์โหลด Excel แล้ว');
+    return;
+  }
+
+  var pages = list.map(function(t,i){
+    var total = t.items.reduce(function(s,it){ return s + it.qty; }, 0);
+    var rows = t.items.map(function(it,n){
+      return '<tr><td style="text-align:center">'+(n+1)+'</td><td><b>'+esc(it.partNo)+'</b></td><td>'+esc(it.nameEN||'')+'</td>'
+        +'<td style="text-align:right"><b>'+it.qty+'</b> '+esc(it.unit||'ชิ้น')+'</td><td>'+esc(stOf(it))+'</td>'
+        +'<td style="font-size:10px">'+esc((it.reqIds||[]).join(', '))+'</td></tr>';
+    }).join('');
+    return '<div class="pg"'+(i>0?' style="page-break-before:always"':'')+'>'
+      +'<h2>รายงานอะไหล่ค้างที่ช่าง (คลังช่าง)</h2>'
+      +'<div class="meta"><b>ช่าง:</b> '+esc(t.name||t.email)+' &nbsp;|&nbsp; <b>สาขา:</b> '+esc(branchLabel(t.branch))
+      +' &nbsp;|&nbsp; <b>ใบเบิกค้าง:</b> '+t.openReqCount+' ใบ &nbsp;|&nbsp; <b>รวม:</b> '+t.items.length+' รายการ / '+total+' ชิ้น</div>'
+      +'<div class="meta">พิมพ์เมื่อ '+esc(dstr)+'</div>'
+      +'<table><thead><tr><th style="width:36px">#</th><th>Part No.</th><th>ชื่ออะไหล่</th><th>จำนวน</th><th>สถานะ</th><th>เลขที่ใบเบิก</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<div class="sig"><div>ช่างผู้รับ ........................................</div><div>ผู้ตรวจสอบ ........................................</div></div>'
+      +'</div>';
+  }).join('');
+  var w = window.open('','_blank');
+  if(!w){ toast('⚠️ เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต pop-up'); return; }
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(fname)+'</title><style>'
+    +'body{font-family:"Sarabun","Tahoma",sans-serif;font-size:12px;color:#111;margin:0;padding:14px}'
+    +'h2{margin:0 0 6px;font-size:17px;color:#1a4a2e}.meta{margin:3px 0;font-size:12px}'
+    +'table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #999;padding:4px 6px;vertical-align:top}'
+    +'th{background:#e8f0ea}.sig{display:flex;justify-content:space-between;margin-top:36px;font-size:12px}'
+    +'@media print{@page{size:A4;margin:12mm}}</style></head><body>'+pages
+    +'<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+  w.document.close();
 }
 
 // ── NAVIGATE ─────────────────────────────────────────────────
