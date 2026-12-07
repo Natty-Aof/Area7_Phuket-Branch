@@ -4502,6 +4502,12 @@ function tsReport(idx, fmt){
     if(pend>0) return 'ส่งเคลียร์แล้ว รอแอดมินปิดงาน';
     return 'ถืออยู่ ยังไม่ส่งเคลียร์';
   };
+  var stShort = function(it){
+    var pend = it.qtyPendingClearance||0, act = it.qty - pend;
+    if(pend>0 && act>0) return 'ถืออยู่ '+act+' / รอปิด '+pend;
+    if(pend>0) return 'รอปิดงาน';
+    return 'ถืออยู่';
+  };
   var now = new Date();
   var dstr = now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
   var fname = 'คลังช่าง_' + (idx<0 ? 'ทุกคน' : String(list[0].name||list[0].email).replace(/[\\\/:*?"<>|\s]+/g,'_')) + '_' + now.toISOString().slice(0,10);
@@ -4528,27 +4534,31 @@ function tsReport(idx, fmt){
   var pages = list.map(function(t,i){
     var total = t.items.reduce(function(s,it){ return s + it.qty; }, 0);
     var rows = t.items.map(function(it,n){
-      return '<tr><td style="text-align:center">'+(n+1)+'</td><td><b>'+esc(it.partNo)+'</b></td><td>'+esc(it.nameEN||'')+'</td>'
-        +'<td style="text-align:right"><b>'+it.qty+'</b> '+esc(it.unit||'ชิ้น')+'</td><td>'+esc(stOf(it))+'</td>'
-        +'<td style="font-size:10px">'+esc((it.reqIds||[]).join(', '))+'</td></tr>';
+      return '<tr><td class="c">'+(n+1)+'</td><td class="nw"><b>'+esc(it.partNo)+'</b></td><td>'+esc(it.nameEN||'')+'</td>'
+        +'<td class="r nw"><b>'+it.qty+'</b> '+esc(it.unit||'ชิ้น')+'</td><td class="nw">'+esc(stShort(it))+'</td>'
+        +'<td class="sm">'+esc((it.reqIds||[]).join(', '))+'</td></tr>';
     }).join('');
     return '<div class="pg"'+(i>0?' style="page-break-before:always"':'')+'>'
       +'<h2>รายงานอะไหล่ค้างที่ช่าง (คลังช่าง)</h2>'
       +'<div class="meta"><b>ช่าง:</b> '+esc(t.name||t.email)+' &nbsp;|&nbsp; <b>สาขา:</b> '+esc(branchLabel(t.branch))
       +' &nbsp;|&nbsp; <b>ใบเบิกค้าง:</b> '+t.openReqCount+' ใบ &nbsp;|&nbsp; <b>รวม:</b> '+t.items.length+' รายการ / '+total+' ชิ้น</div>'
       +'<div class="meta"><b>สถานะที่แสดง:</b> '+esc(tsFilterLabel())+' &nbsp;|&nbsp; พิมพ์เมื่อ '+esc(dstr)+'</div>'
-      +'<table><thead><tr><th style="width:36px">#</th><th>Part No.</th><th>ชื่ออะไหล่</th><th>จำนวน</th><th>สถานะ</th><th>เลขที่ใบเบิก</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<table><colgroup><col style="width:5%"><col style="width:19%"><col style="width:28%"><col style="width:10%"><col style="width:13%"><col style="width:25%"></colgroup>'
+      +'<thead><tr><th>#</th><th>Part No.</th><th>ชื่ออะไหล่</th><th>จำนวน</th><th>สถานะ</th><th>เลขที่ใบเบิก</th></tr></thead><tbody>'+rows+'</tbody></table>'
       +'<div class="sig"><div>ช่างผู้รับ ........................................</div><div>ผู้ตรวจสอบ ........................................</div></div>'
       +'</div>';
   }).join('');
   var w = window.open('','_blank');
   if(!w){ toast('⚠️ เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต pop-up'); return; }
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(fname)+'</title><style>'
-    +'body{font-family:"Sarabun","Tahoma",sans-serif;font-size:12px;color:#111;margin:0;padding:14px}'
-    +'h2{margin:0 0 6px;font-size:17px;color:#1a4a2e}.meta{margin:3px 0;font-size:12px}'
-    +'table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #999;padding:4px 6px;vertical-align:top}'
-    +'th{background:#e8f0ea}.sig{display:flex;justify-content:space-between;margin-top:36px;font-size:12px}'
-    +'@media print{@page{size:A4;margin:12mm}}</style></head><body>'+pages
+    +'body{font-family:"Sarabun","Tahoma",sans-serif;font-size:11px;color:#111;margin:0;padding:0}'
+    +'.pg{padding:0}h2{margin:0 0 4px;font-size:16px;color:#1a4a2e}.meta{margin:2px 0;font-size:11px}'
+    +'table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}'
+    +'th,td{border:1px solid #999;padding:3px 5px;vertical-align:top;word-wrap:break-word;line-height:1.25}'
+    +'th{background:#e8f0ea;font-size:11px}thead{display:table-header-group}tr{page-break-inside:avoid}'
+    +'.c{text-align:center}.r{text-align:right}.nw{white-space:nowrap}.sm{font-size:9.5px}'
+    +'.sig{display:flex;justify-content:space-between;margin-top:28px;font-size:11px;page-break-inside:avoid}'
+    +'@page{size:A4;margin:12mm}</style></head><body>'+pages
     +'<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
   w.document.close();
 }
