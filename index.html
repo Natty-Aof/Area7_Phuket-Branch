@@ -7079,8 +7079,8 @@ function loadMasterPage(){
   var _canManage = CU && ['STOCK','MANAGER','ADMIN'].indexOf(CU.role) >= 0;
   if(!CU) return toast('ไม่มีสิทธิ์เข้าเมนูนี้ค่ะ','error');
   document.querySelectorAll('[data-mtab="parts"],[data-mtab="vehicles"]').forEach(function(b){ b.style.display = _canManage ? '' : 'none'; });
-  if(!_canManage) _mTab = 'inventory';
-  var _tt=document.getElementById('pgTitle'); if(_tt && !_canManage) _tt.textContent='ยอดคงเหลืออะไหล่';
+  if(!_canManage && CU.role!=='GUEST') _mTab = 'inventory';
+  var _tt=document.getElementById('pgTitle'); if(_tt && !_canManage && CU.role!=='GUEST') _tt.textContent='ยอดคงเหลืออะไหล่';
   switchMasterTab(_mTab);
 }
 
