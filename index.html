@@ -12175,7 +12175,12 @@ function loadInventory(){
     var movement = res.data || {};  // { partNo: netMovement }
     if(typeof PARTS_DB !== 'undefined' && PARTS_DB.length){
       _inventoryData = PARTS_DB.map(function(p){
-        var base = Number(p.inStock)||0;
+        // ⚠️ แก้บั๊ก: เดิมใช้ p.inStock เป็นยอดตั้งต้น แต่ syncStockBalance (ตอนล็อกอิน/โหลดอะไหล่) เอายอดเคลื่อนไหวบวกใส่ p.inStock ไปแล้ว
+        //    พอมาบวกซ้ำที่นี่ ยอดคงเหลือจึงเพี้ยน (เช่น ตั้งต้น 10 จ่าย 3 ควรเหลือ 7 แต่แสดง 4) — ใช้ _baseStock (ยอดตั้งต้นจริง) แทน
+        //    และใช้กติกาเดียวกับ syncStockBalance: ยอดตั้งต้นเป็นของภูเก็ตเท่านั้น (สาขาอื่นเริ่มจาก 0)
+        var _eb = (typeof _currentEffectiveBranch==='function') ? _currentEffectiveBranch() : null;
+        var _applyBase = (_eb === null || _eb === 'PHUKET');
+        var base = _applyBase ? ((p._baseStock !== undefined ? p._baseStock : Number(p.inStock)) || 0) : 0;
         var mv   = Number(movement[p.partNo])||0;
         var bal  = base + mv;  // ยอดจริง = ตั้งต้น + (รับเข้า-จ่ายออก)
         return {
