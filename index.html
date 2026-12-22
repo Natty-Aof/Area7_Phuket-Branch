@@ -357,26 +357,22 @@ textarea.fc{min-height:70px;resize:vertical;}
     </div>
     <nav id="snav">
       <div class="ni active" data-pg="dashboard" onclick="go('dashboard')"><span class="ic">📊</span> Dashboard</div>
-      <div class="ni hidden" id="nRegionDash" data-pg="regiondash" onclick="go('regiondash')"><span class="ic">🗺️</span> Carts Status Area 7</div>
       <div class="ni" data-pg="create" onclick="go('create')"><span class="ic">📝</span> เปิดใบเบิก</div>
       <div class="ni" data-pg="list" onclick="go('list')"><span class="ic">📋</span> รายการใบเบิก</div>
       <div class="ni hidden" id="nReqReport" data-pg="reqreport" onclick="go('reqreport')"><span class="ic">📑</span> รายงานใบเบิก</div>
       <div class="ni hidden" id="nApproval" data-pg="approval" onclick="go('approval')"><span class="ic">✅</span> รออนุมัติ<span class="badge" id="apBadge">0</span></div>
       <div class="ni hidden" id="nStock" data-pg="stock" onclick="go('stock')"><span class="ic">📦</span> จัดอะไหล่<span class="badge" id="stBadge">0</span></div>
       <div class="ni hidden" id="nTransfer" data-pg="transfer" onclick="go('transfer')"><span class="ic">🚚</span> เบิกข้ามสาขา<span class="badge hidden" id="trBadge">0</span></div>
-      <div class="ni" data-pg="pickup" onclick="go('pickup')"><span class="ic">📥</span> รับอะไหล่</div>
-      <div class="ni" data-pg="close" onclick="go('close')"><span class="ic">🔄</span> เคลียร์ใบเบิก</div>
+      <div class="ni" data-pg="pickup" onclick="go('pickup')"><span class="ic">📥</span> งานของฉัน (รับของ / เคลียร์)</div>
       <div style="height:1px;background:rgba(255,255,255,.15);margin:8px 12px"></div>
-      <div class="ni" data-pg="stockcard" onclick="go('stockcard')"><span class="ic">🗂️</span> Stock Card</div>
+      <div class="ni" data-pg="stockcard" onclick="go('stockcard')"><span class="ic">🗂️</span> คลังอะไหล่</div>
       <div class="ni" data-pg="techstock" onclick="go('techstock')"><span class="ic">👷</span> คลังช่าง</div>
       <div class="ni" data-pg="techcal" onclick="go('techcal')"><span class="ic">🗓️</span> ปฏิทินช่าง</div>
-      <div class="ni" data-pg="vehiclehistory" onclick="go('vehiclehistory')"><span class="ic">🚗</span> ประวัติรถ</div>
+      <div class="ni" data-pg="vehiclehistory" onclick="go('vehiclehistory')"><span class="ic">🚗</span> รถ</div>
       <div class="ni" data-pg="pmcheck" onclick="go('pmcheck')" id="nPMCheck"><span class="ic">🔧</span> ตรวจรถ (PM / สภาพรถ)<span class="badge hidden" id="pmBadge">0</span><span id="insBadge" class="bdg hidden"></span></div>
-      <div class="ni" data-pg="stockcount" onclick="go('stockcount')" id="nStockCount"><span class="ic">🔢</span> นับสต็อก</div>
       <div class="ni hidden" id="nChangeReq" data-pg="changereq" onclick="_crTab='cr';go('changereq')"><span class="ic">🔑</span> คำขอแก้ไข / ตีกลับ<span class="badge" id="crBadge">0</span></div>
-      <div class="ni" data-pg="sales" onclick="go('sales')"><span class="ic">🛒</span> ขาย/เบิกจ่ายภายใน</div>
-      <div class="ni" data-pg="specialreq" onclick="go('specialreq')"><span class="ic">📮</span> สั่งซื้อพิเศษ / ค้างส่งลูกค้า<span class="badge hidden" id="sprBadge">0</span></div>
-      <div class="ni hidden" id="nMaster" data-pg="master" onclick="go('master')"><span class="ic">🗂️</span> อะไหล่ / รถ / คงเหลือ</div>
+      <div class="ni" data-pg="sales" onclick="go('sales')"><span class="ic">🛒</span> ขาย / สั่งพิเศษ<span class="badge hidden" id="sprBadge">0</span></div>
+      <div class="ni hidden" id="nMaster" data-pg="master" onclick="go('master')" style="display:none"><span class="ic">🗂️</span> อะไหล่ / รถ / คงเหลือ</div>
       <div style="flex:1"></div>
       <div style="height:1px;background:rgba(255,255,255,.15);margin:8px 12px"></div>
       <div class="ni" onclick="doLogout()" style="color:#ffcdd2"><span class="ic">🚪</span> ออกจากระบบ</div>
@@ -713,7 +709,7 @@ textarea.fc{min-height:70px;resize:vertical;}
 </div>
 
       <!-- PICKUP: ช่างรับอะไหล่ + ถ่ายรูป -->
-      <div id="pg-pickup" class="hidden">
+      <div id="pg-pickup" class="hidden"><div class="pgTabs" data-grp="work"></div>
         <div class="card">
           <div class="ct">📦 เลือกใบเบิกที่ต้องการรับอะไหล่</div>
           <div class="fg"><label class="fl">เลขที่ใบเบิก</label>
@@ -742,7 +738,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       </div>
 
       <!-- CLOSE -->
-      <div id="pg-close" class="hidden">
+      <div id="pg-close" class="hidden"><div class="pgTabs" data-grp="work"></div>
         <div id="clRejectedListBox"></div>
         <div class="card">
           <div class="ct" style="display:flex;justify-content:space-between;align-items:center">
@@ -862,7 +858,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       <!-- PRINT -->
       <!-- PRINT -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="pg-stockcard" class="hidden">
+      <div id="pg-stockcard" class="hidden"><div class="pgTabs" data-grp="wh"></div>
         <!-- ── แท็บหลัก ──────────────────────────────────────── -->
         <div style="display:flex;gap:8px;margin-bottom:12px">
           <button id="scTabStock" class="btn bp bsm" onclick="showSCTab('stock')" style="flex:1">📦 Stock Card</button>
@@ -1127,7 +1123,7 @@ textarea.fc{min-height:70px;resize:vertical;}
         <div id="insList" style="background:#fff;border-radius:0 0 var(--r) var(--r);border:0.5px solid var(--g200)"></div>
       </div>
 
-      <div id="pg-stockcount" class="hidden">
+      <div id="pg-stockcount" class="hidden"><div class="pgTabs" data-grp="wh"></div>
 
         <!-- Header -->
         <div class="card" style="padding:14px 16px;margin-bottom:10px;background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff">
@@ -1182,7 +1178,7 @@ textarea.fc{min-height:70px;resize:vertical;}
         </div>
       </div>
 
-      <div id="pg-sales" class="hidden">
+      <div id="pg-sales" class="hidden"><div class="pgTabs" data-grp="sl"></div>
         <div class="card" style="padding:12px 16px;margin-bottom:0;border-radius:var(--r) var(--r) 0 0">
           <!-- Tabs -->
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
@@ -1210,7 +1206,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- SPECIAL PART REQUEST PAGE                            -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="pg-specialreq" class="hidden">
+      <div id="pg-specialreq" class="hidden"><div class="pgTabs" data-grp="sl"></div>
         <div class="card" style="padding:14px 16px;margin-bottom:12px">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn bgd bsm" data-sprmtab="spr" onclick="switchSprMainTab('spr')">📮 สั่งซื้ออะไหล่พิเศษ</button>
@@ -1278,7 +1274,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- MASTER DATA — จัดการอะไหล่ / รถ                     -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="pg-master" class="hidden">
+      <div id="pg-master" class="hidden"><div class="pgTabs" data-grp="wh"></div>
         <div class="card" style="padding:14px 16px;margin-bottom:12px">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn bgd bsm" data-mtab="parts" onclick="switchMasterTab('parts')">🔧 อะไหล่</button>
@@ -1451,7 +1447,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- DASHBOARD เขต — ภาพรวมเทียบทุกสาขา + บอร์ดสถานะรถทั้งเขต -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="pg-regiondash" class="hidden">
+      <div id="pg-regiondash" class="hidden"><div class="pgTabs" data-grp="car"></div>
         <div class="card" style="padding:12px 16px;margin-bottom:10px">
           <div style="font-size:12px;color:var(--g400)">
             🗺️ ภาพรวมเปรียบเทียบทุกสาขาในเขต 7 — เห็นได้เฉพาะผจก.เขต
@@ -1482,7 +1478,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       <!-- ═══════════════════════════════════════════════════ -->
       <!-- VEHICLE HISTORY PAGE                               -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <div id="pg-vehiclehistory" class="hidden">
+      <div id="pg-vehiclehistory" class="hidden"><div class="pgTabs" data-grp="car"></div>
         <div class="card" style="padding:14px 16px;margin-bottom:10px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff;display:flex;align-items:center;gap:12px">
           <div style="flex:1">
             <div style="font-size:15px;font-weight:700">🚗 ประวัติการซ่อม/เปลี่ยนอะไหล่ตาม Serial No.</div>
@@ -2297,6 +2293,30 @@ var DEMO_LOCS = {'05-16U291':'A-01-02','07-16290250':'A-01-05','01BPB000010396':
 
 // ── เมนูที่ถูกรวมแล้ว: ลิงก์/hash เก่ายังใช้ได้ โดยพาไปแท็บใหม่ที่รวมไว้ ──
 var _crTab = 'cr';
+// ── แท็บรวมเมนู (เมนูเดียว หลายหน้า) ─────────────────────────
+var PG_TAB_GROUPS={
+  work:[['pickup','📥 รับอะไหล่'],['close','🔄 เคลียร์ใบเบิก']],
+  wh:[['stockcard','🗂️ Stock Card'],['stockcount','🔢 นับสต็อก','mgr'],['master','📦 อะไหล่ / รถ / คงเหลือ']],
+  sl:[['sales','🛒 ขาย / เบิกจ่ายภายใน'],['specialreq','📮 สั่งซื้อพิเศษ / ค้างส่งลูกค้า']],
+  car:[['vehiclehistory','🚗 ประวัติรถ'],['regiondash','🗺️ Carts Status Area 7','admin']]
+};
+function _renderPgTabs(page){
+  document.querySelectorAll('.pgTabs').forEach(function(box){ box.innerHTML=''; });
+  if(!CU || CU.role==='GUEST') return;
+  var grp=null; Object.keys(PG_TAB_GROUPS).forEach(function(g){ PG_TAB_GROUPS[g].forEach(function(t){ if(t[0]===page) grp=g; }); });
+  if(!grp) return;
+  var box=document.querySelector('#pg-'+page+' .pgTabs'); if(!box) return;
+  var isMgr=['STOCK','MANAGER','ADMIN'].indexOf(CU.role)>=0, isAdm=['MANAGER','ADMIN'].indexOf(CU.role)>=0;
+  var h='<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">';
+  PG_TAB_GROUPS[grp].forEach(function(t){
+    if(t[2]==='mgr' && !isMgr) return;
+    if(t[2]==='admin' && !isAdm) return;
+    var lbl=t[1]; if(t[0]==='master' && !isMgr) lbl='📦 ยอดคงเหลืออะไหล่';
+    h+='<button class="btn '+(t[0]===page?'bp':'bo')+' bsm" onclick="go(\''+t[0]+'\')">'+lbl+'</button>';
+  });
+  box.innerHTML=h+'</div>';
+}
+
 function _pgAlias(page){
   if(page==='extholdings'){ _tsTab='external'; return 'techstock'; }   // ของนอกคลัง → คลังช่าง (แท็บเก็บสำรอง/รถ Service)
   if(page==='rejhist'){ _crTab='rej'; return 'changereq'; }            // ประวัติการตีกลับ → คำขอแก้ไข (แท็บตีกลับ)
@@ -2306,6 +2326,11 @@ function _pgAlias(page){
 function _navKey(page){            // หน้าที่ไม่มีเมนูของตัวเอง ให้ไฮไลต์เมนูแม่
   if(page==='print') return 'list';
   if(page==='inspection') return 'pmcheck';
+  if(CU && CU.role==='GUEST') return page;
+  if(page==='close') return 'pickup';
+  if(page==='stockcount'||page==='master') return 'stockcard';
+  if(page==='specialreq') return 'sales';
+  if(page==='regiondash') return 'vehiclehistory';
   return page;
 }
 // ── _goWithoutPush: เปลี่ยนหน้าโดยไม่ push history (ใช้ตอน popstate) ──
@@ -2320,6 +2345,7 @@ function _goWithoutPush(page){
   document.querySelectorAll('[id^="pg-"]').forEach(function(el){if(el)el.classList.add('hidden');});
   var pg = document.getElementById('pg-'+page);
   if(pg) pg.classList.remove('hidden');
+  _renderPgTabs(page);
   var t=document.getElementById('pgTitle');
   if(t) t.textContent=pgTitles[page]||page;
   if(page==='dashboard'){ loadDashboard(); loadReportPage(); }
@@ -2991,7 +3017,7 @@ function initApp(){
       if(!keep) el.classList.add('hidden');
     });
     var nvh = document.querySelector('[data-pg="vehiclehistory"]'); if(nvh) nvh.classList.remove('hidden');
-    var nms = document.getElementById('nMaster'); if(nms){ nms.classList.remove('hidden'); nms.innerHTML = '<span class="ic">🚙</span> รายการรถทั้งหมด'; }
+    var nms = document.getElementById('nMaster'); if(nms){ nms.classList.remove('hidden'); nms.style.display=''; nms.innerHTML = '<span class="ic">🚙</span> รายการรถทั้งหมด'; }
     var tabBar = document.querySelector('[data-mtab="parts"]'); if(tabBar){ var tbCard = tabBar.closest('.card'); if(tbCard) tbCard.style.display='none'; else if(tabBar.parentElement) tabBar.parentElement.style.display='none'; }
     var addVeh = document.getElementById('btnAddVehicleMaster'); if(addVeh) addVeh.style.display='none';
     ['btnAddCustomerMaster','btnAddPartMaster'].forEach(function(id){ var b=document.getElementById(id); if(b) b.style.display='none'; });
@@ -4629,6 +4655,7 @@ function go(page){
   document.querySelectorAll('[id^="pg-"]').forEach(function(el){if(el)el.classList.add('hidden');});
   var pg = document.getElementById('pg-'+page);
   if(pg) pg.classList.remove('hidden');
+  _renderPgTabs(page);
   var t=document.getElementById('pgTitle');
   if(t) t.textContent=pgTitles[page]||page;
   if(page==='dashboard'){ loadDashboard(); loadReportPage(); }
