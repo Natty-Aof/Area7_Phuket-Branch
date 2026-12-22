@@ -361,6 +361,7 @@ textarea.fc{min-height:70px;resize:vertical;}
       <div class="ni hidden" id="nRegionDash" data-pg="regiondash" onclick="go('regiondash')"><span class="ic">🗺️</span> Carts Status Area 7</div>
       <div class="ni" data-pg="create" onclick="go('create')"><span class="ic">📝</span> เปิดใบเบิก</div>
       <div class="ni" data-pg="list" onclick="go('list')"><span class="ic">📋</span> รายการใบเบิก</div>
+      <div class="ni hidden" id="nReqReport" data-pg="reqreport" onclick="go('reqreport')"><span class="ic">📑</span> รายงานใบเบิก</div>
       <div class="ni hidden" id="nApproval" data-pg="approval" onclick="go('approval')"><span class="ic">✅</span> รออนุมัติ<span class="badge" id="apBadge">0</span></div>
       <div class="ni hidden" id="nStock" data-pg="stock" onclick="go('stock')"><span class="ic">📦</span> จัดอะไหล่<span class="badge" id="stBadge">0</span></div>
       <div class="ni hidden" id="nTransfer" data-pg="transfer" onclick="go('transfer')"><span class="ic">🚚</span> เบิกข้ามสาขา<span class="badge hidden" id="trBadge">0</span></div>
@@ -526,12 +527,10 @@ textarea.fc{min-height:70px;resize:vertical;}
           <div style="font-weight:700;color:#00695c;font-size:13px">✏️ กำลังแก้ไขใบเบิกที่ถูกตีกลับ — <span id="resubmitReqIdLabel"></span></div>
           <div style="font-size:12px;color:#333;margin-top:2px">แก้ข้อมูลตามที่ต้องการ แล้วกด "บันทึกและส่งใหม่" ด้านล่าง — จะใช้เลขที่ใบเบิกเดิม ไม่สร้างใบใหม่ ส่งกลับไปรอหัวหน้าช่างอนุมัติอีกครั้ง</div>
         </div>
+        <div class="card" style="padding:10px 14px"><div style="font-size:12px;font-weight:700;color:var(--gd);margin-bottom:6px">เส้นทางของใบเบิก — คุณอยู่ที่ขั้นที่ 1</div><div id="createStepper"></div></div>
         <div class="card">
           <div class="ct">📝 ข้อมูลใบเบิก</div>
-          <div class="fr">
-            <div class="fg"><label class="fl">เลขที่ใบเบิก <span style="font-size:11px;color:var(--g400);font-weight:400">(Admin กรอกหลังตัดระบบ SAP)</span></label><input class="fc" id="nId" placeholder="ว่างไว้ — Admin กรอกหลังตัดระบบ SAP" readonly style="color:var(--g400);font-style:italic;background:#f8faf9"></div>
-            <div class="fg"><label class="fl">วันที่</label><input class="fc" id="nDate" type="date"></div>
-          </div>
+          <div style="font-size:12px;color:var(--g400);margin:-4px 0 10px">ช่องที่มีดาวแดง <span class="rq">*</span> จำเป็นต้องกรอก — ช่องอื่นไม่บังคับ</div>
           <div class="fr">
             <div class="fg"><label class="fl">JOB NO.<span class="rq">*</span></label><div style="position:relative"><input class="fc" id="nJob" placeholder="กรอก Job No." oninput="onJobInput(this)" autocomplete="off"><div id="jobSuggest" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:500;background:#fff;border:1.5px solid var(--gm);border-top:none;border-radius:0 0 var(--rs) var(--rs);max-height:180px;overflow-y:auto;box-shadow:var(--shm)"></div></div><div id="jobDupWarn" style="display:none;color:var(--red);font-size:12px;margin-top:4px">⚠️ Job No. นี้มีใบเบิกอยู่แล้ว — ยังสามารถเปิดใบเบิกใหม่ได้สำหรับ Job เดิม</div></div>
             <div class="fg"><label class="fl">ชื่อลูกค้า / โครงการ <span class="rq">*</span> <span style="font-size:10px;color:var(--g400);font-weight:400">— พิมพ์เพื่อค้นหา แล้วเลือกจากรายการ</span></label>
@@ -547,30 +546,55 @@ textarea.fc{min-height:70px;resize:vertical;}
           </div>
           <div class="fr">
             <div class="fg"><label class="fl">ช่างผู้เบิก</label><input class="fc" id="nReq" readonly></div>
-            <div class="fg"><label class="fl">ช่างร่วม (ถ้ามี)</label><input class="fc" id="nCo" placeholder="ชื่อช่างที่ 2, ชื่อช่างที่ 3 ..."></div>
           </div>
           <div class="fr"><div class="fg"><label class="fl">รุ่นรถ / Vehicle Model</label><div style="position:relative"><input class="fc" id="nModel" placeholder="เช่น Club Car Precedent, Tempo" oninput="onModelInput(this)" autocomplete="off"><div id="modelSuggest" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:500;background:#fff;border:1.5px solid var(--gm);border-top:none;border-radius:0 0 var(--rs) var(--rs);max-height:160px;overflow-y:auto;box-shadow:var(--shm)"></div></div></div><div class="fg"><label class="fl">SERIAL NO. รถ <span style="color:var(--red)">*</span></label><div style="position:relative"><input class="fc" id="nSerial" placeholder="เลือกชื่อลูกค้าก่อน แล้วคลิกที่นี่เพื่อดูรถของลูกค้านั้น..." oninput="onSerialInput(this)" onfocus="onSerialFocus(this)" onblur="validateSerialOnBlur(this)" autocomplete="off"><div id="serialSuggest" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:500;background:#fff;border:1.5px solid var(--gm);border-top:none;border-radius:0 0 var(--rs) var(--rs);max-height:200px;overflow-y:auto;box-shadow:var(--shm)"></div></div>
           <div style="font-size:11px;color:var(--g400);margin-top:3px">💡 เลือกได้เฉพาะรถของลูกค้าที่เลือกไว้ด้านบน — ถ้าไปหน้างานแล้วเจอว่าต้องเปลี่ยนอะไหล่รถคันอื่น ไม่ต้องแก้ตรงนี้ ไปยืนยันรถจริงตอนเคลียร์ใบเบิกได้เลย</div>
           </div></div>
+        
+          <details id="createExtra" style="margin-top:6px;border:1px dashed var(--g200,#ccc);border-radius:8px;padding:8px 12px">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--gd)">➕ ข้อมูลเพิ่มเติม (ไม่บังคับ — ช่างส่วนใหญ่ไม่ต้องกรอก)</summary>
+            <div style="margin-top:10px">
+          <div class="fr">
+            <div class="fg"><label class="fl">เลขที่ใบเบิก <span style="font-size:11px;color:var(--g400);font-weight:400">(Admin กรอกหลังตัดระบบ SAP)</span></label><input class="fc" id="nId" placeholder="ว่างไว้ — Admin กรอกหลังตัดระบบ SAP" readonly style="color:var(--g400);font-style:italic;background:#f8faf9"></div>
+            <div class="fg"><label class="fl">วันที่</label><input class="fc" id="nDate" type="date"></div>
+          </div>
+          <div class="fr">
+            <div class="fg"><label class="fl">ช่างร่วม (ถ้ามี)</label><input class="fc" id="nCo" placeholder="ชื่อช่างที่ 2, ชื่อช่างที่ 3 ..."></div>
+          </div>
+            </div>
+          </details>
         </div>
         <div class="card">
           <div class="ct">🎯 วัตถุประสงค์การเบิก<span class="rq">*</span></div>
-          <div class="cbg" id="purposeGrid">
-            <label class="cbi"><input type="checkbox" value="ประกอบใหม่"> ประกอบใหม่</label>
-            <label class="cbi"><input type="checkbox" value="ประกอบรถ RECON"> ประกอบรถ RECON</label>
-            <label class="cbi"><input type="checkbox" value="STOCK"> STOCK</label>
-            <label class="cbi"><input type="checkbox" value="รถสาธิต/ทดลอง"> รถสาธิต/ทดลอง</label>
-            <label class="cbi"><input type="checkbox" value="รถเช่า"> รถเช่า</label>
-            <label class="cbi"><input type="checkbox" value="สนามสัมปทาน"> สนามสัมปทาน</label>
-            <label class="cbi"><input type="checkbox" value="เบิกเพื่อเสนอลูกค้า"> เบิกเพื่อเสนอลูกค้า</label>
-            <label class="cbi"><input type="checkbox" value="OPTION ค้างส่ง"> OPTION ค้างส่ง</label>
-            <label class="cbi"><input type="checkbox" value="ซ่อมรถลูกค้าชั่วคราว"> ซ่อมรถลูกค้าชั่วคราว</label>
-            <label class="cbi"><input type="checkbox" value="รถ ATV"> รถ ATV</label>
-            <label class="cbi"><input type="checkbox" value="เครื่องมือช่าง"> เครื่องมือช่าง</label>
-            <label class="cbi"><input type="checkbox" value="วัสดุสิ้นเปลือง"> วัสดุสิ้นเปลือง</label>
-            <label class="cbi"><input type="checkbox" value="WARRANTY ในระยะประกัน"> WARRANTY ในระยะประกัน</label>
-            <label class="cbi"><input type="checkbox" value="เคลมได้"> เคลมได้</label>
-            <label class="cbi"><input type="checkbox" value="เคลมไม่ได้"> เคลมไม่ได้</label>
+          <div id="purposeGrid">
+            <div style="font-size:12px;color:var(--g400);margin:-4px 0 8px">เลือกอย่างน้อย 1 ข้อ — ส่วนใหญ่เลือกแค่ข้อเดียวที่ตรงกับงานนี้ที่สุด <span id="purposeCount" style="font-weight:700;color:var(--gd)"></span></div>
+            <div style="font-size:12px;font-weight:700;color:var(--gd);margin:10px 0 6px">🚜 งานรถ / ประกอบ</div>
+            <div class="cbg">
+              <label class="cbi"><input type="checkbox" value="ประกอบใหม่" onchange="updPurposeCount()"> ประกอบใหม่</label>
+              <label class="cbi"><input type="checkbox" value="ประกอบรถ RECON" onchange="updPurposeCount()"> ประกอบรถ RECON</label>
+              <label class="cbi"><input type="checkbox" value="STOCK" onchange="updPurposeCount()"> STOCK</label>
+              <label class="cbi"><input type="checkbox" value="รถ ATV" onchange="updPurposeCount()"> รถ ATV</label>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--gd);margin:10px 0 6px">🔧 ซ่อม / ประกัน / เคลม</div>
+            <div class="cbg">
+              <label class="cbi"><input type="checkbox" value="ซ่อมรถลูกค้าชั่วคราว" onchange="updPurposeCount()"> ซ่อมรถลูกค้าชั่วคราว</label>
+              <label class="cbi"><input type="checkbox" value="WARRANTY ในระยะประกัน" onchange="updPurposeCount()"> WARRANTY ในระยะประกัน</label>
+              <label class="cbi"><input type="checkbox" value="เคลมได้" onchange="updPurposeCount()"> เคลมได้</label>
+              <label class="cbi"><input type="checkbox" value="เคลมไม่ได้" onchange="updPurposeCount()"> เคลมไม่ได้</label>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--gd);margin:10px 0 6px">🤝 งานขาย / เช่า / สัมปทาน</div>
+            <div class="cbg">
+              <label class="cbi"><input type="checkbox" value="เบิกเพื่อเสนอลูกค้า" onchange="updPurposeCount()"> เบิกเพื่อเสนอลูกค้า</label>
+              <label class="cbi"><input type="checkbox" value="OPTION ค้างส่ง" onchange="updPurposeCount()"> OPTION ค้างส่ง</label>
+              <label class="cbi"><input type="checkbox" value="รถเช่า" onchange="updPurposeCount()"> รถเช่า</label>
+              <label class="cbi"><input type="checkbox" value="สนามสัมปทาน" onchange="updPurposeCount()"> สนามสัมปทาน</label>
+              <label class="cbi"><input type="checkbox" value="รถสาธิต/ทดลอง" onchange="updPurposeCount()"> รถสาธิต/ทดลอง</label>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--gd);margin:10px 0 6px">🧰 ของใช้ทั่วไป</div>
+            <div class="cbg">
+              <label class="cbi"><input type="checkbox" value="เครื่องมือช่าง" onchange="updPurposeCount()"> เครื่องมือช่าง</label>
+              <label class="cbi"><input type="checkbox" value="วัสดุสิ้นเปลือง" onchange="updPurposeCount()"> วัสดุสิ้นเปลือง</label>
+            </div>
           </div>
         </div>
         <div class="card">
@@ -587,6 +611,39 @@ textarea.fc{min-height:70px;resize:vertical;}
           <button class="btn bo" onclick="go('dashboard')">ยกเลิก</button>
           <button class="btn bp" id="submitReqBtn" onclick="submitReq()"><span>📤</span> ส่งขออนุมัติ</button>
         </div>
+      </div>
+
+      <!-- REQUISITION REPORT -->
+      <div id="pg-reqreport" class="hidden">
+        <div class="card" style="padding:12px 16px">
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+            <div><div class="fl">ตั้งแต่วันที่</div><input type="date" id="rrFrom" class="fc" style="width:150px"></div>
+            <div><div class="fl">ถึงวันที่</div><input type="date" id="rrTo" class="fc" style="width:150px"></div>
+            <button class="btn bgd bsm" onclick="rrLoad()">🔍 โหลดรายงาน</button>
+            <button class="btn bo bsm" onclick="rrQuick('month')">เดือนนี้</button>
+            <button class="btn bo bsm" onclick="rrQuick('prev')">เดือนก่อน</button>
+            <button class="btn bo bsm" onclick="rrQuick('year')">ปีนี้</button>
+          </div>
+          <div id="rrFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <select id="rrTech" class="fc" style="width:170px" onchange="rrRender()"><option value="">ช่างทุกคน</option></select>
+            <select id="rrStat" class="fc" style="width:170px" onchange="rrRender()">
+              <option value="">ทุกสถานะ</option><option value="appr">รออนุมัติ</option><option value="stock">รอ Stock จัดของ</option>
+              <option value="hold">ช่างถืออะไหล่อยู่ (รับแล้ว ยังไม่เคลียร์)</option><option value="clear">รอเคลียร์/ปิดงาน</option>
+              <option value="done">ปิดงานแล้ว</option><option value="rej">ปฏิเสธ / ยกเลิก</option></select>
+            <select id="rrPurp" class="fc" style="width:200px" onchange="rrRender()"><option value="">ทุกวัตถุประสงค์</option></select>
+            <input id="rrQ" class="fc" style="width:200px" placeholder="🔍 เลขที่ / Job / ลูกค้า" oninput="rrRender()">
+          </div>
+          <div id="rrStatus" style="font-size:11px;color:var(--g400);margin-top:8px"></div>
+        </div>
+        <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;align-items:center">
+          <button class="btn bp bsm rrTabBtn" data-rr="list" onclick="rrTab('list')">📋 รายการ</button>
+          <button class="btn bo bsm rrTabBtn" data-rr="exec" onclick="rrTab('exec')">📊 สรุปผู้บริหาร</button>
+          <button class="btn bo bsm rrTabBtn" data-rr="month" onclick="rrTab('month')">🗓️ สรุปรายเดือน (ส่ง HQ)</button>
+          <span style="flex:1"></span>
+          <button class="btn bo bsm" onclick="rrPrint()">🖨️ พิมพ์ / PDF</button>
+          <button class="btn bo bsm" onclick="rrCSV()">📥 Excel (CSV)</button>
+        </div>
+        <div id="rrBody"><div class="card tc tm" style="padding:30px">กด "โหลดรายงาน" ค่ะ</div></div>
       </div>
 
       <!-- LIST -->
@@ -1641,6 +1698,7 @@ textarea.fc{min-height:70px;resize:vertical;}
   <div class="msh"></div>
   <div class="msi" onclick="go('close');closeMore()"><span>🔄</span> เคลียร์ใบเบิก</div>
   <div class="msi" onclick="go('list');closeMore()"><span>📋</span> รายการใบเบิก</div>
+  <div class="msi hidden" id="mReqReport" onclick="go('reqreport');closeMore()"><span>📑</span> รายงานใบเบิก</div>
   <div class="msi hidden" id="mRegionDash" onclick="go('regiondash');closeMore()"><span>🗺️</span> Carts Status Area 7</div>
   <div class="msi hidden" id="mTransfer" onclick="go('transfer');closeMore()"><span>🚚</span> เบิกข้ามสาขา</div>
   <div class="msi" onclick="go('techstock');closeMore()"><span>👷</span> คลังช่าง</div>
@@ -2267,6 +2325,7 @@ function _goWithoutPush(page){
   if(t) t.textContent=pgTitles[page]||page;
   if(page==='dashboard'){ loadDashboard(); loadReportPage(); }
   if(page==='create'){initCreate();}
+  if(page==='reqreport'){ initReqReport(); }
   if(page==='list') { _initListMonth(); loadList(); }
   if(page==='approval') loadApproval();
   if(page==='stock'){loadStock();}
@@ -2989,6 +3048,8 @@ function initApp(){
   initBranchSwitcher();
   updateBranchLabels();
   // ── Dashboard เขต: เห็นได้เฉพาะ ผจก.เขต/ADMIN เท่านั้น (ใช้กลไกเดียวกับตัวเลือกสาขา ไม่สร้างสิทธิ์แยกใหม่) — แสดงทั้ง desktop และมือถือคู่กัน ──
+  var nRr = document.getElementById('nReqReport'), mRr = document.getElementById('mReqReport');
+  if(CU && ['MANAGER','ADMIN'].indexOf(CU.role)>=0){ if(nRr) nRr.classList.remove('hidden'); if(mRr) mRr.classList.remove('hidden'); }
   var nRd = document.getElementById('nRegionDash');
   if(nRd && CU && ['ADMIN','MANAGER'].indexOf(CU.role)>=0) nRd.classList.remove('hidden'); // ผจก.เขต เห็นทุกสาขา / แอดมิน-ผจก.สาขา เห็นเฉพาะสาขาตัวเอง (backend กรองให้)
   var mRd = document.getElementById('mRegionDash');
@@ -4536,7 +4597,7 @@ function tsReport(idx, fmt){
 }
 
 // ── NAVIGATE ─────────────────────────────────────────────────
-var pgTitles={dashboard:'Dashboard',create:'เปิดใบเบิกอะไหล่',list:'รายการใบเบิกอะไหล่',approval:'รายการรออนุมัติ',stock:'จัดอะไหล่ / รับคืน',pickup:'รับอะไหล่',close:'เคลียร์ใบเบิก',print:'พิมพ์ใบเบิก',profile:'ลายเซ็นของฉัน',jobs:'จัดการ Job No.',stockcard:'Stock Card',stockcount:'นับสต็อก',changereq:'คำขออนุมัติแก้ไข',vehiclehistory:'ประวัติรถ',pmcheck:'ตรวจเช็ครถ PM (ใบแช็ง)',sales:'เปิดรายการขาย',inventory:'ยอดคงเหลือ',specialreq:'สั่งซื้อพิเศษ / ค้างส่งลูกค้า',master:'อะไหล่ / รถ / คงเหลือ',transfer:'เบิกข้ามสาขา',techstock:'คลังช่าง',regiondash:'Carts Status Area 7',techcal:'ปฏิทินช่าง'};
+var pgTitles={dashboard:'Dashboard',create:'เปิดใบเบิกอะไหล่',list:'รายการใบเบิกอะไหล่',approval:'รายการรออนุมัติ',stock:'จัดอะไหล่ / รับคืน',pickup:'รับอะไหล่',close:'เคลียร์ใบเบิก',print:'พิมพ์ใบเบิก',profile:'ลายเซ็นของฉัน',jobs:'จัดการ Job No.',stockcard:'Stock Card',stockcount:'นับสต็อก',changereq:'คำขออนุมัติแก้ไข',vehiclehistory:'ประวัติรถ',pmcheck:'ตรวจเช็ครถ PM (ใบแช็ง)',sales:'เปิดรายการขาย',inventory:'ยอดคงเหลือ',specialreq:'สั่งซื้อพิเศษ / ค้างส่งลูกค้า',master:'อะไหล่ / รถ / คงเหลือ',transfer:'เบิกข้ามสาขา',techstock:'คลังช่าง',regiondash:'Carts Status Area 7',techcal:'ปฏิทินช่าง',reqreport:'รายงานใบเบิก'};
 
 function goAppBack(){
   // ⚡ ใช้ history.back() — จะไปเข้ากลไก popstate/_goWithoutPush ที่มีอยู่แล้ว (ไม่ push ซ้ำ ไม่ทำให้ค้าง)
@@ -4574,6 +4635,7 @@ function go(page){
   if(t) t.textContent=pgTitles[page]||page;
   if(page==='dashboard'){ loadDashboard(); loadReportPage(); }
   if(page==='create'){initCreate();}
+  if(page==='reqreport'){ initReqReport(); }
   if(page==='list') { _initListMonth(); loadList(); }  // โหลดรายการอัตโนมัติเมื่อเข้าหน้า
   if(page==='approval') loadApproval();
   if(page==='stock'){loadStock();}
@@ -7770,6 +7832,217 @@ function loadDashboard(){
 }
 
 // ── CREATE ───────────────────────────────────────────────────
+
+// ── ขั้นตอนของใบเบิก + ตัวช่วยฟอร์ม ───────────────────────────
+var REQ_STEPS=['กรอกใบเบิก','อนุมัติ','Stock จัดของ','ช่างรับของ','เคลียร์ใบเบิก','ปิดงาน'];
+function reqStepInfo(d){
+  // คืน {cur:1..7, text:'...'}  (7 = เสร็จสิ้นทุกขั้น)
+  if(!d) return {cur:1,text:'กรอกข้อมูล เลือกอะไหล่ แล้วกด "ส่งขออนุมัติ"'};
+  if(d.CancelStatus==='APPROVED'||d.StatusApproval==='CANCELLED') return {cur:0,text:'ใบเบิกนี้ถูกยกเลิกแล้ว'};
+  if(d.StatusApproval==='REJECTED') return {cur:0,text:'ใบเบิกถูกปฏิเสธ — ดูเหตุผล แล้วแก้ไขและส่งใหม่ หรือเปิดใบเบิกใหม่'};
+  if(d.StatusApproval==='PENDING_SUPERVISOR') return {cur:2,text:'รอหัวหน้าช่างอนุมัติ — ช่างไม่ต้องทำอะไร'};
+  if(d.StatusApproval==='PENDING_MANAGER') return {cur:2,text:'รอผู้จัดการอนุมัติ — ช่างไม่ต้องทำอะไร'};
+  if(d.ClearanceRejectedAt && !d.ClearanceResubmittedAt) return {cur:5,text:'⚠️ Stock ตีกลับการเคลียร์ — ช่างต้องแก้ไขแล้วส่งเคลียร์ใหม่ (เมนู "เคลียร์ใบเบิก")'};
+  var st=d.StatusStock||'PENDING';
+  if(st==='PENDING'||st==='STOCK_NOTIFIED') return {cur:3,text:'อนุมัติแล้ว — รอ Stock จัดอะไหล่ ช่างรอรับแจ้ง'};
+  if(st==='ACKNOWLEDGED') return {cur:4,text:'Stock จัดของแล้ว — ช่างไปรับอะไหล่ (เมนู "รับอะไหล่")'};
+  if(st==='PICKED_UP') return {cur:5,text:'ช่างรับของแล้ว — เมื่อใช้งานเสร็จ ให้กด "เคลียร์ใบเบิก" (ระบุที่ใช้ / คืนของ)'};
+  if(st==='PENDING_CLEARANCE') return {cur:6,text:'ช่างส่งเคลียร์แล้ว — รอ Stock ตัด SAP'};
+  if(st==='PENDING_FINAL_APPROVAL') return {cur:6,text:'รอหัวหน้า/ผู้จัดการอนุมัติปิดงาน'};
+  if(st==='CLEARED') return {cur:7,text:'ปิดงานเรียบร้อยแล้ว'};
+  return {cur:0,text:''};
+}
+function reqStepperHtml(d){
+  var inf=reqStepInfo(d), h='<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">';
+  REQ_STEPS.forEach(function(n,i){
+    var k=i+1, done=inf.cur>k, act=inf.cur===k;
+    var bg=done?'#2e7d32':act?'#f9a825':'#e0e0e0', fg=(done||act)?'#fff':'#757575';
+    h+='<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;'+(act?'font-weight:700;':'')+'color:'+(act?'#5a4000':done?'#2e7d32':'#9e9e9e')+'">'
+      +'<span style="width:20px;height:20px;border-radius:50%;background:'+bg+';color:'+fg+';display:inline-flex;align-items:center;justify-content:center;font-size:11px">'+(done?'✓':k)+'</span>'+n+'</span>';
+    if(i<REQ_STEPS.length-1) h+='<span style="color:#bdbdbd;font-size:12px">›</span>';
+  });
+  h+='</div>';
+  if(inf.text) h+='<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:'+(inf.cur===0?'#ffebee':'#fff8e1')+';font-size:13px;color:#333">👉 '+inf.text+'</div>';
+  return h;
+}
+function updPurposeCount(){
+  var n=document.querySelectorAll('#purposeGrid input:checked').length, el=document.getElementById('purposeCount');
+  if(el) el.textContent=n?('— เลือกแล้ว '+n+' ข้อ'):'';
+}
+function _syncCreateExtra(){
+  var d=document.getElementById('createExtra'); if(!d) return;
+  var has=['nId','nCo'].some(function(id){var e=document.getElementById(id);return e&&e.value&&!/XXXX$/.test(e.value);});
+  d.open=!!has;
+}
+
+
+// ══ รายงานใบเบิก (ผู้จัดการ / ผจก.เขต / แอดมิน) ══════════════════════════════
+var _rrReqs=[], _rrItems=[], _rrTab='list', _rrView=[];
+function _rrAllowed(){ return !!(CU && ['MANAGER','ADMIN'].indexOf(CU.role)>=0); }
+function _rrEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function _rrDate(r){ // วันที่เปิดใบเบิก (เวลาไทย)
+  var d = r.CreatedAt ? new Date(r.CreatedAt) : null;
+  if(d && !isNaN(d)) return new Date(d.getTime()+7*3600000);
+  return null;
+}
+function _rrFmtDate(r){ var d=_rrDate(r); if(!d) return String(r.OpenDate||'-'); return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+(d.getUTCFullYear()+543); }
+function _rrMonthKey(r){ var d=_rrDate(r); return d? d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0') : 'ไม่ทราบ'; }
+var _RR_TH_MONTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function _rrMonthLabel(k){ var a=k.split('-'); return a.length<2?k:(_RR_TH_MONTH[+a[1]-1]+' '+(+a[0]+543)); }
+function _rrGroup(r){ // จัดกลุ่มสถานะแบบเข้าใจง่าย
+  if(r.CancelStatus==='APPROVED'||r.StatusApproval==='CANCELLED'||r.StatusApproval==='REJECTED') return 'rej';
+  if(r.StatusApproval==='PENDING_SUPERVISOR'||r.StatusApproval==='PENDING_MANAGER') return 'appr';
+  var st=r.StatusStock||'PENDING';
+  if(st==='PENDING'||st==='STOCK_NOTIFIED'||st==='ACKNOWLEDGED') return 'stock';
+  if(st==='PICKED_UP') return 'hold';
+  if(st==='PENDING_CLEARANCE'||st==='PENDING_FINAL_APPROVAL') return 'clear';
+  if(st==='CLEARED') return 'done';
+  return 'stock';
+}
+var _RR_GLABEL={appr:'รออนุมัติ',stock:'รอ Stock จัดของ/ช่างไปรับ',hold:'ช่างถืออะไหล่อยู่',clear:'รอเคลียร์/ปิดงาน',done:'ปิดงานแล้ว',rej:'ปฏิเสธ/ยกเลิก'};
+function _rrPurposes(r){ return String(r.Purpose||'').split(',').map(function(x){return x.trim();}).filter(Boolean); }
+
+function rrQuick(k){
+  var n=new Date(), y=n.getFullYear(), m=n.getMonth(), a, b;
+  if(k==='month'){ a=new Date(y,m,1); b=new Date(y,m+1,0); }
+  else if(k==='prev'){ a=new Date(y,m-1,1); b=new Date(y,m,0); }
+  else { a=new Date(y,0,1); b=new Date(y,11,31); }
+  var f=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  document.getElementById('rrFrom').value=f(a); document.getElementById('rrTo').value=f(b);
+  rrLoad();
+}
+function initReqReport(){
+  if(!_rrAllowed()){ toast('รายงานนี้สำหรับผู้จัดการ / แอดมิน','error'); go('dashboard'); return; }
+  var f=document.getElementById('rrFrom');
+  if(f && !f.value){ rrQuick('month'); }
+}
+function rrLoad(){
+  var from=document.getElementById('rrFrom').value, to=document.getElementById('rrTo').value, flt={};
+  if(from) flt.dateFrom=from; if(to) flt.dateTo=to;
+  var st=document.getElementById('rrStatus'); if(st) st.textContent='กำลังโหลด...';
+  callAPI('getReport',flt).then(function(res){
+    if(!res || !res.success){ if(st) st.textContent='โหลดไม่สำเร็จ'; return; }
+    _rrReqs=res.data||[]; _rrItems=res.items||[];
+    var techs={}, purps={};
+    _rrReqs.forEach(function(r){ if(r.RequesterName) techs[r.RequesterName]=1; _rrPurposes(r).forEach(function(x){purps[x]=1;}); });
+    var fill=function(id,first,keys){ var el=document.getElementById(id), cur=el.value; el.innerHTML='<option value="">'+first+'</option>'+Object.keys(keys).sort().map(function(k){return '<option value="'+_rrEsc(k)+'">'+_rrEsc(k)+'</option>';}).join(''); el.value=cur; };
+    fill('rrTech','ช่างทุกคน',techs); fill('rrPurp','ทุกวัตถุประสงค์',purps);
+    rrRender();
+  });
+}
+function rrTab(t){
+  _rrTab=t;
+  document.querySelectorAll('.rrTabBtn').forEach(function(b){ b.className='btn '+(b.dataset.rr===t?'bp':'bo')+' bsm rrTabBtn'; });
+  rrRender();
+}
+function _rrFiltered(){
+  var tech=document.getElementById('rrTech').value, stt=document.getElementById('rrStat').value,
+      pu=document.getElementById('rrPurp').value, q=(document.getElementById('rrQ').value||'').trim().toLowerCase();
+  return _rrReqs.filter(function(r){
+    if(tech && r.RequesterName!==tech) return false;
+    if(stt && _rrGroup(r)!==stt) return false;
+    if(pu && _rrPurposes(r).indexOf(pu)<0) return false;
+    if(q && (String(r.ReqID||'')+' '+String(r.JobNo||'')+' '+String(r.CustomerName||'')).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  }).sort(function(a,b){ return (new Date(b.CreatedAt||0))-(new Date(a.CreatedAt||0)); });
+}
+function _rrItemsOf(list){ var ids={}; list.forEach(function(r){ids[r.ReqID]=1;}); return _rrItems.filter(function(i){return ids[i.ReqID];}); }
+function _rrCount(list,fn){ var o={}; list.forEach(function(r){ var k=fn(r); (Array.isArray(k)?k:[k]).forEach(function(x){ o[x]=(o[x]||0)+1; }); }); return o; }
+function _rrBars(obj,label,maxN){
+  var keys=Object.keys(obj).sort(function(a,b){return obj[b]-obj[a];}).slice(0,maxN||15), mx=keys.length?obj[keys[0]]:1;
+  if(!keys.length) return '<div class="tm" style="padding:8px">ไม่มีข้อมูล</div>';
+  return keys.map(function(k){
+    return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px"><div style="width:'+(label?label:170)+'px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+_rrEsc(k)+'</div>'
+     +'<div style="flex:1;background:#eef3ef;border-radius:4px;height:14px"><div style="width:'+Math.max(2,Math.round(obj[k]/mx*100))+'%;background:#2e7d32;height:14px;border-radius:4px"></div></div><div style="width:34px;text-align:right;font-weight:700">'+obj[k]+'</div></div>';
+  }).join('');
+}
+function _rrKpi(list){
+  var g=_rrCount(list,_rrGroup);
+  var cards=[['ทั้งหมด',list.length,'#1b5e20'],['รออนุมัติ',g.appr||0,'#ef6c00'],['รอ Stock/ไปรับ',g.stock||0,'#6d4c41'],['ช่างถืออยู่',g.hold||0,'#1565c0'],['รอเคลียร์/ปิด',g.clear||0,'#8e24aa'],['ปิดงานแล้ว',g.done||0,'#2e7d32'],['ปฏิเสธ/ยกเลิก',g.rej||0,'#c62828']];
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px">'+cards.map(function(c){
+    return '<div class="card" style="padding:10px;margin:0;text-align:center;border-top:3px solid '+c[2]+'"><div style="font-size:22px;font-weight:700;color:'+c[2]+'">'+c[1]+'</div><div style="font-size:11px;color:#666">'+c[0]+'</div></div>';}).join('')+'</div>';
+}
+function rrRender(){
+  var list=_rrFiltered(); _rrView=list;
+  var st=document.getElementById('rrStatus');
+  if(st) st.textContent='แสดง '+list.length+' จาก '+_rrReqs.length+' ใบเบิก'+(_rrReqs.length?'':' (ยังไม่มีข้อมูลในช่วงนี้)');
+  var body=document.getElementById('rrBody'); if(!body) return;
+  document.querySelectorAll('.rrTabBtn').forEach(function(b){ b.className='btn '+(b.dataset.rr===_rrTab?'bp':'bo')+' bsm rrTabBtn'; });
+  if(!list.length){ body.innerHTML='<div class="card tc tm" style="padding:30px">ไม่พบใบเบิกตามเงื่อนไข</div>'; return; }
+  var items=_rrItemsOf(list);
+  if(_rrTab==='list'){
+    body.innerHTML=_rrKpi(list)+'<div class="card"><div class="tw"><table><thead><tr><th>เลขที่</th><th>วันที่</th><th>Job No.</th><th>ผู้เบิก</th><th>ลูกค้า</th><th>วัตถุประสงค์</th><th style="text-align:right">รายการ</th><th>สถานะ</th></tr></thead><tbody>'
+     +list.map(function(r){
+       var n=items.filter(function(i){return i.ReqID===r.ReqID;}).length;
+       return '<tr style="cursor:pointer" onclick="openDetail(\''+_rrEsc(r.ReqID)+'\')"><td>'+_rrEsc(r.ReqID)+'</td><td>'+_rrFmtDate(r)+'</td><td>'+_rrEsc(r.JobNo||'-')+'</td><td>'+_rrEsc(r.RequesterName||'-')+'</td><td>'+_rrEsc(r.CustomerName||'-')+'</td><td style="font-size:12px">'+_rrEsc(r.Purpose||'-')+'</td><td style="text-align:right">'+n+'</td><td>'+_RR_GLABEL[_rrGroup(r)]+'</td></tr>';
+     }).join('')+'</tbody></table></div></div>';
+  } else if(_rrTab==='exec'){
+    var parts={}; items.forEach(function(i){ var k=(i.PartNo||'')+' '+(i.NameTH||i.NameEN||''); parts[k]=(parts[k]||0)+(Number(i.Qty)||0); });
+    var now=Date.now(), aged=list.filter(function(r){var g=_rrGroup(r);return (g==='hold'||g==='clear'||g==='stock')&&r.CreatedAt&&(now-new Date(r.CreatedAt))>30*86400000;});
+    body.innerHTML=_rrKpi(list)
+     +'<div class="card"><div class="ct">👷 จำนวนใบเบิกแยกตามช่าง</div>'+_rrBars(_rrCount(list,function(r){return r.RequesterName||'-';}))+'</div>'
+     +'<div class="card"><div class="ct">🎯 แยกตามวัตถุประสงค์</div>'+_rrBars(_rrCount(list,function(r){var p=_rrPurposes(r);return p.length?p:['(ไม่ระบุ)'];}),220)+'</div>'
+     +'<div class="card"><div class="ct">🔩 อะไหล่ที่เบิกมากที่สุด (ตามจำนวนชิ้น)</div>'+_rrBars(parts,300,10)+'</div>'
+     +'<div class="card"><div class="ct">⏰ ใบเบิกค้างเกิน 30 วัน (ยังไม่ปิดงาน): '+aged.length+' ใบ</div>'
+     +(aged.length?'<div class="tw"><table><thead><tr><th>เลขที่</th><th>วันที่</th><th>ผู้เบิก</th><th>ลูกค้า</th><th>สถานะ</th></tr></thead><tbody>'+aged.slice(0,30).map(function(r){return '<tr onclick="openDetail(\''+_rrEsc(r.ReqID)+'\')" style="cursor:pointer"><td>'+_rrEsc(r.ReqID)+'</td><td>'+_rrFmtDate(r)+'</td><td>'+_rrEsc(r.RequesterName||'-')+'</td><td>'+_rrEsc(r.CustomerName||'-')+'</td><td>'+_RR_GLABEL[_rrGroup(r)]+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="tm" style="padding:8px">ไม่มี 🎉</div>')+'</div>';
+  } else {
+    body.innerHTML=_rrMonthHtml(list,items);
+  }
+}
+function _rrMonthRows(list,items){
+  var by={}; list.forEach(function(r){ var k=_rrMonthKey(r); (by[k]||(by[k]=[])).push(r); });
+  return Object.keys(by).sort().map(function(k){
+    var rs=by[k], g=_rrCount(rs,_rrGroup), ids={}; rs.forEach(function(r){ids[r.ReqID]=1;});
+    var nItems=items.filter(function(i){return ids[i.ReqID];}).length, qty=items.filter(function(i){return ids[i.ReqID];}).reduce(function(a,i){return a+(Number(i.Qty)||0);},0);
+    return {key:k,label:_rrMonthLabel(k),total:rs.length,items:nItems,qty:qty,appr:g.appr||0,stock:g.stock||0,hold:g.hold||0,clear:g.clear||0,done:g.done||0,rej:g.rej||0,techs:Object.keys(_rrCount(rs,function(r){return r.RequesterName||'-';})).length};
+  });
+}
+function _rrMonthHtml(list,items){
+  var rows=_rrMonthRows(list,items);
+  var tot=rows.reduce(function(a,r){['total','items','qty','appr','stock','hold','clear','done','rej'].forEach(function(k){a[k]=(a[k]||0)+r[k];});return a;},{});
+  return '<div class="card"><div class="ct">🗓️ สรุปใบเบิกรายเดือน — สำหรับส่ง HQ</div><div class="tw"><table><thead><tr><th>เดือน</th><th style="text-align:right">ใบเบิก</th><th style="text-align:right">รายการอะไหล่</th><th style="text-align:right">จำนวนชิ้น</th><th style="text-align:right">ช่าง (คน)</th><th style="text-align:right">รออนุมัติ</th><th style="text-align:right">รอ Stock/ไปรับ</th><th style="text-align:right">ช่างถืออยู่</th><th style="text-align:right">รอเคลียร์</th><th style="text-align:right">ปิดงาน</th><th style="text-align:right">ปฏิเสธ/ยกเลิก</th></tr></thead><tbody>'
+   +rows.map(function(r){return '<tr><td>'+r.label+'</td><td style="text-align:right">'+r.total+'</td><td style="text-align:right">'+r.items+'</td><td style="text-align:right">'+r.qty+'</td><td style="text-align:right">'+r.techs+'</td><td style="text-align:right">'+r.appr+'</td><td style="text-align:right">'+r.stock+'</td><td style="text-align:right">'+r.hold+'</td><td style="text-align:right">'+r.clear+'</td><td style="text-align:right">'+r.done+'</td><td style="text-align:right">'+r.rej+'</td></tr>';}).join('')
+   +'<tr style="font-weight:700;background:#f1f8e9"><td>รวม</td><td style="text-align:right">'+tot.total+'</td><td style="text-align:right">'+tot.items+'</td><td style="text-align:right">'+tot.qty+'</td><td></td><td style="text-align:right">'+tot.appr+'</td><td style="text-align:right">'+tot.stock+'</td><td style="text-align:right">'+tot.hold+'</td><td style="text-align:right">'+tot.clear+'</td><td style="text-align:right">'+tot.done+'</td><td style="text-align:right">'+tot.rej+'</td></tr>'
+   +'</tbody></table></div></div>'
+   +'<div class="card"><div class="ct">👷 แยกตามช่าง</div>'+_rrBars(_rrCount(list,function(r){return r.RequesterName||'-';}))+'</div>';
+}
+function _rrCsvEsc(v){ v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function rrCSV(){
+  var list=_rrView; if(!list.length) return toast('ไม่มีข้อมูลให้ส่งออก','error');
+  var items=_rrItemsOf(list), rows=[], head;
+  if(_rrTab==='month'){
+    head=['เดือน','ใบเบิก','รายการอะไหล่','จำนวนชิ้น','ช่าง(คน)','รออนุมัติ','รอStock/ไปรับ','ช่างถืออยู่','รอเคลียร์','ปิดงาน','ปฏิเสธ/ยกเลิก'];
+    _rrMonthRows(list,items).forEach(function(r){rows.push([r.label,r.total,r.items,r.qty,r.techs,r.appr,r.stock,r.hold,r.clear,r.done,r.rej]);});
+  } else {
+    head=['เลขที่ใบเบิก','วันที่','Job No.','ผู้เบิก','ช่างร่วม','ลูกค้า','Serial','วัตถุประสงค์','สถานะ','เลขที่ IM','รหัสอะไหล่','ชื่ออะไหล่','จำนวน','หน่วย'];
+    list.forEach(function(r){
+      var its=items.filter(function(i){return i.ReqID===r.ReqID;});
+      var base=[r.ReqID,_rrFmtDate(r),r.JobNo||'',r.RequesterName||'',r.CoWorkers||'',r.CustomerName||'',r.SerialNos||'',r.Purpose||'',_RR_GLABEL[_rrGroup(r)],r.IMNumber||''];
+      if(!its.length) rows.push(base.concat(['','','','']));
+      its.forEach(function(i){ rows.push(base.concat([i.PartNo||'',i.NameTH||i.NameEN||'',i.Qty||'',i.Unit||''])); });
+    });
+  }
+  var csv='\uFEFF'+[head].concat(rows).map(function(r){return r.map(_rrCsvEsc).join(',');}).join('\r\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='รายงานใบเบิก_'+(_rrTab==='month'?'รายเดือน_':'')+(document.getElementById('rrFrom').value||'all')+'.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function rrPrint(){
+  var list=_rrView; if(!list.length) return toast('ไม่มีข้อมูลให้พิมพ์','error');
+  var items=_rrItemsOf(list), f=document.getElementById('rrFrom').value, t=document.getElementById('rrTo').value;
+  var title={list:'รายงานใบเบิกอะไหล่',exec:'สรุปใบเบิกอะไหล่ (ผู้บริหาร)',month:'สรุปใบเบิกอะไหล่รายเดือน'}[_rrTab];
+  var inner;
+  if(_rrTab==='list'){
+    inner='<table><thead><tr><th>เลขที่</th><th>วันที่</th><th>Job No.</th><th>ผู้เบิก</th><th>ลูกค้า</th><th>วัตถุประสงค์</th><th>รายการ</th><th>สถานะ</th></tr></thead><tbody>'
+      +list.map(function(r){return '<tr><td>'+_rrEsc(r.ReqID)+'</td><td>'+_rrFmtDate(r)+'</td><td>'+_rrEsc(r.JobNo||'-')+'</td><td>'+_rrEsc(r.RequesterName||'-')+'</td><td>'+_rrEsc(r.CustomerName||'-')+'</td><td>'+_rrEsc(r.Purpose||'-')+'</td><td style="text-align:right">'+items.filter(function(i){return i.ReqID===r.ReqID;}).length+'</td><td>'+_RR_GLABEL[_rrGroup(r)]+'</td></tr>';}).join('')+'</tbody></table>';
+  } else {
+    var b=document.getElementById('rrBody'); inner=b?b.innerHTML:'';
+  }
+  var w=window.open('','_blank'); if(!w) return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ — กรุณาอนุญาต pop-up','error');
+  w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4 '+(_rrTab==='list'?'landscape':'portrait')+';margin:12mm}body{font-family:Sarabun,Tahoma,sans-serif;font-size:12px;color:#222}h2{margin:0 0 4px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e8f5e9}thead{display:table-header-group}tr{page-break-inside:avoid}.card{margin:0 0 12px}.ct{font-weight:700;margin:8px 0 4px}.tw{overflow:visible}</style></head><body><h2>'+title+'</h2><div style="margin-bottom:8px;color:#555">'
+    +_rrEsc((CU&&CU.branchName)||'')+' ช่วงวันที่ '+(f||'เริ่มต้น')+' ถึง '+(t||'ปัจจุบัน')+' · พิมพ์โดย '+_rrEsc(CU?CU.name:'')+' · '+new Date().toLocaleDateString('th-TH')+'</div>'+inner+'<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>');
+  w.document.close();
+}
+
 function initCreate(){
   if(!CU) return;
   window._resubmitReqId = null; // ── รีเซ็ตโหมดแก้ไขใบเดิมทุกครั้งที่เข้าหน้านี้ใหม่ (เว้นแต่ openResubmitForm จะตั้งค่าทับทีหลัง) ──
@@ -7794,6 +8067,8 @@ function initCreate(){
   var fc=['nJob','nCust','nCo','nSerial'];
   fc.forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
   document.querySelectorAll('#purposeGrid input').forEach(function(cb){cb.checked=false;});
+  updPurposeCount(); _syncCreateExtra();
+  var cs=document.getElementById('createStepper'); if(cs) cs.innerHTML=reqStepperHtml(null);
   var ib=document.getElementById('itemsBody');
   if(ib) ib.innerHTML='';
   photoB64=null;
@@ -7968,6 +8243,7 @@ function openResubmitForm(reqId){
     document.querySelectorAll('#purposeGrid input').forEach(function(cb){
       cb.checked = purposeList.indexOf(cb.value) >= 0;
     });
+    updPurposeCount(); _syncCreateExtra();
 
     var itemsBody = document.getElementById('itemsBody');
     if(itemsBody) itemsBody.innerHTML = ''; // ล้างแถวเปล่าที่ initCreate() เพิ่มไว้ก่อนหน้านี้
@@ -9965,6 +10241,7 @@ function openDetail(reqId){
       +'<div class="di"><div class="dl">วัตถุประสงค์</div><div class="dv">'+(d.Purpose||'-')+'</div></div>'
       +(d.IMNumber?'<div class="di"><div class="dl">เลขที่ IM</div><div class="dv" style="color:var(--gm);font-weight:700">'+d.IMNumber+'</div></div>':'')
       +'</div>'
+      +'<div style="margin-bottom:12px">'+reqStepperHtml(d)+'</div>'
       +'<div style="display:flex;gap:8px;margin-bottom:16px">สถานะอนุมัติ: '+apChip(d.StatusApproval)+' &nbsp; Stock: '+stChip(d.StatusStock, d)+'</div>'
       +(d.CancelStatus==='PENDING'
         ? '<div class="card" style="border-left:4px solid #b71c1c;background:#ffebee;margin-bottom:14px;padding:10px 14px">'
