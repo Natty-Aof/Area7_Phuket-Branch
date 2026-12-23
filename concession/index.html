@@ -583,7 +583,7 @@ function legacyIssues(L) {
     const mis = d.filter(i => L.ready[i] != null && (+L.ready[i] || 0) + (+L.notReady[i] || 0) !== con && (L.ready[i] || L.notReady[i])).length;
     if (mis) iss.push(['r', `พร้อมใช้ + ไม่พร้อมใช้ ไม่เท่ากับ ${con} คันตามสัญญา จำนวน ${mis} วัน`]);
     const key = o => JSON.stringify([o.ready, o.notReady, o.rep]);
-    for (const o of LEG()) if (o !== L && o.site === L.site && key(o) === key(L)) iss.push(['r', `ตัวเลขตรงกับไฟล์เดือน${thYM(o.ym)} ทุกช่อง (น่าจะคัดลอกมา)`]);
+    for (const o of LEG()) if (o.id !== L.id && o.site === L.site && key(o) === key(L)) iss.push(['r', `ตัวเลขตรงกับไฟล์เดือน${thYM(o.ym)} ทุกช่อง (น่าจะคัดลอกมา)`]);
     const zero = d.filter(i => !L.ready[i] && !L.notReady[i]).length; if (zero) iss.push(['a', `ว่างหรือเป็น 0 จำนวน ${zero} วัน`]);
   }
   iss.push(['a', 'ไม่มีเบอร์รถ/เลขที่ใบ 059 — สอบย้อนรายคันไม่ได้']);
@@ -1001,7 +1001,7 @@ function carItems() {
     const has = d.some(i => L.ready[i] || L.notReady[i]);
     if (!has) { add('nodata', 'high', 'ไม่มีข้อมูลความพร้อมใช้ทั้งเดือน', 'หาใบ 062 และ 059 กระดาษของเดือนนี้ แล้วคีย์ผ่านหน้า "นำเข้าย้อนหลัง" · ถ้าไม่มีบันทึกจริง ให้ระบุใน CAR ว่าช่วงนี้ไม่มีบันทึก'); continue; }
     const key = o => JSON.stringify([o.ready, o.notReady, o.rep]);
-    const dup = LEG().find(o => o !== L && o.site === L.site && key(o) === key(L) && o.ym < L.ym);
+    const dup = LEG().find(o => o.id !== L.id && o.site === L.site && key(o) === key(L) && o.ym < L.ym);
     if (dup) { add('dup', 'high', `ตัวเลขทั้งเดือนซ้ำกับ${thYM(dup.ym)} (คัดลอกมา)`, 'เทียบกับใบ 062/059 กระดาษว่าเดือนนี้รถคันไหนเสียจริง แล้วนำเข้า 059 ตามจริง · ห้ามแก้ไฟล์ Excel เดิม ให้ชี้แจงใน CAR'); }
     if (L.header && !L.header.includes(TH_M[+L.ym.slice(5,7)-1])) add('hdr', 'mid', `หัวตารางเขียนว่า “${L.header}”`, 'ชี้แจงใน CAR ว่าหัวตารางพิมพ์ผิด (ไม่ต้องแก้ไฟล์เดิม) · ระบบใหม่ใส่เดือนให้อัตโนมัติ');
     const over = d.filter(i => L.pct[i] > 1);
