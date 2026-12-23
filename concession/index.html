@@ -412,6 +412,9 @@ function vDaily() {
   <label class="f">ผู้ตรวจเช็ค (พนง.สนาม)<input id="chk" value="${h(meta.checker || (U.role === 'staff' ? U.name : ''))}" placeholder="ลงชื่อ"></label>
   <label class="f">ผู้ทวนสอบ (พนง./ช่าง)<input id="ver" value="${h(meta.verifier)}" placeholder="ลงชื่อ"></label>
   <button class="btn ghost" data-act="allOk">คันที่ยังว่าง = ✓</button><button class="btn" data-act="saveDaily" ${lock ? 'disabled' : ''}>บันทึก</button><button class="btn ghost" data-act="printForm" data-f="062" data-s="${sel.site}">พิมพ์ฟอร์ม 062</button></div>
+  ${(() => { const L = legacyFor(sel.site, sel.date.slice(0,7)); if (!L || saved) return ''; const i = +sel.date.slice(8) - 1, has = L.ready[i] || L.notReady[i];
+    const it = carItems().find(c => c.site === sel.site && c.ym === L.ym && /^\d/.test(c.title) && +c.title.split(/[–\s]/)[0] <= i + 1 && +(c.title.match(/^(\d+)(?:–(\d+))?/)[2] || c.title.match(/^\d+/)[0]) >= i + 1);
+    return `<div class="note" style="border-left-color:var(--red)"><b>วันที่ ${thD(sel.date)} ไม่มีใบตรวจเช็ค 062 รายคัน</b> — ไฟล์เดิม (${h(legacyFile(L.ym))}) ${has ? `บันทึกไว้เป็นยอดรวมว่า <b>พร้อมใช้ ${h(L.ready[i])} · ไม่พร้อมใช้ ${h(L.notReady[i] ?? 0)} · รถทดแทน ${h(L.rep[i] ?? 0)}</b> แต่ไม่ระบุว่าเป็นรถคันไหน` : '<b>ไม่มีตัวเลขของวันนี้</b>'}<br>ถ้ามีใบ 062 กระดาษของวันนี้ ให้ลงตามกระดาษ (ใส่ชื่อผู้ตรวจตามใบจริง) · ถ้าไม่มี ห้ามลงแทน ให้ชี้แจงใน CAR${it ? `<br>งานแก้ CAR ที่เกี่ยวข้อง: <a href="#car">${h(it.title)}</a>` : ''}</div>`; })()}
   <div class="legend"><span>✓ ใช้งานได้ปกติ</span><span>1 เดินหน้า-ถอยหลัง</span><span>2 ระบบเบรก (หยุดเกิน 3 ม.)</span><span>3 พวงมาลัย</span><span>4 อื่นๆ หลังคา/บอดี้</span><span>○ แก้เสร็จก่อน 12:00</span><span style="color:var(--red)">รหัส 1–4 และ ○ ระบบจะเปิดใบ 059 ให้อัตโนมัติ</span></div>
   <div class="carts">${carts.map(c => {
     const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
