@@ -59,7 +59,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--g2)}
 .mx{min-width:980px}.mx th,.mx td{padding:5px 3px;text-align:center;font-size:12.5px;border:1px solid var(--line)}
 .mx td.lab,.mx th.lab{text-align:left;padding-left:8px;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1}
 .mx td.bad{background:var(--red2);color:var(--red);font-weight:700;cursor:pointer}
-.mx td.lo{color:var(--red);font-weight:700}.mx td.fu{color:var(--line)}
+.mx td.lo{color:var(--red);font-weight:700}.mx td.warn{background:var(--amb2);color:var(--amb);font-weight:700}.mx td.fu{color:var(--line)}
 .carts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .cart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .cart.down{border-color:var(--red);background:var(--red2)}
@@ -181,7 +181,7 @@ const NITEMS = CHECK.reduce((a, g) => a + g[1].length, 0);
 const ckCls = v => v === 'o' || v === 'f' ? 'f' : v === 'x' ? 'f x' : v === 'n' ? 'n' : '';
 
 /* ===== สถานะ ===== */
-let S = {sites:[], carts:[], daily:[], bd:[], insp:[], locks:[], log:[]};
+let S = {sites:[], carts:[], daily:[], bd:[], insp:[], locks:[], log:[], legacy:[]};
 let U = JSON.parse(lsGet('bg-user') || 'null') || {name:'', role:'staff'};
 let dIdx = new Map();
 const sel = {site:'', date:TODAY, ym:TODAY.slice(0,7), fSite:'', fStat:'', tSite:'', tCart:'', pf:'062', pSite:'', pCart:'', pA:'', pB:'', pSh:'all', it:'059', iSite:'', iM:'', iC:'', iV:'', itxt:''};
@@ -567,17 +567,55 @@ async function saveInsp(id) {
   close(); draftKey = ''; toast(`บันทึก ${x.id}${closeIt ? ' และปิด ' + b.id : ''} แล้ว`); render();
 }
 
+/* ===== ข้อมูลเดิมจากไฟล์ Excel ความพร้อมใช้ (เม.ย.–ต.ค. 69) — ยอดรวมรายวัน ดูอย่างเดียว ===== */
+const LEG = () => (S.legacy || []).filter(l => l && l.site && Array.isArray(l.ready)).map(l => ({...l, ym: String(l.ym).slice(0, 7)}));
+const legacyFor = (sid, ym) => LEG().find(l => l.site === sid && l.ym === ym);
+const legacyFile = ym => `${ym.slice(5,7)}.${TH_MS[+ym.slice(5,7)-1]}${(+ym.slice(0,4)+543)%100}ความพร้อมของรถสัมปทาน.xlsx`;
+function legacyIssues(L) {
+  const nd = daysIn(L.ym), con = +L.contract, iss = [], d = [...Array(nd).keys()];
+  const has = d.some(i => L.ready[i] || L.notReady[i]);
+  if (!has) { iss.push(['r', 'ไม่มีข้อมูลทั้งเดือน (ว่างหรือเป็น 0)']); }
+  if (L.header && !L.header.includes(TH_M[+L.ym.slice(5,7)-1])) iss.push(['r', `หัวตารางเขียนว่า “${L.header}” ไม่ตรงกับเดือนของไฟล์`]);
+  if (has) {
+    const over = d.filter(i => L.pct[i] > 1).length; if (over) iss.push(['r', `% พร้อมใช้เกิน 100% จำนวน ${over} วัน`]);
+    const mis = d.filter(i => L.ready[i] != null && (+L.ready[i] || 0) + (+L.notReady[i] || 0) !== con && (L.ready[i] || L.notReady[i])).length;
+    if (mis) iss.push(['r', `พร้อมใช้ + ไม่พร้อมใช้ ไม่เท่ากับ ${con} คันตามสัญญา จำนวน ${mis} วัน`]);
+    const key = o => JSON.stringify([o.ready, o.notReady, o.rep]);
+    for (const o of LEG()) if (o !== L && o.site === L.site && key(o) === key(L)) iss.push(['r', `ตัวเลขตรงกับไฟล์เดือน${thYM(o.ym)} ทุกช่อง (น่าจะคัดลอกมา)`]);
+    const zero = d.filter(i => !L.ready[i] && !L.notReady[i]).length; if (zero) iss.push(['a', `ว่างหรือเป็น 0 จำนวน ${zero} วัน`]);
+  }
+  iss.push(['a', 'ไม่มีเบอร์รถ/เลขที่ใบ 059 — สอบย้อนรายคันไม่ได้']);
+  return iss;
+}
+function legacyBlock(st, L) {
+  const nd = daysIn(L.ym), con = +L.contract, d = [...Array(31).keys()];
+  const val = d.filter(i => i < nd && (L.ready[i] || L.notReady[i]));
+  const avg = val.length ? val.reduce((a, i) => a + (+L.pct[i] || 0), 0) / val.length : null;
+  const cell = (i, v, warn) => i >= nd ? '<td class="fu">·</td>' : `<td class="${warn ? 'warn' : ''}">${v == null ? '' : h(v)}</td>`;
+  const sumBad = i => L.ready[i] != null && (L.ready[i] || L.notReady[i]) && (+L.ready[i] || 0) + (+L.notReady[i] || 0) !== con;
+  return `<div class="card" style="padding:0;border-style:dashed"><div class="scroll"><table class="mx"><thead><tr><th class="lab">ไฟล์เดิม</th>${d.map(i => `<th>${i+1}</th>`).join('')}<th>เฉลี่ย</th></tr></thead><tbody>
+    <tr><td class="lab">พร้อมใช้</td>${d.map(i => cell(i, L.ready[i], sumBad(i))).join('')}<td></td></tr>
+    <tr><td class="lab">ไม่พร้อมใช้</td>${d.map(i => cell(i, L.notReady[i], sumBad(i))).join('')}<td></td></tr>
+    <tr><td class="lab">รถทดแทน</td>${d.map(i => cell(i, L.rep[i], false)).join('')}<td></td></tr>
+    <tr><td class="lab">% พร้อมใช้งาน</td>${d.map(i => cell(i, L.pct[i] == null ? null : Math.round(L.pct[i] * 1000) / 10, L.pct[i] > 1)).join('')}<td><b>${avg == null ? '' : pct(avg)}</b></td></tr>
+  </tbody></table></div></div>
+  <p class="sm mut" style="margin:8px 0 4px">ไฟล์ ${h(legacyFile(L.ym))} · สัญญา ${h(L.contract)} คัน · สำรอง ${h(L.spare)} คัน · เก็บไว้ดูอย่างเดียว แก้ไขไม่ได้ · ช่องสีส้ม = ตัวเลขขัดกันเอง</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${legacyIssues(L).map(([c, t]) => `<span class="chip ${c}">${h(t)}</span>`).join('')}</div>`;
+}
 /* ===== หน้า: สรุปความพร้อมใช้ ===== */
 function vSum() {
   const ym = sel.ym, nd = daysIn(ym);
   const head = `<tr><th class="lab">รายการ</th>${Array.from({length:nd}, (_, i) => `<th>${i+1}</th>`).join('')}<th>เฉลี่ย</th></tr>`;
   return `<h1>ตารางความพร้อมใช้ของรถ ประจำเดือน ${thYM(ym)}</h1>
   <p class="sub">คำนวณอัตโนมัติจากใบ 059 ที่ยังไม่ปิด · ช่องสีแดงคลิกดูได้ว่ารถคันไหนและเลขที่ใบอะไร · แอดมินไม่ต้องพิมพ์ตัวเลข</p>
-  <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${ym}"></label><button class="btn ghost" data-act="copyTsv">คัดลอกไปวางใน Excel</button><button class="btn ghost" data-act="csv">ดาวน์โหลด CSV</button></div>
+  <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${ym}"></label><button class="btn ghost" data-act="copyTsv">คัดลอกไปวางใน Excel</button></div>
+  <div class="bar" style="margin-top:-6px${LEG().length ? '' : ';display:none'}"><span class="sm mut">ข้อมูลเดิมจากไฟล์ Excel:</span>${[...new Set(LEG().map(l => l.ym))].sort().map(m => `<button class="chip ${m === ym ? '' : 'n'}" style="cursor:pointer;border:0;min-height:32px" data-act="goYm" data-ym="${m}">${TH_MS[+m.slice(5,7)-1]} ${(+m.slice(0,4)+543)%100}</button>`).join('')}<button class="btn ghost" data-act="csv">ดาวน์โหลด CSV</button></div>
   <div class="note">สูตร: ไม่พร้อมใช้ = จำนวนรถตามสัญญาที่มีใบ 059 เปิดอยู่ · พร้อมใช้ = สัญญา − ไม่พร้อมใช้ · % = (พร้อมใช้ + รถทดแทนที่ใช้แทนจริง) ÷ สัญญา ไม่เกิน 100% · รถสำรองนับเป็นรถทดแทนเฉพาะวันที่ถูกผูกกับใบ 059</div>
   ${S.sites.map(st => {
     const A = Array.from({length:nd}, (_, i) => { const d = `${ym}-${pad(i+1)}`; return d > TODAY ? null : {d, ...avail(st.id, d), chk: cartsOf(st.id).filter(c => dIdx.has(`${st.id}|${d}|${c.no}`)).length}; });
     const val = A.filter(Boolean), avg = val.length ? val.reduce((s, a) => s + a.pct, 0) / val.length : 0;
+    const L = legacyFor(st.id, ym), live = S.bd.some(b => b.site === st.id && b.date.startsWith(ym)) || S.daily.some(r => r.site === st.id && r.date.startsWith(ym));
+    if (L && !live) return `<h2>${h(st.name)} <span class="chip a">ข้อมูลเดิมจากไฟล์ Excel</span></h2>${legacyBlock(st, L)}`;
     const iss = audit(ym, st.id), high = iss.filter(i => i.sev === 'high').length, lk = S.locks.find(l => l.id === `${st.id}|${ym}`), nCart = cartsOf(st.id).length;
     const row = (lab, f, cls) => `<tr><td class="lab">${lab}</td>${A.map(a => a ? f(a) : '<td class="fu">·</td>').join('')}${cls}</tr>`;
     return `<h2>${h(st.name)} <span class="chip n">สัญญา ${st.contract} คัน · สำรอง ${st.spare}</span> ${lk ? `<span class="chip">ลงนามแล้ว ${h(lk.by)} ${thD(lk.at.slice(0,10))}</span>` : ''}</h2>
@@ -588,6 +626,7 @@ function vSum() {
     ${row('% พร้อมใช้งาน', a => `<td class="${a.pct < .97 ? 'lo' : ''}">${Math.round(a.pct * 100)}</td>`, `<td><b>${pct(avg)}</b></td>`)}
     ${row('ตรวจ 062 ครบ', a => `<td class="${a.chk < nCart ? 'lo' : ''}" title="${a.chk}/${nCart}">${a.chk === nCart ? '✓' : a.chk ? nCart - a.chk : '✗'}</td>`, '<td></td>')}
     </tbody></table></div>
+    ${L ? `<p class="sm" style="margin:14px 0 6px"><b>เทียบกับไฟล์ Excel เดิมของเดือนนี้</b></p>${legacyBlock(st, L)}` : ''}
     <div class="bar" style="margin-top:10px">${lk ? '' : `<button class="btn" data-act="lock" data-s="${st.id}" ${high ? 'disabled' : ''}>ลงนามรับทราบ/อนุมัติ ปิดเดือน</button>`}
     <span class="sm ${high ? '' : 'mut'}" style="${high ? 'color:var(--red)' : ''}">${high ? `ยังปิดเดือนไม่ได้: มีข้อไม่สอดคล้องสำคัญ ${high} รายการ — <a href="#audit" data-act="auditSite" data-s="${st.id}">ไปแก้</a>` : `ข้อเตือน ${iss.length} รายการ`}</span></div>`;
   }).join('')}`;
@@ -998,6 +1037,7 @@ const ACT = {
   },
   doPrint: () => { try { window.print(); } catch (e) { toast('เบราว์เซอร์นี้ไม่อนุญาตให้สั่งพิมพ์', true); } },
   printForm: a => { sel.pA = sel.pB = ''; sel.pSh = 'all'; sel.pf = a.dataset.f; sel.pSite = a.dataset.s || sel.site; if (a.dataset.c) sel.pCart = a.dataset.c; close(); location.hash = 'forms'; render(); },
+  goYm: a => { sel.ym = a.dataset.ym; render(); },
   pAll: a => { sel.pA = firstMonth(a.dataset.s); sel.pB = TODAY.slice(0,7); render(); },
   impHead: async () => { const t = sel.it || '059'; try { await navigator.clipboard.writeText(IMP_COLS[t].join('\t')); toast('คัดลอกหัวตารางแล้ว วางในแถวแรกของ Excel'); } catch (e) { toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก', true); } },
   impCheck: () => { sel.itxt = $('#impTxt').value; if (!sel.itxt.trim()) return toast('ยังไม่ได้วางข้อมูล', true); IMP = parseImp(sel.it || '059', sel.iSite || sel.site, sel.itxt); render(); },

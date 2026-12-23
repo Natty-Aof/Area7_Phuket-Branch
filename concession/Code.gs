@@ -24,7 +24,8 @@ const TABLES = {
   bd: 'Breakdown_059',
   insp: 'Inspection_004',
   locks: 'MonthLock',
-  log: 'AuditLog'
+  log: 'AuditLog',
+  legacy: 'Legacy_Excel'
 };
 const HEADERS = {
   sites: ['id', 'name', 'type', 'contract', 'spare', 'by', 'ts'],
@@ -33,7 +34,8 @@ const HEADERS = {
   bd: ['id', 'site', 'cart', 'date', 'code', 'usage', 'fail', 'symptom', 'reporter', 'repCart', 'techDate', 'techName', 'doneDate', 'doneTech', 'noon', 'remark', 'src', 'by', 'ts'],
   insp: ['id', 'site', 'cart', 'date', 'job', 'result', 'bd', 'items', 'battery', 'data', 'remark', 'tech', 'customer', 'src', 'by', 'ts'],
   locks: ['id', 'site', 'ym', 'at', 'snapshot', 'by', 'ts'],
-  log: ['id', 'ts', 'user', 'role', 'table', 'ref', 'action', 'reason']
+  log: ['id', 'ts', 'user', 'role', 'table', 'ref', 'action', 'reason'],
+  legacy: ['id', 'site', 'ym', 'contract', 'spare', 'header', 'ready', 'notReady', 'rep', 'pct']
 };
 
 function ss_() {
@@ -85,6 +87,7 @@ function readTable_(t) {
       if (!k) return;
       let x = r[i];
       if (x instanceof Date) x = Utilities.formatDate(x, 'Asia/Bangkok', 'yyyy-MM-dd');
+      if (typeof x === 'string' && x.charAt(0) === '[') { try { x = JSON.parse(x); } catch (e) {} }
       o[k] = x === '' ? '' : x;
     });
     return o;
