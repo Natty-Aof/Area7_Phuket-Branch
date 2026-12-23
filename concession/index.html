@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบรถสัมปทาน ISO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: งานควบคุมเอกสาร ISO — ชัด ตรง ใช้งานหน้างานได้จริง
+   IDEA: แบบฟอร์ม FM-BR ทั้งชุดที่ถูกเย็บรวมเป็นสมุดเดียว ช่องรายวันเหมือนกระดาษเดิม
+   PICTURE: ตารางช่องรถรายคันรายวัน + แผนภาพสายเอกสาร 062 → 059 → 004 → สรุป
+   COLOUR and TYPE: เขียว Beyond Green เป็นหลัก ขาว แดงจากหัวคอลัมน์ "รอแก้ไข" ในฟอร์ม · IBM Plex Sans Thai
+   LAYOUT: แถบหัวเขียวเต็มกว้าง แท็บเลื่อนแนวนอน เนื้อหากว้างสุด 1240px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f3,#0e1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e4eee8);--mut:light-dark(#5b6a62,#9db0a5);
+--line:light-dark(#dbe2dc,#2a372f);--g:light-dark(#0b6b3a,#41c07c);--gd:#08542d;--g2:light-dark(#e2f1e7,#1b3326);
+--red:light-dark(#c4321f,#ff8270);--red2:light-dark(#fbe6e2,#3b1f1a);--amb:light-dark(#9a5a00,#ffbd5a);--amb2:light-dark(#fdf0d9,#3a2c13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--gd);color:#fff;padding:14px max(4vw,14px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.brand b{display:block;font-size:22px;line-height:1.2}.brand small{opacity:.8;font-size:13px}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid #ffffff55;border-radius:99px;padding:6px 12px;font-size:13px;background:#ffffff14;color:#fff;cursor:pointer;min-height:36px}
+.tabs{display:flex;gap:2px;max-width:1240px;margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;color:#ffffffcc;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-size:15px}
+.tabs a.on{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:26px 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+label.f>*{color:var(--ink)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px;font-size:16px}
+textarea{min-height:76px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+.btn.warn{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.kpi{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.chip{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:99px;background:var(--g2);color:var(--g);white-space:nowrap;font-weight:500}
+.chip.r{background:var(--red2);color:var(--red)}.chip.a{background:var(--amb2);color:var(--amb)}.chip.n{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.spark{display:flex;align-items:end;gap:2px;height:56px;margin-top:12px}
+.spark i{flex:1;background:var(--g);border-radius:2px 2px 0 0;min-height:2px}.spark i.lo{background:var(--red)}.spark i.na{background:var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14.5px}
+th{font-size:13px;color:var(--mut);font-weight:500;background:var(--bg)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--g2)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}main a{color:var(--g)}
+.mx{min-width:980px}.mx th,.mx td{padding:5px 3px;text-align:center;font-size:12.5px;border:1px solid var(--line)}
+.mx td.lab,.mx th.lab{text-align:left;padding-left:8px;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1}
+.mx td.bad{background:var(--red2);color:var(--red);font-weight:700;cursor:pointer}
+.mx td.lo{color:var(--red);font-weight:700}.mx td.fu{color:var(--line)}
+.carts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.cart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cart.down{border-color:var(--red);background:var(--red2)}
+.cno{font-weight:700;font-size:18px;width:52px}.cno small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+.seg{display:flex;gap:3px;margin-left:auto}
+.seg button{width:34px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;font-weight:700}
+.seg button.on.kok{background:var(--g);color:#fff;border-color:var(--g)}
+.seg button.on.k1,.seg button.on.k2,.seg button.on.k3,.seg button.on.k4{background:var(--red);color:#fff;border-color:var(--red)}
+.seg button.on.ko{background:var(--amb);color:#fff;border-color:var(--amb)}
+.link{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:0;font-size:13px;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:0 0 12px}
+.ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:50}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);border-radius:16px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:20px;position:relative}
+.x{position:absolute;right:10px;top:8px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--mut)}
+.fg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:12px}
+.ck{display:grid;grid-template-columns:1fr 44px;gap:4px 8px;align-items:center;font-size:14px}
+.ck button{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--g2);color:var(--g);font-weight:700;cursor:pointer}
+.ck button.f{background:var(--red2);color:var(--red)}.ck button.n{background:transparent;color:var(--mut)}
+.iss{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl{border-left:3px solid var(--g);margin-left:6px;padding-left:16px}
+.tl>div{position:relative;padding:6px 0 10px}.tl>div::before{content:"";position:absolute;left:-23px;top:12px;width:11px;height:11px;border-radius:50%;background:var(--g)}
+.tl>div.r::before{background:var(--red)}
+.strip{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;margin:8px 0}
+.strip span{font-size:11px;text-align:center;border-radius:3px;padding:3px 0;background:var(--g2);color:var(--g)}
+.strip span.b{background:var(--red);color:#fff}.strip span.o{background:var(--amb);color:#fff}.strip span.m{background:var(--bg);color:var(--mut);border:1px dashed var(--line)}
+.flow{min-width:780px;width:100%;height:auto;display:block}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}#toast.err{background:var(--red);color:#fff}
+.note{border-left:4px solid var(--amb);background:var(--amb2);padding:10px 14px;border-radius:0 10px 10px 0;font-size:14px;margin:0 0 14px}
+ol.find li{margin:0 0 8px}
+.pgs{display:flex;flex-direction:column;gap:18px;align-items:flex-start;background:#7d847f;padding:18px;border-radius:12px;overflow-x:auto}
+.pg{background:#fff;color:#000;font:8pt/1.2 "IBM Plex Sans Thai",sans-serif;padding:7mm;box-shadow:0 3px 14px #0005;flex:none;overflow:hidden;color-scheme:light}
+.pg.land{width:297mm;height:210mm}.pg.port{width:210mm;height:297mm}
+.pg table{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}
+.pg td,.pg th{border:.6pt solid #000;padding:.3mm .6mm;font-size:7pt;font-weight:400;color:#000;background:#fff;text-align:center;vertical-align:middle;line-height:1.15;overflow:hidden;white-space:normal}
+.pg th{font-weight:700;background:#eee}
+.pg .l{text-align:left}.pg .r{text-align:right}.pg .b{font-weight:700}.pg .xs{font-size:6.3pt}
+.pg .red{color:#d00000}.pg td.na,.pg th.na{background:#d9d9d9}.pg td.yel{background:#ffff00}
+.pg .ttl{font-size:11pt;font-weight:700}
+.pg .vt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;font-size:6.3pt;max-height:100%}
+.pg .leg3{display:grid;grid-template-columns:1.25fr 1.35fr .8fr;font-size:6.6pt;line-height:1.35}
+.pg .leg3>div{padding:1.2mm 2mm;border-right:.6pt solid #000;text-align:left}.pg .leg3>div:last-child{border:0}
+.pg .lh{font-weight:700;text-align:center;border-bottom:.6pt solid #000;margin:-1.2mm -2mm 1mm;padding:.6mm;background:#eee}
+.pg .sg{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center!important;font-size:7.5pt}
+.pg .ftr{display:flex;justify-content:space-between;font-size:6.5pt;margin-top:1.5mm;color:#333}
+.pg .hd3{display:flex;justify-content:space-between;align-items:center;gap:4mm;font-size:7.5pt;line-height:1.45}
+.pg .jobs{display:flex;justify-content:center;gap:5mm;margin-top:1mm;font-size:7.5pt;line-height:1.1}.pg .jobs small{font-size:6pt}
+.pg .cust{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2mm 6mm;font-size:7.5pt}.pg .cust small{font-size:5.8pt}.pg .cust u{text-decoration:none;border-bottom:.5pt dotted #000;padding:0 1mm}
+.pg .it{font-size:6.6pt;white-space:nowrap}.pg .en{font-size:5.6pt;color:#444}
+.pg.port .f4 td{font-size:6.6pt}
+@media print{
+ @page land{size:A4 landscape;margin:0}@page port{size:A4 portrait;margin:0}@page{margin:0}
+ .pg.land{page:land}.pg.port{page:port}
+ html,body{background:#fff!important}
+ .top,.noprint,#toast,#ov{display:none!important}
+ main{padding:0!important;margin:0!important;max-width:none!important}
+ .pgs{display:block;background:none;padding:0;border-radius:0;overflow:visible}
+ .pg{box-shadow:none;break-after:page;margin:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.seg button{width:32px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand"><b>ระบบติดตามรถสัมปทาน</b><small>Beyond Green · FM-BR-062 / 059 / 004 เชื่อมเป็นชุดเดียว</small></div>
+    <div class="who"><span id="mode" class="pill" style="cursor:default"></span><button class="pill" id="userBtn" data-act="user"></button></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#dash">ภาพรวม</a><a href="#daily">ตรวจเช็คประจำวัน 062</a><a href="#breakdown">รถเสีย 059</a><a href="#inspection">ตรวจเช็ค/ซ่อม 004</a><a href="#summary">สรุปความพร้อมใช้</a><a href="#audit">ตรวจความสอดคล้อง ISO</a><a href="#forms">พิมพ์ฟอร์ม</a><a href="#import">นำเข้าย้อนหลัง</a><a href="#flow">สายเอกสาร</a><a href="#master">ข้อมูลหลัก</a>
+  </nav>
+</header>
+<main id="view"></main>
+<div id="ov" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="ปิด">×</button><div id="mb"></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ===== ตั้งค่า ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbygkM94xgT_Z85elBJs0uk3q7zZ8EJGs-hA83VGeCo8cjAdjWj2F2F2eu6G8kpgOXERCA/exec'; // วาง URL Web App ของ Google Apps Script (ลงท้าย /exec) — เว้นว่าง = โหมดสาธิตเก็บในเครื่อง
+const LS = 'bg-concession-v1';
+
+/* ===== ตัวช่วย ===== */
+const $ = s => document.querySelector(s);
+const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY = ds(new Date());
+const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thD = s => s ? `${+s.slice(8,10)} ${TH_MS[+s.slice(5,7)-1]} ${(+s.slice(0,4)+543)%100}` : '';
+const thYM = ym => `${TH_M[+ym.slice(5,7)-1]} ${+ym.slice(0,4)+543}`;
+const addDays = (s, n) => { const d = new Date(s+'T00:00'); d.setDate(d.getDate()+n); return ds(d); };
+const dayDiff = (a, b) => Math.round((new Date(b+'T00:00') - new Date(a+'T00:00')) / 864e5);
+const daysIn = ym => new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate();
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+const opt = (list, val) => list.map(o => { const [v,t] = Array.isArray(o) ? o : [o,o]; return `<option value="${h(v)}"${String(v)===String(val??'')?' selected':''}>${h(t)}</option>`; }).join('');
+const pct = x => (x*100).toFixed(x >= 1 ? 0 : 1) + '%';
+
+const CODES = {ok:'✓', 1:'1', 2:'2', 3:'3', 4:'4', o:'○'};
+const CODE_TXT = {1:'เดินหน้า-ถอยหลังผิดปกติ', 2:'ระบบเบรกผิดปกติ', 3:'พวงมาลัยบังคับเลี้ยวผิดปกติ', 4:'อื่นๆ (หลังคา/บอดี้/อุปกรณ์ตามสัญญา)', o:'แก้ไขเสร็จก่อนปล่อยให้บริการ ก่อน 12:00 น.'};
+const USAGE = ['รถใช้งาน','รถให้บริการ','อื่นๆ'];
+const FAIL = ['ตรวจก่อนให้บริการ','ระหว่างให้บริการ','เกิดอุบัติเหตุ','รอแก้ไข','งดให้บริการ','อื่นๆ (ชำรุด)'];
+const JOBS = ['งานในระยะประกัน','งานเช่า','งานสัมปทาน','งานสัญญาบริการ','อื่นๆ'];
+const RESULTS = ['ปกติ','แก้ไข','ชำรุด'];
+const ROLES = {staff:'พนักงานประจำสนาม', tech:'ช่างเทคนิค', admin:'แอดมิน', mgr:'ผู้จัดการสาขา'};
+const CHECK = [
+ ['1. บอดี้และอุปกรณ์รอบตัวรถ', ['บอดี้รอบคัน หน้า กลาง หลัง','เบาะนั่ง/พนักพิง หน้า-หลัง','โครงหลังคาและหลังคา','กันชนหน้า-หลัง','กระจกบังลม/กระจกมองข้าง-หลัง','ป้ายสติกเกอร์ขั้นตอนการใช้งาน']],
+ ['2. ระบบไฟฟ้าควบคุม', ['สวิตช์กุญแจ และ TOW/RUN','สวิตช์เดินหน้า-ถอยหลัง','ชุดควบคุมความเร็ว MCOR/V-guide','อุปกรณ์ควบคุมการชาร์จออนบอร์ด','กล่องคอนโทรลเลอร์/โซลินอยด์','มอเตอร์ขับเคลื่อนและเซ็นเซอร์','ไฟหน้า-หลัง/ไฟเบรก/แตร']],
+ ['3. ช่วงล่าง/รองรับน้ำหนัก', ['โช้คหน้า-หลัง','แหนบหน้า-หลัง','สภาพยางและลมยาง','ดุมล้อหน้า ลูกปืน']],
+ ['4. ระบบขับเคลื่อน', ['พวงมาลัย ยอยบน-ล่าง','คอม้า ปีกนก แกนสลัก','ลูกหมาก','บูชช่วงล่าง หน้า-หลัง','เดินหน้า/ถอยหลัง/สัญญาณถอย','บังคับเลี้ยว ซ้าย-ขวา','ความเร็ว/ระบบเบรก','เฟืองท้ายและระดับเสียง']],
+ ['5. ระบบชาร์จ-แบตเตอรี่', ['สายไฟ AC และปลั๊ก','สายไฟ DC และปลั๊กชาร์จที่รถ','การทำงานของตู้ชาร์จ','แจ็คเสียบ/คิทฟิวส์','ขั้วแบตเตอรี่ (น้ำกรด)','สายพ่วง/หางปลา (น้ำกรด)','ระดับน้ำกลั่น (น้ำกรด)','สภาพกล่องแบต (ลิเธียม)','จุกปลั๊กต่อ (ลิเธียม)','ไฟบอกระดับแบต (ลิเธียม)']]
+];
+const NITEMS = CHECK.reduce((a, g) => a + g[1].length, 0);
+const ckCls = v => v === 'o' || v === 'f' ? 'f' : v === 'x' ? 'f x' : v === 'n' ? 'n' : '';
+
+/* ===== สถานะ ===== */
+let S = {sites:[], carts:[], daily:[], bd:[], insp:[], locks:[], log:[]};
+let U = JSON.parse(lsGet('bg-user') || 'null') || {name:'', role:'staff'};
+let dIdx = new Map();
+const sel = {site:'', date:TODAY, ym:TODAY.slice(0,7), fSite:'', fStat:'', tSite:'', tCart:'', pf:'062', pSite:'', pCart:'', pA:'', pB:'', pSh:'all', it:'059', iSite:'', iM:'', iC:'', iV:'', itxt:''};
+let draft = {}, draftKey = '', meta = {checker:'', verifier:''}, IT = [];
+
+const reindex = () => { dIdx = new Map(S.daily.map(r => [r.id, r])); };
+const persist = () => { if (!API_URL) lsSet(LS, JSON.stringify(S)); };
+const site = id => S.sites.find(s => s.id === id) || {};
+const cartsOf = (sid, role) => S.carts.filter(c => c.site === sid && (!role || c.role === role) && c.active !== false && c.active !== 'false');
+const cartInfo = (sid, no) => S.carts.find(c => c.site === sid && c.no === no) || {};
+const openOn = (b, d) => b.date <= d && (!b.doneDate || b.doneDate > d);
+const bdOpenFor = (sid, no, d) => S.bd.filter(b => b.site === sid && b.cart === no && openOn(b, d));
+const covered = (sid, no, d) => S.bd.some(b => b.site === sid && b.cart === no && b.date <= d && (!b.doneDate || b.doneDate >= d));
+const isLocked = (sid, d) => S.locks.some(l => l.id === `${sid}|${d.slice(0,7)}`);
+const bdStatus = b => b.doneDate ? (b.noon ? ['แก้ไขก่อน 12:00','a'] : ['ซ่อมเสร็จ','']) : b.techDate ? ['กำลังซ่อม','a'] : ['รอช่างรับงาน','r'];
+function nextNo(form, sid, date, extra = 0) {
+  const pre = `${form}-${sid}-${(+date.slice(0,4)+543)%100}${date.slice(5,7)}-`;
+  const arr = form === '059' ? S.bd : S.insp;
+  const n = arr.filter(x => String(x.id).startsWith(pre)).length + 1 + extra;
+  return pre + String(n).padStart(3, '0');
+}
+function freeSpares(sid, d, exceptId) {
+  const used = new Set(S.bd.filter(b => b.site === sid && b.id !== exceptId && openOn(b, d) && b.repCart).map(b => b.repCart));
+  return cartsOf(sid, 'spare').filter(c => !used.has(c.no) && !bdOpenFor(sid, c.no, d).length).map(c => c.no);
+}
+
+/* ความพร้อมใช้ — คำนวณจากใบ 059 เท่านั้น ไม่มีการพิมพ์ตัวเลขเอง */
+function avail(sid, d) {
+  const st = site(sid), con = +st.contract || 0;
+  const cn = new Set(cartsOf(sid, 'contract').map(c => c.no));
+  const open = S.bd.filter(b => b.site === sid && openOn(b, d) && cn.has(b.cart));
+  const down = [...new Set(open.map(b => b.cart))];
+  const reps = [...new Set(open.filter(b => b.repCart).map(b => b.repCart))];
+  const notReady = down.length, rep = Math.min(reps.length, notReady), ready = con - notReady;
+  return {con, ready, notReady, rep, pct: con ? (ready + rep) / con : 0, open};
+}
+
+/* ===== กฎตรวจความสอดคล้อง ===== */
+function audit(ym, sid) {
+  const out = [], nd = daysIn(ym), start = ym + '-01', end = `${ym}-${pad(nd)}`;
+  for (const st of (sid ? [site(sid)] : S.sites)) {
+    const carts = cartsOf(st.id);
+    for (let i = 1; i <= nd; i++) {
+      const d = `${ym}-${pad(i)}`; if (d > TODAY) break;
+      let miss = 0, any = false, noVer = false;
+      for (const c of carts) {
+        const r = dIdx.get(`${st.id}|${d}|${c.no}`);
+        if (!r) { miss++; continue; }
+        any = true; if (!r.verifier) noVer = true;
+        const open = bdOpenFor(st.id, c.no, d);
+        if (r.code === 'ok' && open.length) out.push({sev:'high', site:st.id, date:d, cart:c.no, type:'062 ลงปกติ แต่ 059 ยังเปิด', msg:`รถ ${c.no} ลง ✓ แต่ใบแจ้งเสีย ${open[0].id} ยังไม่ปิดงาน`, go:['bd', open[0].id]});
+        if (r.code !== 'ok' && !covered(st.id, c.no, d)) out.push({sev:'high', site:st.id, date:d, cart:c.no, type:'062 พบอาการ แต่ไม่มี 059', msg:`รถ ${c.no} ลงรหัส ${CODES[r.code]} แต่ไม่มีบันทึกรถเสีย FM-BR-059`, go:['daily', st.id, d]});
+      }
+      if (miss) out.push({sev: any ? 'mid' : 'high', site:st.id, date:d, type:'ขาดการตรวจเช็คประจำวัน', msg: any ? `ยังไม่ได้ตรวจ ${miss} คัน` : `ไม่มีการบันทึก 062 ทั้งสนาม (${miss} คัน)`, go:['daily', st.id, d]});
+      if (any && noVer) out.push({sev:'mid', site:st.id, date:d, type:'ไม่มีผู้ทวนสอบ', msg:'ช่องลงชื่อผู้ทวนสอบประจำวันว่าง', go:['daily', st.id, d]});
+    }
+    for (const b of S.bd.filter(b => b.site === st.id && b.date <= end && (!b.doneDate || b.doneDate >= start))) {
+      if (b.doneDate && !b.noon && !S.insp.some(x => x.bd === b.id)) out.push({sev:'high', site:st.id, date:b.doneDate, cart:b.cart, type:'ปิดงานโดยไม่มี FM-BR-004', msg:`${b.id} ปิดงานแล้ว แต่ไม่มีใบตรวจเช็ค/ซ่อม`, go:['bd', b.id]});
+      if (!b.techDate && !b.doneDate && dayDiff(b.date, TODAY) >= 1) out.push({sev:'mid', site:st.id, date:b.date, cart:b.cart, type:'ค้างรอช่างรับงาน', msg:`${b.id} แจ้งมา ${dayDiff(b.date, TODAY)} วัน ยังไม่มีช่างรับงาน`, go:['bd', b.id]});
+      const r = dIdx.get(`${b.site}|${b.date}|${b.cart}`);
+      if (r && r.code === 'ok') out.push({sev:'mid', site:st.id, date:b.date, cart:b.cart, type:'059 ไม่มีที่มาจาก 062', msg:`${b.id} แจ้งเสียวันที่ ${thD(b.date)} แต่ 062 วันนั้นลง ✓`, go:['bd', b.id]});
+      if (b.repCart) {
+        const clash = S.bd.find(o => o !== b && o.site === b.site && o.repCart === b.repCart && o.date <= (b.doneDate || '9999') && b.date <= (o.doneDate || '9999') && o.id > b.id);
+        if (clash) out.push({sev:'high', site:st.id, date:b.date, cart:b.cart, type:'รถทดแทนซ้ำ', msg:`รถสำรอง ${b.repCart} ถูกใช้ใน ${b.id} และ ${clash.id} ช่วงเดียวกัน`, go:['bd', b.id]});
+      }
+    }
+  }
+  return out.sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'high' ? -1 : 1) || b.date.localeCompare(a.date));
+}
+
+/* ===== บันทึก/โหลด ===== */
+async function save(t, rows, action, reason = '') {
+  const now = new Date().toISOString();
+  rows.forEach(r => { r.ts = now; r.by = U.name; const i = S[t].findIndex(x => x.id === r.id); if (i >= 0) S[t][i] = r; else S[t].push(r); });
+  const ref = t === 'daily' ? `${rows[0].site}|${rows[0].date}` : rows.map(r => r.id).join(', ');
+  const log = {id:'L' + Date.now() + Math.random().toString(36).slice(2,6), ts:now, user:U.name, role:ROLES[U.role], table:t, ref, action, reason};
+  S.log.push(log);
+  if (t === 'daily') reindex();
+  persist();
+  if (API_URL) {
+    try {
+      const r = await fetch(API_URL, {method:'POST', body:JSON.stringify({action:'upsert', table:t, rows, log})});
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || 'ไม่ทราบสาเหตุ');
+    } catch (e) { toast('บันทึกลง Google Sheets ไม่สำเร็จ: ' + e.message, true); }
+  }
+}
+async function load() {
+  if (API_URL) {
+    try { const r = await fetch(API_URL + '?action=all'); const j = await r.json(); Object.keys(S).forEach(k => S[k] = j[k] || []); }
+    catch (e) { toast('เชื่อมต่อ Google Sheets ไม่ได้: ' + e.message, true); }
+    S.bd.forEach(b => b.noon = b.noon === true || b.noon === 'true');
+  } else {
+    const raw = lsGet(LS);
+    if (raw) { try { S = JSON.parse(raw); } catch (e) { seed(); } } else seed();
+  }
+  reindex();
+  sel.site = sel.site || S.sites[0]?.id || '';
+}
+
+/* ===== ข้อมูลสาธิต (เดือนปัจจุบัน) ===== */
+function seed() {
+  let x = 11; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const ym = TODAY.slice(0,7), td = +TODAY.slice(8);
+  const D = n => `${ym}-${pad(Math.max(1, Math.min(n, td)))}`;
+  S = {sites:[
+    {id:'PC', name:'ภูเก็ตคันทรี', type:'สัมปทาน', contract:100, spare:2},
+    {id:'TB', name:'ทับละมุ', type:'สัมปทาน', contract:40, spare:5},
+    {id:'KR', name:'คีรีนารา', type:'สัมปทาน', contract:25, spare:1}], carts:[], daily:[], bd:[], insp:[], locks:[], log:[]};
+  const models = ['Club Car Tempo 2+2','Club Car Precedent','Club Car Onward'], cols = ['ขาว','เขียว','ครีม'];
+  const mk = (s, no, role) => ({id:`${s}-${no}`, site:s, no, serial:'JE' + (2300 + Math.floor(rnd()*300)) + '-' + String(Math.floor(rnd()*999999)).padStart(6,'0'), model:models[Math.floor(rnd()*3)], color:cols[Math.floor(rnd()*3)], role, active:true});
+  for (const st of S.sites) { for (let i = 1; i <= st.contract; i++) S.carts.push(mk(st.id, String(i), 'contract')); for (let i = 1; i <= st.spare; i++) S.carts.push(mk(st.id, 'S'+i, 'spare')); }
+  const REP = {PC:'สมชาย (พนง.สนาม)', TB:'วิไล (พนง.สนาม)', KR:'ประเสริฐ (พนง.สนาม)'}, TECH = 'ธนา (ช่างสาขา)';
+  // ประวัติย้อนหลัง 6 เดือน (สาธิตบันทึกสะสม): ใบแจ้งเสีย + ใบ 004 + PM รายเดือน
+  const SYM = {1:['เดินหน้าแล้วกระตุก','ถอยหลังไม่ได้','สวิตช์ F/R หลวม'], 2:['เบรกไม่อยู่','เบรกมีเสียงดัง','เบรกมือไม่ล็อก'], 3:['พวงมาลัยหนัก','พวงมาลัยหลวม'], 4:['หลังคาแตก','เบาะฉีกขาด','แบตเตอรี่ไม่เก็บไฟ']};
+  const POS = {1:21, 2:23, 3:17, 4:2};
+  for (let k = 6; k >= 1; k--) {
+    const pym = ds(new Date(+ym.slice(0,4), +ym.slice(5,7) - 1 - k, 1)).slice(0,7), pnd = daysIn(pym);
+    for (const st of S.sites) {
+      const busy = {};
+      const evs = Array.from({length: 2 + Math.floor(rnd()*3)}, () => ({day: 1 + Math.floor(rnd()*(pnd - 6)), cart: String(1 + Math.floor(rnd()*st.contract)), dur: 1 + Math.floor(rnd()*4), code: String(1 + Math.floor(rnd()*4))})).sort((a, b) => a.day - b.day);
+      for (const e of evs) {
+        const date = `${pym}-${pad(e.day)}`, done = `${pym}-${pad(e.day + e.dur)}`, sy = SYM[e.code];
+        const rep = cartsOf(st.id, 'spare').map(c => c.no).find(n => !busy[n] || busy[n] <= date) || '';
+        if (rep) busy[rep] = done;
+        const id = nextNo('059', st.id, date);
+        S.bd.push({id, site:st.id, cart:e.cart, date, code:e.code, usage:'รถให้บริการ', fail:FAIL[Math.floor(rnd()*3)], symptom:sy[Math.floor(rnd()*sy.length)], reporter:REP[st.id], repCart:rep, techDate:date, techName:TECH, doneDate:done, doneTech:TECH, noon:false, remark:'', by:'ข้อมูลสาธิต', ts:''});
+        S.insp.push({id:nextNo('004', st.id, done), site:st.id, cart:e.cart, date:done, job:'งานสัมปทาน', result:'แก้ไข', bd:id, items:'p'.repeat(NITEMS).split('').map((v, i) => i === POS[e.code] ? 'o' : v).join(''), battery:'', data:'ซ่อมแก้ไขตามอาการ ทดสอบวิ่งผ่าน', remark:'', tech:TECH, customer:REP[st.id], by:'ข้อมูลสาธิต', ts:''});
+      }
+    }
+  }
+  const pmCarts = {PC:'17', TB:'5', KR:'9'};
+  for (let k = 6; k >= 0; k--) {
+    const pym = ds(new Date(+ym.slice(0,4), +ym.slice(5,7) - 1 - k, 1)).slice(0,7), d = `${pym}-${pad(k ? 15 : Math.min(15, td))}`;
+    for (const st of S.sites) S.insp.push({id:nextNo('004', st.id, d), site:st.id, cart:pmCarts[st.id], date:d, job:'งานสัมปทาน', result:'ปกติ', bd:'', items:'p'.repeat(NITEMS), battery:'Lithium 48V / 2568', data:'PM ประจำเดือน ตรวจเช็คตามรายการ ปกติ', remark:'', tech:TECH, customer:REP[st.id], by:'ข้อมูลสาธิต', ts:''});
+  }
+  // [สนาม, รถ, วันที่แจ้ง, จำนวนวันซ่อม(null=ยังเปิด, 0=แก้ก่อนเที่ยง), รหัส, ประเภทอาการ, อาการ, รถทดแทน, ช่างรับแล้ว, ไม่มี004]
+  const EV = [
+    ['PC','17',3,2,'2','ระหว่างให้บริการ','เบรกไม่อยู่ ระยะหยุดเกิน 3 เมตร','S1'],
+    ['PC','42',9,4,'1','ตรวจก่อนให้บริการ','เดินหน้าแล้วกระตุก ดับเป็นช่วง','S2'],
+    ['PC','63',14,0,'4','ตรวจก่อนให้บริการ','ผ้าหลังคาหลุด ยึดใหม่',''],
+    ['PC','8',20,null,'3','ระหว่างให้บริการ','พวงมาลัยหลวม มีเสียงดังขณะเลี้ยว','S1',true],
+    ['PC','77',td-1,null,'1','เกิดอุบัติเหตุ','ชนขอบทาง ล้อหน้าซ้ายเสียศูนย์',''],
+    ['TB','5',2,6,'4','งดให้บริการ','แบตเตอรี่ไม่เก็บไฟ วิ่งได้ไม่ครบ 18 หลุม','S1'],
+    ['TB','12',11,3,'2','ระหว่างให้บริการ','เบรกมือไม่ล็อก','S2',false,true],
+    ['TB','30',18,null,'1','ตรวจก่อนให้บริการ','สวิตช์เดินหน้า-ถอยหลังค้าง','S3',true],
+    ['TB','31',18,null,'1','ตรวจก่อนให้บริการ','มอเตอร์มีเสียงดังผิดปกติ','S4',true],
+    ['KR','9',6,5,'4','อื่นๆ (ชำรุด)','กระจกบังลมแตก','S1'],
+    ['KR','15',22,null,'2','ระหว่างให้บริการ','ผ้าเบรกหมด','S1',true]];
+  for (const [sid, cart, day, dur, code, fail, sym, rep, tech, noInsp] of EV) {
+    if (day < 1) continue;
+    const date = D(day), id = nextNo('059', sid, date);
+    const b = {id, site:sid, cart, date, code, usage:'รถให้บริการ', fail, symptom:sym, reporter:REP[sid], repCart:rep || '', techDate:'', techName:'', doneDate:'', doneTech:'', noon:dur === 0, remark:'', by:'ข้อมูลสาธิต', ts:''};
+    if (dur === 0) Object.assign(b, {techDate:date, techName:REP[sid], doneDate:date, doneTech:REP[sid]});
+    else if (dur != null) { const dd = D(day + dur); if (dd > date) Object.assign(b, {techDate:date, techName:TECH, doneDate:dd, doneTech:TECH}); }
+    else if (tech) Object.assign(b, {techDate:date, techName:TECH});
+    S.bd.push(b);
+    if (b.doneDate && !b.noon && !noInsp) S.insp.push({id:nextNo('004', sid, b.doneDate), site:sid, cart, date:b.doneDate, job:'งานสัมปทาน', result:'แก้ไข', bd:id, items:'p'.repeat(NITEMS).split('').map((v, i) => i === ({1:21,2:23,3:17,4:2}[code] ?? 2) ? 'o' : v).join(''), battery:'', data:'แก้ไขตามอาการ: ' + sym, remark:'', tech:TECH, customer:REP[sid], by:'ข้อมูลสาธิต', ts:''});
+  }
+  for (const st of S.sites) for (let i = 1; i <= td; i++) {
+    const d = `${ym}-${pad(i)}`;
+    if (st.id === 'KR' && d === TODAY) continue;
+    for (const c of S.carts.filter(c => c.site === st.id)) {
+      if (st.id === 'TB' && i === 16 && (c.no === '38' || c.no === '39')) continue;
+      let code = 'ok';
+      const b = S.bd.find(b => b.site === st.id && b.cart === c.no && openOn(b, d)); if (b) code = b.code;
+      if (S.bd.some(b => b.noon && b.site === st.id && b.cart === c.no && b.date === d)) code = 'o';
+      if (st.id === 'PC' && c.no === '8' && i === td - 2 && i > 20) code = 'ok';
+      if (st.id === 'KR' && c.no === '3' && i === Math.min(13, td)) code = '2';
+      S.daily.push({id:`${st.id}|${d}|${c.no}`, site:st.id, date:d, cart:c.no, code, checker:REP[st.id], verifier:(st.id === 'TB' && d === TODAY) ? '' : TECH, ts:''});
+    }
+  }
+  persist();
+}
+
+/* ===== UI พื้นฐาน ===== */
+let tt;
+function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', 4200); }
+function modal(html) { $('#mb').innerHTML = html; $('#ov').hidden = false; $('#mb').querySelector('input,select,textarea,button')?.focus(); }
+function close() { $('#ov').hidden = true; }
+const siteOpts = (v, all) => (all ? `<option value="">ทุกสนาม</option>` : '') + opt(S.sites.map(s => [s.id, s.name]), v);
+const need = (roles, what) => { if (!roles.includes(U.role)) { toast(`${what} ต้องเป็น ${roles.map(r => ROLES[r]).join(' / ')} (เปลี่ยนผู้ใช้มุมขวาบน)`, true); return false; } return true; };
+
+/* ===== หน้า: ภาพรวม ===== */
+function vDash() {
+  const ym = TODAY.slice(0,7), nd = +TODAY.slice(8);
+  const iss = audit(ym), high = iss.filter(i => i.sev === 'high');
+  const open = S.bd.filter(b => !b.doneDate).sort((a, b) => a.date.localeCompare(b.date));
+  return `<h1>${high.length ? `ข้อไม่สอดคล้อง ${high.length} รายการต้องแก้ก่อนปิดเดือน` : 'เอกสารทุกสนามสอดคล้องกันเดือนนี้'}</h1>
+  <p class="sub">ข้อมูล ณ ${thD(TODAY)} · ตัวเลขความพร้อมใช้คำนวณจากใบแจ้งเสีย 059 ที่ยังไม่ปิด ไม่มีการพิมพ์ยอดเอง</p>
+  <div class="grid">${S.sites.map(st => {
+    const a = avail(st.id, TODAY), n = cartsOf(st.id).length;
+    const checked = cartsOf(st.id).filter(c => dIdx.has(`${st.id}|${TODAY}|${c.no}`)).length;
+    const bars = Array.from({length: daysIn(ym)}, (_, i) => { if (i >= nd) return '<i class="na" style="height:4%"></i>'; const p = avail(st.id, `${ym}-${pad(i+1)}`).pct; return `<i class="${p < .97 ? 'lo' : ''}" style="height:${Math.max(4, (p - .8) / .2 * 100)}%" title="${i+1}: ${pct(p)}"></i>`; }).join('');
+    const sh = high.filter(i => i.site === st.id).length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">${h(st.name)}</b><span class="chip n">สัมปทาน</span></div>
+      <div style="display:flex;align-items:end;gap:14px;margin-top:10px"><div class="kpi" style="color:${a.pct < .97 ? 'var(--red)' : 'var(--g)'}">${pct(a.pct)}</div><div class="sm mut">พร้อมใช้ ${a.ready}/${a.con} · เสีย ${a.notReady} · ทดแทน ${a.rep}</div></div>
+      <div class="spark" aria-label="ความพร้อมใช้รายวันเดือนนี้">${bars}</div>
+      <div class="sm mut" style="margin-top:8px">ตรวจเช็ควันนี้ ${checked}/${n} คัน ${sh ? `· <span class="chip r">${sh} ข้อไม่สอดคล้อง</span>` : '· <span class="chip">ครบถ้วน</span>'}</div></div>`;
+  }).join('')}</div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h2 style="margin-top:0">ต้องแก้ไข (${iss.length})</h2>${iss.slice(0,7).map(issRow).join('') || '<p class="mut">ไม่มี</p>'}${iss.length > 7 ? `<p><a href="#audit">ดูทั้งหมด ${iss.length} รายการ</a></p>` : ''}</div>
+    <div class="card"><h2 style="margin-top:0">ใบแจ้งเสียที่ยังเปิด (${open.length})</h2>${open.map(b => { const [t,c] = bdStatus(b); return `<div class="iss"><span class="chip ${c}">${t}</span><span><b>${h(site(b.site).name)} รถ ${h(b.cart)}</b> · ${h(b.symptom)}<br><span class="sm mut">${h(b.id)} · แจ้ง ${thD(b.date)} · ${dayDiff(b.date, TODAY)} วัน${b.repCart ? ' · ทดแทนด้วย ' + h(b.repCart) : ' · ไม่มีรถทดแทน'}</span></span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด</button></div>`; }).join('') || '<p class="mut">ไม่มี</p>'}</div>
+  </div>`;
+}
+const issRow = i => `<div class="iss"><span class="chip ${i.sev === 'high' ? 'r' : 'a'}">${i.sev === 'high' ? 'สำคัญ' : 'เตือน'}</span><span><b>${h(i.type)}</b> · ${h(site(i.site).name)} ${thD(i.date)}<br><span class="sm mut">${h(i.msg)}</span></span><button class="btn ghost" data-act="go" data-go="${h(JSON.stringify(i.go))}">แก้</button></div>`;
+
+/* ===== หน้า: 062 ตรวจเช็คประจำวัน ===== */
+function initDraft() {
+  const key = sel.site + '|' + sel.date; if (draftKey === key) return;
+  draft = {}; meta = {checker:'', verifier:''};
+  for (const c of cartsOf(sel.site)) {
+    const r = dIdx.get(`${sel.site}|${sel.date}|${c.no}`), ob = bdOpenFor(sel.site, c.no, sel.date)[0];
+    draft[c.no] = r ? r.code : ob ? (ob.code || '4') : '';
+    if (r) { meta.checker = meta.checker || r.checker || ''; meta.verifier = meta.verifier || r.verifier || ''; }
+  }
+  draftKey = key;
+}
+function vDaily() {
+  initDraft();
+  const carts = cartsOf(sel.site), lock = isLocked(sel.site, sel.date);
+  const done = carts.filter(c => draft[c.no]).length, bad = carts.filter(c => draft[c.no] && draft[c.no] !== 'ok').length;
+  const saved = carts.some(c => dIdx.has(`${sel.site}|${sel.date}|${c.no}`));
+  return `<h1>ตรวจเช็คสภาพรถประจำวัน</h1><p class="sub">FM-BR-062 Rev.04 · ลงผลครบ ${done}/${carts.length} คัน · ผิดปกติ ${bad} คัน · ${saved ? 'บันทึกแล้ว แก้ไขได้' : 'ยังไม่บันทึก'}${lock ? ' · <span class="chip r">เดือนนี้ปิดแล้ว แก้ไม่ได้</span>' : ''}</p>
+  <div class="bar"><label class="f">สนาม<select id="dSite">${siteOpts(sel.site)}</select></label>
+  <label class="f">วันที่<input type="date" id="dDate" value="${sel.date}" max="${TODAY}"></label>
+  <label class="f">ผู้ตรวจเช็ค (พนง.สนาม)<input id="chk" value="${h(meta.checker || (U.role === 'staff' ? U.name : ''))}" placeholder="ลงชื่อ"></label>
+  <label class="f">ผู้ทวนสอบ (พนง./ช่าง)<input id="ver" value="${h(meta.verifier)}" placeholder="ลงชื่อ"></label>
+  <button class="btn ghost" data-act="allOk">คันที่ยังว่าง = ✓</button><button class="btn" data-act="saveDaily" ${lock ? 'disabled' : ''}>บันทึก</button><button class="btn ghost" data-act="printForm" data-f="062" data-s="${sel.site}">พิมพ์ฟอร์ม 062</button></div>
+  <div class="legend"><span>✓ ใช้งานได้ปกติ</span><span>1 เดินหน้า-ถอยหลัง</span><span>2 ระบบเบรก (หยุดเกิน 3 ม.)</span><span>3 พวงมาลัย</span><span>4 อื่นๆ หลังคา/บอดี้</span><span>○ แก้เสร็จก่อน 12:00</span><span style="color:var(--red)">รหัส 1–4 และ ○ ระบบจะเปิดใบ 059 ให้อัตโนมัติ</span></div>
+  <div class="carts">${carts.map(c => {
+    const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
+    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno">${h(c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : h(c.serial)}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
+    <div class="seg" role="group" aria-label="ผลตรวจรถ ${h(c.no)}">${Object.keys(CODES).map(k => `<button data-act="setCode" data-c="${h(c.no)}" data-k="${k}" class="${draft[c.no] === k ? 'on k' + k : ''}" aria-pressed="${draft[c.no] === k}" title="${h(CODE_TXT[k] || 'ปกติ')}">${CODES[k]}</button>`).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+async function saveDaily() {
+  if (isLocked(sel.site, sel.date)) return toast('เดือนนี้ผู้จัดการลงนามปิดแล้ว', true);
+  meta.checker = $('#chk').value.trim(); meta.verifier = $('#ver').value.trim();
+  if (!meta.checker) return toast('กรุณาลงชื่อผู้ตรวจเช็ค', true);
+  const carts = cartsOf(sel.site), d = sel.date;
+  const empty = carts.filter(c => !draft[c.no]);
+  if (empty.length) return toast(`ยังไม่ได้ลงผล ${empty.length} คัน (${empty.slice(0,6).map(c => c.no).join(', ')}${empty.length > 6 ? '…' : ''})`, true);
+  const conf = carts.filter(c => draft[c.no] === 'ok' && bdOpenFor(sel.site, c.no, d).length);
+  if (conf.length) return modal(`<h2>ลง ✓ ไม่ได้ — ใบแจ้งเสียยังเปิดอยู่</h2><p>รถต่อไปนี้มีใบ 059 ที่ยังไม่ปิด ต้องให้ช่างปิดงานพร้อมใบตรวจเช็ค FM-BR-004 ก่อน จึงจะลงว่าใช้งานได้ปกติ</p>${conf.map(c => { const b = bdOpenFor(sel.site, c.no, d)[0]; return `<div class="iss"><span class="chip r">รถ ${h(c.no)}</span><span>${h(b.id)} · ${h(b.symptom)}</span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด 059</button></div>`; }).join('')}`);
+  const nb = carts.filter(c => draft[c.no] !== 'ok' && !covered(sel.site, c.no, d));
+  if (nb.length) return batchBd(nb);
+  await commitDaily([]);
+}
+function batchBd(list) {
+  modal(`<h2>เปิดใบแจ้งรถเสีย FM-BR-059 (${list.length} คัน)</h2><p class="sm mut">ทุกคันที่ลงรหัสอาการใน 062 ต้องมีใบ 059 — ระบบเชื่อมเลขที่ให้อัตโนมัติ</p>
+  ${list.map((c, i) => { const k = draft[c.no], sp = freeSpares(sel.site, sel.date); return `<div class="card" style="margin-bottom:10px"><b>รถ ${h(c.no)}</b> <span class="chip ${k === 'o' ? 'a' : 'r'}">รหัส ${CODES[k]}</span> <span class="sm mut">${h(c.serial)} · ${h(c.model)}</span>
+    <div class="fg" style="margin-top:8px"><label class="f">ประเภทการใช้งาน<select id="bu${i}">${opt(USAGE, 'รถให้บริการ')}</select></label><label class="f">ประเภทอาการเสีย<select id="bf${i}">${opt(FAIL, k === 'o' ? 'ตรวจก่อนให้บริการ' : 'ระหว่างให้บริการ')}</select></label>
+    ${k === 'o' ? '<span class="sm mut" style="align-self:center">แก้เสร็จก่อน 12:00 — ปิดใบในวันเดียวกัน</span>' : `<label class="f">รถทดแทน<select id="br${i}"><option value="">— ไม่มี —</option>${opt(sp, '')}</select></label>`}</div>
+    <label class="f">สาเหตุและอาการเสีย<textarea id="bs${i}">${h(CODE_TXT[k])}: </textarea></label></div>`; }).join('')}
+  <button class="btn" data-act="confirmBatch">เปิดใบ 059 และบันทึก 062</button>`);
+  $('#mb').dataset.list = JSON.stringify(list.map(c => c.no));
+}
+async function confirmBatch() {
+  const nos = JSON.parse($('#mb').dataset.list), d = sel.date, rows = [];
+  for (let i = 0; i < nos.length; i++) {
+    const sym = $('#bs' + i).value.trim(); if (sym.length < 8) return toast(`กรุณาระบุอาการของรถ ${nos[i]}`, true);
+    const k = draft[nos[i]], rep = $('#br' + i)?.value || '';
+    if (rep && rows.some(r => r.repCart === rep)) return toast(`รถสำรอง ${rep} ถูกเลือกซ้ำ`, true);
+    const b = {id:nextNo('059', sel.site, d, i), site:sel.site, cart:nos[i], date:d, code:k, usage:$('#bu' + i).value, fail:$('#bf' + i).value, symptom:sym, reporter:meta.checker, repCart:rep, techDate:'', techName:'', doneDate:'', doneTech:'', noon:k === 'o', remark:''};
+    if (k === 'o') Object.assign(b, {techDate:d, techName:meta.checker, doneDate:d, doneTech:meta.checker});
+    rows.push(b);
+  }
+  close(); await commitDaily(rows);
+}
+async function commitDaily(newBd) {
+  if (newBd.length) await save('bd', newBd, 'เปิดใบ 059 จากการตรวจ 062');
+  const rows = cartsOf(sel.site).map(c => ({id:`${sel.site}|${sel.date}|${c.no}`, site:sel.site, date:sel.date, cart:c.no, code:draft[c.no], checker:meta.checker, verifier:meta.verifier}));
+  await save('daily', rows, 'บันทึก FM-BR-062');
+  draftKey = ''; toast(`บันทึก 062 แล้ว${newBd.length ? ` · เปิดใบ 059 ใหม่ ${newBd.length} ใบ` : ''}${meta.verifier ? '' : ' · ยังไม่มีผู้ทวนสอบ'}`); render();
+}
+
+/* ===== หน้า: 059 รถเสีย ===== */
+function vBd() {
+  const rows = S.bd.filter(b => (!sel.fSite || b.site === sel.fSite) && (!sel.fStat || bdStatus(b)[0] === sel.fStat) && (b.date.startsWith(sel.ym) || (!b.doneDate && b.date < sel.ym) || (b.doneDate || '').startsWith(sel.ym))).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  return `<h1>บันทึกรายงานรถเสียและอุปกรณ์ประจำสนาม</h1><p class="sub">FM-BR-059 Rev.03 · ${rows.length} ใบ · ใบที่ยังไม่ปิด = รถไม่พร้อมใช้ในตารางสรุปโดยอัตโนมัติ</p>
+  <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label>
+  <label class="f">สถานะ<select id="fStat"><option value="">ทั้งหมด</option>${opt(['รอช่างรับงาน','กำลังซ่อม','ซ่อมเสร็จ','แก้ไขก่อน 12:00'], sel.fStat)}</select></label><button class="btn" data-act="newBd">+ แจ้งรถเสีย</button><button class="btn ghost" data-act="printForm" data-f="059" data-s="${sel.fSite || sel.site}">พิมพ์ฟอร์ม 059</button></div>
+  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่แจ้ง</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทอาการ</th><th>สาเหตุและอาการเสีย</th><th>ผู้แจ้ง</th><th>ช่างรับงาน</th><th>ซ่อมเสร็จ</th><th>FM-BR-004</th><th>สถานะ</th></tr></thead><tbody>
+  ${rows.map(b => { const [t,c] = bdStatus(b), ins = S.insp.filter(x => x.bd === b.id); return `<tr class="click" data-act="openBd" data-id="${h(b.id)}"><td><b>${h(b.id)}</b></td><td>${thD(b.date)}</td><td>${h(site(b.site).name)}</td><td>${h(b.cart)}</td><td>${h(b.fail)}</td><td>${h(b.symptom)}</td><td>${h(b.reporter)}</td><td>${b.techDate ? thD(b.techDate) + ' ' + h(b.techName) : ''}</td><td>${b.doneDate ? thD(b.doneDate) + ' ' + h(b.doneTech) : ''}</td><td>${ins.map(x => h(x.id)).join('<br>') || (b.doneDate && !b.noon ? '<span class="chip r">ไม่มี</span>' : '')}</td><td><span class="chip ${c}">${t}</span></td></tr>`; }).join('') || '<tr><td colspan="11" class="mut">ไม่มีรายการในเงื่อนไขนี้</td></tr>'}</tbody></table></div>`;
+}
+function bdModal(id, pre = {}) {
+  const b = id ? S.bd.find(x => x.id === id) : {site:sel.site || S.sites[0].id, date:TODAY, usage:'รถให้บริการ', fail:'ระหว่างให้บริการ', reporter:U.name, code:'', ...pre};
+  if (!b) return;
+  const ci = cartInfo(b.site, b.cart), ins = id ? S.insp.filter(x => x.bd === id) : [];
+  const sp = freeSpares(b.site, b.date, b.id); if (b.repCart && !sp.includes(b.repCart)) sp.unshift(b.repCart);
+  const lock = id && isLocked(b.site, b.date), closed = !!b.doneDate;
+  modal(`<h2>${id ? h(id) : 'แจ้งรถเสียใหม่ FM-BR-059'} ${id ? `<span class="chip ${bdStatus(b)[1]}">${bdStatus(b)[0]}</span>` : ''}</h2>
+  <div class="fg"><label class="f">สนาม<select id="mSite" ${id ? 'disabled' : ''}>${siteOpts(b.site)}</select></label>
+  <label class="f">เบอร์รถ<select id="mCart" ${id ? 'disabled' : ''}><option value="">— เลือก —</option>${opt(cartsOf(b.site).map(c => [c.no, c.no + (c.role === 'spare' ? ' (สำรอง)' : '')]), b.cart)}</select></label>
+  <label class="f">วันที่แจ้งซ่อม<input type="date" id="mDate" value="${b.date}" max="${TODAY}" ${id ? 'disabled' : ''}></label>
+  <label class="f">รหัสอาการ (062)<select id="mCode">${opt([['','—'],...['1','2','3','4'].map(k => [k, k + ' ' + CODE_TXT[k]])], b.code)}</select></label>
+  <label class="f">ประเภทการใช้งาน<select id="mUse">${opt(USAGE, b.usage)}</select></label>
+  <label class="f">ประเภทอาการเสีย<select id="mFail">${opt(FAIL, b.fail)}</select></label>
+  <label class="f">ผู้แจ้ง (ลงนาม)<input id="mRep" value="${h(b.reporter)}"></label>
+  <label class="f">รถทดแทน<select id="mRepC"><option value="">— ไม่มี —</option>${opt(sp, b.repCart)}</select></label></div>
+  <p class="sm mut">Serial ${h(ci.serial || '—')} · ${h(ci.model || '')} · สี${h(ci.color || '—')}</p>
+  <label class="f">สาเหตุและอาการเสีย (แจ้งอาการเบื้องต้น)<textarea id="mSym">${h(b.symptom)}</textarea></label>
+  <div class="fg" style="margin-top:10px"><label class="f">ช่างรับงาน วันที่<input type="date" id="mTD" value="${b.techDate || ''}" max="${TODAY}"></label><label class="f">ชื่อช่าง<input id="mTN" value="${h(b.techName)}"></label>
+  <label class="f">ซ่อมเสร็จ<input value="${b.doneDate ? thD(b.doneDate) + ' · ' + b.doneTech : 'ปิดได้ผ่านใบ FM-BR-004 เท่านั้น'}" disabled></label></div>
+  <label class="f">หมายเหตุ<input id="mRem" value="${h(b.remark)}"></label>
+  ${ins.length ? `<p class="sm">ใบตรวจเช็คที่ผูกไว้: ${ins.map(x => `<button class="link" style="color:var(--g)" data-act="openInsp" data-id="${h(x.id)}">${h(x.id)}</button>`).join(', ')}</p>` : ''}
+  ${id ? `<label class="f" style="margin-top:8px">เหตุผลการแก้ไข (เก็บในประวัติ ISO)<input id="mWhy" placeholder="เช่น แก้ชื่อช่างพิมพ์ผิด"></label>` : ''}
+  <div class="bar" style="margin-top:14px"><button class="btn" data-act="saveBd" data-id="${h(id || '')}" ${lock ? 'disabled' : ''}>บันทึก</button>
+  ${id && !b.techDate ? `<button class="btn ghost" data-act="acceptBd" data-id="${h(id)}">ช่างรับงานวันนี้</button>` : ''}
+  ${id && !closed ? `<button class="btn ghost" data-act="closeBd" data-id="${h(id)}">ซ่อมเสร็จ → ทำใบ FM-BR-004</button>` : ''}
+  ${lock ? '<span class="chip r">เดือนนี้ปิดแล้ว</span>' : ''}</div>`);
+}
+async function saveBd(id) {
+  const old = id ? S.bd.find(x => x.id === id) : null;
+  const sid = old ? old.site : $('#mSite').value, cart = old ? old.cart : $('#mCart').value, date = old ? old.date : $('#mDate').value;
+  if (!cart) return toast('กรุณาเลือกเบอร์รถ', true);
+  if (!date || date > TODAY) return toast('วันที่แจ้งไม่ถูกต้อง', true);
+  if (isLocked(sid, date)) return toast('เดือนนี้ปิดแล้ว', true);
+  const sym = $('#mSym').value.trim(); if (sym.length < 5) return toast('กรุณาระบุสาเหตุและอาการเสีย', true);
+  if (!old && bdOpenFor(sid, cart, date).length) return toast(`รถ ${cart} มีใบแจ้งเสียเปิดอยู่แล้ว (${bdOpenFor(sid, cart, date)[0].id})`, true);
+  const why = $('#mWhy')?.value.trim() || '';
+  if (old && !why) return toast('การแก้ไขเอกสารต้องระบุเหตุผล', true);
+  const td = $('#mTD').value, tn = $('#mTN').value.trim();
+  if (td && !tn) return toast('ระบุชื่อช่างที่รับงาน', true);
+  if (td && td < date) return toast('วันที่ช่างรับงานต้องไม่ก่อนวันที่แจ้ง', true);
+  const b = {...(old || {id:nextNo('059', sid, date), site:sid, cart, date, doneDate:'', doneTech:'', noon:false}), code:$('#mCode').value, usage:$('#mUse').value, fail:$('#mFail').value, reporter:$('#mRep').value.trim(), repCart:$('#mRepC').value, symptom:sym, techDate:td, techName:tn, remark:$('#mRem').value.trim()};
+  await save('bd', [b], old ? 'แก้ไข 059' : 'เปิด 059', why);
+  close(); draftKey = ''; toast(`บันทึก ${b.id} แล้ว`); render();
+}
+
+/* ===== หน้า: 004 ตรวจเช็ค/ซ่อม ===== */
+function vInsp() {
+  const rows = S.insp.filter(x => (!sel.fSite || x.site === sel.fSite) && x.date.startsWith(sel.ym)).sort((a, b) => b.date.localeCompare(a.date));
+  return `<h1>แบบฟอร์มตรวจเช็ครถ (Inspection Form)</h1><p class="sub">FM-BR-004-07/66 Rev.01 · ${rows.length} ใบ · ใบที่ผูกกับ 059 จะปิดใบแจ้งเสียและคืนสถานะพร้อมใช้ให้รถ</p>
+  <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label><button class="btn" data-act="newInsp">+ ใบตรวจเช็คใหม่</button></div>
+  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทงาน</th><th>ผล</th><th>อ้างอิง 059</th><th>ข้อมูลการตรวจเช็คและซ่อมบำรุง</th><th>ช่าง</th></tr></thead><tbody>
+  ${rows.map(x => `<tr class="click" data-act="openInsp" data-id="${h(x.id)}"><td><b>${h(x.id)}</b></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(x.cart)}</td><td>${h(x.job)}</td><td><span class="chip ${x.result === 'ชำรุด' ? 'r' : x.result === 'แก้ไข' ? 'a' : ''}">${h(x.result)}</span></td><td>${h(x.bd || '—')}</td><td>${h(x.data)}</td><td>${h(x.tech)}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">ไม่มีรายการ</td></tr>'}</tbody></table></div>`;
+}
+function inspModal(id, pre = {}) {
+  const x = id ? S.insp.find(i => i.id === id) : {site:sel.site || S.sites[0].id, date:TODAY, job:'งานสัมปทาน', result:'แก้ไข', tech:U.role === 'tech' ? U.name : '', items:'', ...pre};
+  if (!x) return;
+  IT = (x.items || '').padEnd(NITEMS, 'p').split('');
+  const ci = cartInfo(x.site, x.cart);
+  const bds = S.bd.filter(b => b.site === x.site && (!x.cart || b.cart === x.cart) && (!b.doneDate || b.id === x.bd));
+  let k = 0;
+  modal(`<h2>${id ? h(id) : 'ใบตรวจเช็ครถ FM-BR-004'}</h2>
+  <div class="fg"><label class="f">สนาม<select id="iSite" ${id ? 'disabled' : ''}>${siteOpts(x.site)}</select></label>
+  <label class="f">เบอร์รถ<select id="iCart" ${id ? 'disabled' : ''}><option value="">— เลือก —</option>${opt(cartsOf(x.site).map(c => c.no), x.cart)}</select></label>
+  <label class="f">วันที่ตรวจเช็ค<input type="date" id="iDate" value="${x.date}" max="${TODAY}"></label>
+  <label class="f">ประเภทงาน<select id="iJob">${opt(JOBS, x.job)}</select></label>
+  <label class="f">ผลการตรวจ<select id="iRes">${opt(RESULTS.map(r => [r, r + (r === 'ปกติ' ? ' / Normal' : r === 'แก้ไข' ? ' / Corrective' : ' / Damaged')]), x.result)}</select></label>
+  <label class="f">อ้างอิงใบแจ้งเสีย 059<select id="iBd"><option value="">— ไม่มี (ตรวจตามรอบ PM) —</option>${opt(bds.map(b => [b.id, `${b.id} · รถ ${b.cart}`]), x.bd)}</select></label></div>
+  <p class="sm mut">Serial ${h(ci.serial || '—')} · ${h(ci.model || '')} · สี${h(ci.color || '—')}</p>
+  <div class="bar" style="justify-content:space-between;margin:0 0 6px"><b>รายการตรวจเช็ค</b><button class="btn ghost" data-act="ckAll">ผ่านทั้งหมด</button></div>
+  <p class="sm mut" style="margin:0 0 8px">แตะเพื่อสลับตามสัญลักษณ์ในฟอร์ม: / ปกติ → O แก้ไข → X ชำรุด → – ไม่เกี่ยวข้อง</p>
+  ${CHECK.map(([g, items]) => `<p style="margin:12px 0 6px;font-weight:700">${g}</p><div class="ck">${items.map(it => { const i = k++; return `<span>${h(it)}</span><button data-act="ci" data-i="${i}" class="${ckCls(IT[i])}">${MARK[IT[i]] || '/'}</button>`; }).join('')}</div>`).join('')}
+  <div class="fg" style="margin-top:14px"><label class="f">รุ่น/ปี/ซีรี่ย์แบตเตอรี่<input id="iBat" value="${h(x.battery)}"></label><label class="f">ช่างผู้ตรวจเช็ค<input id="iTech" value="${h(x.tech)}"></label><label class="f">ลูกค้า/ผู้รับรถ (สนาม)<input id="iCus" value="${h(x.customer)}"></label></div>
+  <label class="f">ข้อมูลการตรวจเช็คและซ่อมบำรุง<textarea id="iData">${h(x.data)}</textarea></label>
+  <label class="f" style="margin-top:8px">หมายเหตุ<input id="iRem" value="${h(x.remark)}"></label>
+  ${id ? '<label class="f" style="margin-top:8px">เหตุผลการแก้ไข<input id="iWhy"></label>' : ''}
+  <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="iClose" style="min-height:auto;width:22px;height:22px" ${!id && x.bd && x.result !== 'ชำรุด' ? 'checked' : ''}> ซ่อมเสร็จ — ปิดใบแจ้งเสีย 059 ที่อ้างอิงในวันที่ตรวจเช็คนี้</label>
+  <div class="bar"><button class="btn" data-act="saveInsp" data-id="${h(id || '')}">บันทึกใบตรวจเช็ค</button>${id ? `<button class="btn ghost" data-act="printForm" data-f="004" data-s="${h(x.site)}" data-c="${h(x.cart)}">พิมพ์ FM-BR-004 รถคันนี้</button>` : ''}</div>`);
+}
+async function saveInsp(id) {
+  const old = id ? S.insp.find(i => i.id === id) : null;
+  const sid = old ? old.site : $('#iSite').value, cart = old ? old.cart : $('#iCart').value, date = $('#iDate').value;
+  if (!cart) return toast('กรุณาเลือกเบอร์รถ', true);
+  if (!date || date > TODAY) return toast('วันที่ไม่ถูกต้อง', true);
+  const tech = $('#iTech').value.trim(); if (!tech) return toast('กรุณาลงชื่อช่างผู้ตรวจเช็ค', true);
+  const res = $('#iRes').value, data = $('#iData').value.trim();
+  if (res !== 'ปกติ' && data.length < 5) return toast('ผลแก้ไข/ชำรุด ต้องบันทึกข้อมูลการซ่อม', true);
+  if (res === 'ปกติ' && IT.some(v => v === 'o' || v === 'x' || v === 'f')) return toast('มีรายการที่แก้ไข/ชำรุด แต่เลือกผลว่าปกติ', true);
+  if (res === 'ชำรุด' && !IT.includes('x')) return toast('ผล "ชำรุด" ต้องระบุรายการที่ชำรุด (X) อย่างน้อย 1 รายการ', true);
+  const bdId = $('#iBd').value, b = S.bd.find(x => x.id === bdId), closeIt = $('#iClose').checked;
+  if (b && date < b.date) return toast('วันที่ตรวจเช็คต้องไม่ก่อนวันที่แจ้งเสีย', true);
+  if (closeIt && !b) return toast('เลือกใบ 059 ที่ต้องการปิด', true);
+  if (closeIt && res === 'ชำรุด') return toast('ผล "ชำรุด" ยังปิดใบแจ้งเสียไม่ได้', true);
+  if (isLocked(sid, date) || (closeIt && isLocked(b.site, date))) return toast('เดือนนี้ปิดแล้ว', true);
+  const why = $('#iWhy')?.value.trim() || ''; if (old && !why) return toast('การแก้ไขเอกสารต้องระบุเหตุผล', true);
+  const x = {...(old || {id:nextNo('004', sid, date), site:sid, cart}), date, job:$('#iJob').value, result:res, bd:bdId, items:IT.join(''), battery:$('#iBat').value.trim(), data, remark:$('#iRem').value.trim(), tech, customer:$('#iCus').value.trim()};
+  await save('insp', [x], old ? 'แก้ไข 004' : 'สร้าง 004', why);
+  if (closeIt && b) await save('bd', [{...b, doneDate:date, doneTech:tech, techDate:b.techDate || date, techName:b.techName || tech}], 'ปิด 059 ด้วย ' + x.id);
+  close(); draftKey = ''; toast(`บันทึก ${x.id}${closeIt ? ' และปิด ' + b.id : ''} แล้ว`); render();
+}
+
+/* ===== หน้า: สรุปความพร้อมใช้ ===== */
+function vSum() {
+  const ym = sel.ym, nd = daysIn(ym);
+  const head = `<tr><th class="lab">รายการ</th>${Array.from({length:nd}, (_, i) => `<th>${i+1}</th>`).join('')}<th>เฉลี่ย</th></tr>`;
+  return `<h1>ตารางความพร้อมใช้ของรถ ประจำเดือน ${thYM(ym)}</h1>
+  <p class="sub">คำนวณอัตโนมัติจากใบ 059 ที่ยังไม่ปิด · ช่องสีแดงคลิกดูได้ว่ารถคันไหนและเลขที่ใบอะไร · แอดมินไม่ต้องพิมพ์ตัวเลข</p>
+  <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${ym}"></label><button class="btn ghost" data-act="copyTsv">คัดลอกไปวางใน Excel</button><button class="btn ghost" data-act="csv">ดาวน์โหลด CSV</button></div>
+  <div class="note">สูตร: ไม่พร้อมใช้ = จำนวนรถตามสัญญาที่มีใบ 059 เปิดอยู่ · พร้อมใช้ = สัญญา − ไม่พร้อมใช้ · % = (พร้อมใช้ + รถทดแทนที่ใช้แทนจริง) ÷ สัญญา ไม่เกิน 100% · รถสำรองนับเป็นรถทดแทนเฉพาะวันที่ถูกผูกกับใบ 059</div>
+  ${S.sites.map(st => {
+    const A = Array.from({length:nd}, (_, i) => { const d = `${ym}-${pad(i+1)}`; return d > TODAY ? null : {d, ...avail(st.id, d), chk: cartsOf(st.id).filter(c => dIdx.has(`${st.id}|${d}|${c.no}`)).length}; });
+    const val = A.filter(Boolean), avg = val.length ? val.reduce((s, a) => s + a.pct, 0) / val.length : 0;
+    const iss = audit(ym, st.id), high = iss.filter(i => i.sev === 'high').length, lk = S.locks.find(l => l.id === `${st.id}|${ym}`), nCart = cartsOf(st.id).length;
+    const row = (lab, f, cls) => `<tr><td class="lab">${lab}</td>${A.map(a => a ? f(a) : '<td class="fu">·</td>').join('')}${cls}</tr>`;
+    return `<h2>${h(st.name)} <span class="chip n">สัญญา ${st.contract} คัน · สำรอง ${st.spare}</span> ${lk ? `<span class="chip">ลงนามแล้ว ${h(lk.by)} ${thD(lk.at.slice(0,10))}</span>` : ''}</h2>
+    <div class="scroll card" style="padding:0"><table class="mx"><thead>${head}</thead><tbody>
+    ${row('พร้อมใช้', a => `<td>${a.ready}</td>`, `<td>${val.length ? (val.reduce((s,a) => s + a.ready, 0) / val.length).toFixed(1) : ''}</td>`)}
+    ${row('ไม่พร้อมใช้', a => a.notReady ? `<td class="bad" data-act="cell" data-s="${st.id}" data-d="${a.d}" title="ดูรายคัน">${a.notReady}</td>` : '<td>0</td>', `<td>${val.length ? (val.reduce((s,a) => s + a.notReady, 0) / val.length).toFixed(1) : ''}</td>`)}
+    ${row('รถทดแทน', a => `<td>${a.rep}</td>`, '<td></td>')}
+    ${row('% พร้อมใช้งาน', a => `<td class="${a.pct < .97 ? 'lo' : ''}">${Math.round(a.pct * 100)}</td>`, `<td><b>${pct(avg)}</b></td>`)}
+    ${row('ตรวจ 062 ครบ', a => `<td class="${a.chk < nCart ? 'lo' : ''}" title="${a.chk}/${nCart}">${a.chk === nCart ? '✓' : a.chk ? nCart - a.chk : '✗'}</td>`, '<td></td>')}
+    </tbody></table></div>
+    <div class="bar" style="margin-top:10px">${lk ? '' : `<button class="btn" data-act="lock" data-s="${st.id}" ${high ? 'disabled' : ''}>ลงนามรับทราบ/อนุมัติ ปิดเดือน</button>`}
+    <span class="sm ${high ? '' : 'mut'}" style="${high ? 'color:var(--red)' : ''}">${high ? `ยังปิดเดือนไม่ได้: มีข้อไม่สอดคล้องสำคัญ ${high} รายการ — <a href="#audit" data-act="auditSite" data-s="${st.id}">ไปแก้</a>` : `ข้อเตือน ${iss.length} รายการ`}</span></div>`;
+  }).join('')}`;
+}
+function tableRows() {
+  const ym = sel.ym, nd = daysIn(ym), out = [['สนาม','รายการ',...Array.from({length:nd}, (_, i) => i+1),'เฉลี่ย']];
+  for (const st of S.sites) {
+    const A = Array.from({length:nd}, (_, i) => { const d = `${ym}-${pad(i+1)}`; return d > TODAY ? null : avail(st.id, d); }), v = A.filter(Boolean);
+    const avg = v.length ? v.reduce((s, a) => s + a.pct, 0) / v.length : '';
+    out.push([st.name,'พร้อมใช้',...A.map(a => a ? a.ready : ''),'']);
+    out.push(['','ไม่พร้อมใช้',...A.map(a => a ? a.notReady : ''),'']);
+    out.push(['','รถทดแทน',...A.map(a => a ? a.rep : ''),'']);
+    out.push(['','% พร้อมใช้งาน',...A.map(a => a ? (a.pct * 100).toFixed(1) : ''), avg === '' ? '' : (avg * 100).toFixed(1)]);
+  }
+  return out;
+}
+
+/* ===== หน้า: ตรวจความสอดคล้อง ===== */
+function vAudit() {
+  const iss = audit(sel.ym, sel.fSite), types = {};
+  iss.forEach(i => types[i.type] = (types[i.type] || 0) + 1);
+  const tSite = sel.tSite || S.sites[0]?.id, tc = sel.tCart;
+  let trace = '';
+  if (tc) {
+    const ci = cartInfo(tSite, tc), nd = daysIn(sel.ym);
+    const ev = [...S.bd.filter(b => b.site === tSite && b.cart === tc).map(b => ({d:b.date, r:!b.doneDate, t:`<b>${h(b.id)}</b> แจ้งเสีย: ${h(b.symptom)} <span class="sm mut">(${h(b.reporter)})</span>`, id:b.id, k:'openBd'})),
+      ...S.bd.filter(b => b.site === tSite && b.cart === tc && b.techDate && !b.noon).map(b => ({d:b.techDate, t:`ช่าง ${h(b.techName)} รับงาน ${h(b.id)}${b.repCart ? ' · รถทดแทน ' + h(b.repCart) : ''}`})),
+      ...S.insp.filter(x => x.site === tSite && x.cart === tc).map(x => ({d:x.date, t:`<b>${h(x.id)}</b> ตรวจเช็ค ผล${h(x.result)}: ${h(x.data)} <span class="sm mut">(${h(x.tech)})</span>`, id:x.id, k:'openInsp'})),
+      ...S.bd.filter(b => b.site === tSite && b.cart === tc && b.doneDate).map(b => ({d:b.doneDate, t:`ปิด ${h(b.id)} — รถกลับมาพร้อมใช้`}))].sort((a, b) => b.d.localeCompare(a.d));
+    trace = `<div class="card" style="margin-top:10px"><b>รถ ${h(tc)} · ${h(site(tSite).name)}</b> <span class="sm mut">${h(ci.serial || 'ไม่พบในทะเบียนรถ')} · ${h(ci.model || '')}</span>
+    <p class="sm mut" style="margin:10px 0 0">ผลตรวจ 062 รายวัน ${thYM(sel.ym)}</p><div class="strip">${Array.from({length:31}, (_, i) => { if (i >= nd) return '<span style="visibility:hidden">.</span>'; const d = `${sel.ym}-${pad(i+1)}`, r = dIdx.get(`${tSite}|${d}|${tc}`); return d > TODAY ? `<span class="m">${i+1}</span>` : !r ? `<span class="m" title="ไม่ได้ตรวจ">${i+1}</span>` : `<span class="${r.code === 'ok' ? '' : r.code === 'o' ? 'o' : 'b'}" title="${i+1}: ${CODES[r.code]}">${CODES[r.code]}</span>`; }).join('')}</div>
+    <div class="tl">${ev.map(e => `<div class="${e.r ? 'r' : ''}"><span class="sm mut">${thD(e.d)}</span><br>${e.t} ${e.id ? `<button class="link" style="color:var(--g)" data-act="${e.k}" data-id="${h(e.id)}">เปิด</button>` : ''}</div>`).join('') || '<div>ไม่มีประวัติแจ้งเสีย/ซ่อม</div>'}</div></div>`;
+  }
+  return `<h1>${iss.length ? `พบ ${iss.length} จุดที่เอกสารไม่สัมพันธ์กัน` : 'เอกสารสัมพันธ์กันครบทุกจุด'}</h1><p class="sub">ระบบตรวจไขว้ 062 ↔ 059 ↔ 004 ทุกวัน — สิ่งที่ผู้ตรวจ ISO จะสุ่มดู</p>
+  <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${Object.entries(types).map(([t, n]) => `<span class="chip ${iss.find(i => i.type === t).sev === 'high' ? 'r' : 'a'}">${h(t)} ${n}</span>`).join('')}</div>
+  <div class="card">${iss.map(issRow).join('') || '<p class="mut">ไม่พบข้อไม่สอดคล้อง</p>'}</div>
+  <h2>สอบย้อนรถรายคัน (Traceability)</h2>
+  <div class="bar"><label class="f">สนาม<select id="tSite">${siteOpts(tSite)}</select></label><label class="f">เบอร์รถ<input id="tCart" value="${h(tc)}" list="cl" placeholder="เช่น 8"></label><datalist id="cl">${cartsOf(tSite).map(c => `<option value="${h(c.no)}">`).join('')}</datalist><button class="btn" data-act="trace">ดูประวัติ</button></div>${trace}
+  <h2>ประวัติการบันทึก/แก้ไข (Audit trail)</h2>
+  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>เอกสาร</th><th>การกระทำ</th><th>อ้างอิง</th><th>เหตุผล</th></tr></thead><tbody>
+  ${S.log.slice(-40).reverse().map(l => `<tr><td class="sm">${h(new Date(l.ts).toLocaleString('th-TH'))}</td><td>${h(l.user)} <span class="sm mut">${h(l.role)}</span></td><td>${h({daily:'062', bd:'059', insp:'004', locks:'ปิดเดือน', sites:'ข้อมูลหลัก', carts:'ทะเบียนรถ'}[l.table] || l.table)}</td><td>${h(l.action)}</td><td class="sm">${h(String(l.ref).slice(0, 80))}</td><td>${h(l.reason)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">ยังไม่มีการบันทึกในระบบ (ข้อมูลสาธิตสร้างไว้ล่วงหน้า)</td></tr>'}</tbody></table></div>`;
+}
+
+/* ===== หน้า: สายเอกสาร ===== */
+function vFlow() {
+  const box = (x, y, w, t1, t2, t3, c) => `<g><rect x="${x}" y="${y}" width="${w}" height="98" rx="12" fill="${c}" stroke="var(--g)" stroke-width="1.5"/><text x="${x + w/2}" y="${y + 30}" text-anchor="middle" font-weight="700" font-size="17" fill="var(--ink)">${t1}</text><text x="${x + w/2}" y="${y + 56}" text-anchor="middle" font-size="15" fill="var(--ink)">${t2}</text><text x="${x + w/2}" y="${y + 80}" text-anchor="middle" font-size="13" fill="var(--mut)">${t3}</text></g>`;
+  const ar = (x1, y1, x2, y2, lab, lx, ly, red) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${red ? 'var(--red)' : 'var(--g)'}" stroke-width="2.2" marker-end="url(#${red ? 'mr' : 'mg'})"/>${lab ? `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13.5" fill="${red ? 'var(--red)' : 'var(--mut)'}">${lab}</text>` : ''}`;
+  return `<h1>เอกสาร 4 ฉบับต้องเล่าเรื่องเดียวกันของรถคันเดียวกัน</h1>
+  <p class="sub">กุญแจเชื่อม = สนาม + เบอร์รถ + วันที่ + เลขที่ใบ 059 · ตัวเลขในตารางสรุปต้อง “ไหล” มาจากเอกสารต้นทาง ไม่ใช่พิมพ์ใหม่</p>
+  <div class="scroll card"><svg class="flow" viewBox="0 0 1000 400" role="img" aria-label="แผนภาพความสัมพันธ์ของเอกสาร">
+  <defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--g)"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--red)"/></marker></defs>
+  ${box(10, 50, 215, 'FM-BR-062', 'ตรวจเช็คประจำวัน', 'พนง.สนาม · ทุกคัน ทุกวัน', 'var(--card)')}
+  ${box(285, 50, 215, 'FM-BR-059', 'บันทึกรถเสีย', 'พนง.แจ้ง · เลขที่ใบ = กุญแจ', 'var(--red2)')}
+  ${box(560, 50, 180, 'ช่างรับงาน', 'จัดรถทดแทน', 'ลงวันที่/ชื่อช่างในใบ 059', 'var(--card)')}
+  ${box(800, 50, 190, 'FM-BR-004', 'ตรวจเช็ค/ซ่อม', 'ช่าง · อ้างเลขที่ 059', 'var(--card)')}
+  ${box(285, 275, 455, 'สรุปความพร้อมใช้รายเดือน', 'คำนวณจากใบ 059 ที่ยังเปิด (แอดมินไม่พิมพ์ตัวเลข)', 'คลิกตัวเลข → เห็นเบอร์รถ + เลขที่ใบ', 'var(--g2)')}
+  ${box(800, 275, 190, 'ผจก.สาขา', 'ลงนามปิดเดือน', 'ได้เมื่อไม่มีข้อขัดแย้ง', 'var(--card)')}
+  ${ar(225, 99, 283, 99, 'รหัส 1–4 / ○', 254, 40, true)}
+  ${ar(500, 99, 558, 99, '', 0, 0)}${ar(740, 99, 798, 99, '', 0, 0)}
+  <path d="M895 50 C895 22 392 22 392 46" fill="none" stroke="var(--g)" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#mg)"/><text x="643" y="16" text-anchor="middle" font-size="13.5" fill="var(--mut)">ซ่อมเสร็จ → ปิดใบ 059 (วันที่ซ่อมเสร็จ)</text>
+  ${ar(392, 148, 392, 273, 'ใบที่เปิด = ไม่พร้อมใช้', 470, 215)}
+  ${ar(117, 148, 300, 273, 'ความครบถ้วนรายวัน', 168, 230)}
+  ${ar(740, 324, 798, 324, '', 0, 0)}
+  <text x="117" y="370" text-anchor="middle" font-size="13" fill="var(--red)">ลง ✓ ไม่ได้ ถ้าใบ 059 ของรถคันนั้นยังเปิด</text>
+  </svg></div>
+  <h2>กฎที่ระบบบังคับ เพื่อให้เอกสารไม่หลุดจากกันอีก</h2>
+  <ol class="find">
+   <li><b>062 → 059 อัตโนมัติ:</b> ลงรหัส 1–4 หรือ ○ แล้วกดบันทึก ระบบจะไม่ยอมบันทึกจนกว่าจะเปิดใบ 059 ให้รถคันนั้น (เลขที่ใบออกให้เอง)</li>
+   <li><b>059 ยังเปิด = ลง ✓ ไม่ได้:</b> ตัดปัญหา “สนามบอกปกติ แต่แอดมินยังนับว่าเสีย” หรือกลับกัน</li>
+   <li><b>ปิด 059 ได้ทางเดียว คือผ่านใบ 004:</b> วันที่ซ่อมเสร็จในใบ 059 มาจากวันที่ตรวจเช็คในใบ 004 เสมอ</li>
+   <li><b>ตัวเลขสรุปคำนวณ ไม่ได้พิมพ์:</b> พร้อมใช้/ไม่พร้อมใช้/รถทดแทน/% มาจากใบ 059 ที่เปิดอยู่แต่ละวัน — คัดลอกเดือนเก่ามาวางไม่ได้อีก</li>
+   <li><b>รถทดแทนผูกกับใบ 059:</b> รถสำรองนับเป็นทดแทนเฉพาะวันที่ทดแทนรถเสียจริง และใช้ซ้ำสองใบพร้อมกันไม่ได้ ทำให้ % ไม่เกิน 100%</li>
+   <li><b>แก้ไขต้องมีเหตุผล + ปิดเดือนแล้วล็อก:</b> ทุกการบันทึก/แก้ไขเก็บชื่อ เวลา เหตุผล (ISO 9001 ข้อ 7.5.3) และผู้จัดการลงนามปิดเดือนได้เมื่อไม่มีข้อขัดแย้งสำคัญ</li>
+  </ol>
+  <h2>สิ่งที่พบในไฟล์สรุปความพร้อมใช้เดิม (เม.ย.–ต.ค. 69)</h2>
+  <ol class="find">
+   <li>ตารางเก็บแค่ “ยอดรวมต่อวัน” ไม่มีเบอร์รถหรือเลขที่ใบ 059 — ผู้ตรวจสุ่มวันไหนก็สอบย้อนกลับไป 062/059 ไม่ได้ นี่คือต้นเหตุหลักที่ไม่ผ่าน</li>
+   <li>ข้อมูลถูกคัดลอกข้ามเดือน: ไฟล์ ส.ค. ของภูเก็ตคันทรีและคีรีนาราตรงกับ มิ.ย. ทุกช่อง และไฟล์ ก.ย. ของทับละมุตรงกับ ส.ค. ทุกช่อง</li>
+   <li>หัวตารางเดือนผิด: ไฟล์ 04 เขียน “พฤษภาคม 2569” และไฟล์ 08 เขียน “มิถุนายน 2569”</li>
+   <li>ไม่มีข้อมูลทั้งเดือน (ว่างหรือ 0): คีรีนารา เม.ย. ก.ย. ต.ค. · ทับละมุ พ.ค. · ภูเก็ตคันทรี ก.ย.</li>
+   <li>% พร้อมใช้เกิน 100% (102%) ที่ภูเก็ตคันทรี เม.ย. 16 วัน และ ต.ค. 27 วัน เพราะบวกรถทดแทนทั้งที่ไม่มีรถเสีย</li>
+   <li>พร้อมใช้ + ไม่พร้อมใช้ ไม่เท่ากับจำนวนตามสัญญา: ภูเก็ตคันทรี ก.ค. ได้ 96 ทั้งเดือน (หาย 4 คัน) · ทับละมุ ต.ค. ได้ 45 ทั้งเดือน (สัญญา 40)</li>
+   <li>ตัวหาร % ของทับละมุเปลี่ยนจาก 45 (เม.ย.–พ.ค.) เป็น 40 (มิ.ย. เป็นต้นไป) · ต.ค. รถเสีย 6 คันทั้งเดือน ไม่มีรถทดแทน แต่ % ออกมา 97.5%</li>
+   <li>ช่อง “สรุป” และ “รถพร้อมใช้งาน” ว่างทุกไฟล์ · วันที่ 31 ของ ส.ค. ลงเป็น 0/ว่าง ทำให้ค่าเฉลี่ยเพี้ยน</li>
+  </ol>`;
+}
+
+/* ===== หน้า: ข้อมูลหลัก ===== */
+function vMaster() {
+  const sid = sel.site;
+  return `<h1>ข้อมูลหลัก: สนามและทะเบียนรถ</h1><p class="sub">ทะเบียนรถคือฐานของทุกฟอร์ม — เบอร์รถในทุกเอกสารต้องเลือกจากที่นี่ ไม่พิมพ์เอง · แก้ได้เฉพาะแอดมิน/ผู้จัดการ</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>รหัส</th><th>ชื่อสนาม</th><th class="num">ตามสัญญา</th><th class="num">สำรอง</th></tr></thead><tbody>
+  ${S.sites.map((s, i) => `<tr><td>${h(s.id)}</td><td><input id="sn${i}" value="${h(s.name)}"></td><td class="num"><input id="sc${i}" type="number" min="0" value="${h(s.contract)}" style="width:90px"></td><td class="num"><input id="ss${i}" type="number" min="0" value="${h(s.spare)}" style="width:80px"></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="bar" style="margin-top:10px"><button class="btn" data-act="saveSites">บันทึกข้อมูลสนาม</button><button class="btn ghost" data-act="addSite">+ เพิ่มสนาม</button></div>
+  <h2>ทะเบียนรถ</h2>
+  <div class="bar"><label class="f">สนาม<select id="dSite">${siteOpts(sid)}</select></label></div>
+  <label class="f">หนึ่งบรรทัดต่อหนึ่งคัน: เบอร์รถ, Serial, รุ่น, สี, contract หรือ spare (วางจาก Excel ได้)<textarea id="cartTxt" style="min-height:260px;font-size:14px">${h(cartsOf(sid).map(c => [c.no, c.serial, c.model, c.color, c.role].join(', ')).join('\n'))}</textarea></label>
+  <div class="bar" style="margin-top:10px"><button class="btn" data-act="saveCarts">บันทึกทะเบียนรถ</button><span class="sm mut">${cartsOf(sid, 'contract').length} คันตามสัญญา · ${cartsOf(sid, 'spare').length} คันสำรอง</span></div>
+  ${API_URL ? '' : '<div class="note" style="margin-top:20px">โหมดสาธิต: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น <button class="link" data-act="reset">ล้างและสร้างข้อมูลสาธิตใหม่</button></div>'}`;
+}
+
+/* ===== พิมพ์ฟอร์มตามแบบ FM-BR ===== */
+const LOGO = {bg:'data:image/jpeg;base64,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', cc:'data:image/jpeg;base64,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', ccg:'data:image/jpeg;base64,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'};
+const fd = s => s ? `${s.slice(8,10)}/${s.slice(5,7)}/${String((+s.slice(0,4)+543)%100).padStart(2,'0')}` : '';
+const short = n => String(n || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o.length ? o : [[]]; };
+const box = on => on ? '☑' : '☐';
+const CHECK_EN = [
+ ['Body and Trim', ['Car body front, middle, rear','Front/rear seat cushions & backs','Canopy and canopy support','Front & rear bumper','Windshield / side & rear mirrors','Labels, stickers and usage steps']],
+ ['Electrical system', ['Key switch and TOW/RUN switch','Forward/Reverse switch','Speed control MCOR / V-guide','Onboard charge controller','Controller / solenoid','Drive motor and motor sensor','Lights / brake lights / horn']],
+ ['Suspensions', ['Front-rear shock absorbers','Front-rear leaf springs','Tires and tire pressure','Front wheel hub bearings']],
+ ['Drive system', ['Steering, upper & lower yoke','Clevises, pinions and kingpins','Ball joint','Front & rear suspension bushings','Forward/reverse drive & signal','Left-right steering','Vehicle speed / brake system','Transaxle and noise level']],
+ ['Charging system - battery', ['AC power cord and plug','DC cord and plug','Charger operation','Charger receptacle','Battery terminals (acid)','Jumper cable/terminal (acid)','Distilled water level (acid)','Battery case (lithium)','Connector plugs (lithium)','Battery level indicator (lithium)']]
+];
+const MARK = {p:'/', o:'O', f:'O', x:'X', n:'–'};
+
+function f062(sid, ym) {
+  const st = site(sid), nd = daysIn(ym), per = 18, pages = chunk(cartsOf(sid), per), N = pages.length;
+  const day = i => `${ym}-${pad(i)}`;
+  const recs = Array.from({length:31}, (_, i) => i < nd ? S.daily.find(r => r.site === sid && r.date === day(i+1)) : null);
+  const lk = S.locks.find(l => l.id === `${sid}|${ym}`);
+  const mk = (c, i) => {
+    if (i >= nd) return '<td class="na"></td>';
+    const r = dIdx.get(`${sid}|${day(i+1)}|${c.no}`);
+    if (!r) return '<td></td>';
+    return r.code === 'ok' ? '<td>✓</td>' : r.code === 'o' ? '<td class="red b">○</td>' : `<td class="red b">${h(r.code)}</td>`;
+  };
+  const remark = c => S.bd.filter(b => b.site === sid && b.cart === c.no && b.date.startsWith(ym)).map(b => b.id).join(', ');
+  const sig = (lab, f) => `<tr style="height:15mm"><td colspan="3" class="r xs">${lab}</td>${recs.map(r => `<td>${r && f(r) ? `<span class="vt">${h(short(f(r)))}</span>` : ''}</td>`).join('')}<td></td></tr>`;
+  return pages.map((cs, p) => `<section class="pg land"><table>
+  <colgroup><col style="width:7mm"><col style="width:12mm"><col style="width:25mm">${'<col>'.repeat(31)}<col style="width:38mm"></colgroup>
+  <tr style="height:11mm"><td colspan="3"><img src="${LOGO.bg}" alt="Beyond Green" style="height:8mm"></td><td colspan="31" class="ttl">บันทึกการตรวจเช็คสภาพของรถสัมปทาน ประจำวัน (Daily Check List)</td><td><img src="${LOGO.ccg}" alt="" style="height:9mm"></td></tr>
+  <tr style="height:6mm"><td colspan="3" class="l b">ชื่อสนาม / NAME :</td><td colspan="20" class="l">${h(st.name)}</td><td colspan="12" class="l b">☑ สัมปทาน</td></tr>
+  <tr><th rowspan="2">NO.</th><th rowspan="2">เบอร์รถ/<br>NUMBER</th><th rowspan="2">หมายเลขรถ /<br>SERIAL NUMBER</th><th colspan="31">ประจำเดือน ${TH_M[+ym.slice(5,7)-1]} / ปี ${+ym.slice(0,4)+543}</th><th rowspan="2">หมายเหตุ</th></tr>
+  <tr>${Array.from({length:31}, (_, i) => `<th class="${i >= nd ? 'na' : ''}">${i+1}</th>`).join('')}</tr>
+  ${Array.from({length:per}, (_, i) => { const c = cs[i]; return `<tr style="height:5.4mm">${c ? `<td>${p*per+i+1}</td><td class="b">${h(c.no)}</td><td class="xs">${h(c.serial)}</td>${Array.from({length:31}, (_, d) => mk(c, d)).join('')}<td class="l xs">${h(remark(c))}</td>` : `<td></td><td></td><td></td>${Array.from({length:31}, (_, d) => `<td class="${d >= nd ? 'na' : ''}"></td>`).join('')}<td></td>`}</tr>`; }).join('')}
+  ${sig('พนักงานประจำสนามที่ปฏิบัติงานตรวจเช็คในแต่ละวัน ลงชื่อ >>', r => r.checker)}
+  ${sig('พนักงาน/ช่างเทคนิค ประจำสนามที่ปฏิบัติงานทวนสอบในแต่ละวัน ลงชื่อ >>', r => r.verifier)}
+  <tr><td colspan="35" style="padding:0"><div class="leg3">
+   <div><div class="lh">รายการตรวจสอบ/หลักเกณฑ์ในการตรวจสอบ</div>1. เดินหน้า-ถอยหลัง = สามารถเดินหน้า-ถอยหลังได้ปกติ ไม่กระตุกหรือดับ<br>2. ระบบเบรก = เมื่อเหยียบเบรกรถหยุดในระยะไม่เกิน 3 เมตร<br>3. พวงมาลัยบังคับเลี้ยว ซ้าย - ขวา = ขณะหมุนพวงมาลัย ไม่มีเสียงดัง ไม่หนักหรือหลวมขณะเลี้ยว<br>4. อื่นๆ = หลังคาบุบ / บอดี้มีรอยถลอก เป็นต้น <span class="red">(Option ตามสัญญาต้องครบถ้วน)</span><br><span class="red">หมายเหตุ : การตรวจสอบความพร้อมของรถแต่ละประเภท อ้างอิง SD-BR-005 คู่มือมาตรฐานการบันทึกหมายเลขอาการเสียในการตรวจเช็ครถประจำวัน</span></div>
+   <div><div class="lh">การเขียนสัญลักษณ์ในช่องตรวจประจำวัน</div>✓ = รถกอล์ฟไฟฟ้าสามารถใช้งานได้ปกติ &nbsp;&nbsp; <span class="red">○ = แก้ไขแล้วเสร็จก่อนปล่อยให้บริการ ก่อนเวลา 12.00 น.</span><br>1 / 2 / 3 / 4 = ให้ระบุหมายเลขตามรายการตรวจเช็ครถกอล์ฟไฟฟ้าในวันนั้นๆ "กรณีรถไฟฟ้าไม่ปกติ (เสีย)" ต้องเขียนบันทึกรายงานรถเสียประจำสนาม (FM-BR-059) และแจ้งช่างเทคนิคประจำสนามหรือช่างเทคนิคประจำสาขาเข้าไปดำเนินการแก้ไข<br>** กรณีที่มีพนักงานเพียง 1 คน ลงชื่อในส่วนของผู้ตรวจเช็คเท่านั้น และให้ช่างประจำสาขาทวนสอบทุกวัน ในวันที่ช่างประจำสาขาเข้า PM รถประจำเดือน หรือเข้าซ่อม**</div>
+   <div class="sg">ลงนาม <u>&nbsp;${lk ? h(short(lk.by)) : '&nbsp;'.repeat(40)}&nbsp;</u> รับทราบ/อนุมัติ<br><br>ลงวันที่ <u>&nbsp;${lk ? fd(lk.at.slice(0,10)) : '&nbsp;'.repeat(30)}&nbsp;</u><br>(ผู้จัดการสาขา หรือผู้ที่ได้รับมอบหมาย)</div>
+  </div></td></tr></table>
+  <div class="ftr"><span>พิมพ์จากระบบ ${fd(TODAY)}${lk ? ' · ปิดเดือนแล้ว' : ' · ยังไม่ปิดเดือน'}</span><span>${p+1}/${N}</span><span>FM-BR-062 Rev.04 08/2569</span></div></section>`).join('');
+}
+
+const monthsBetween = (a, b) => { const o = []; let y = +a.slice(0,4), m = +a.slice(5,7); while (o.length < 120) { const k = `${y}-${pad(m)}`; if (k > b) break; o.push(k); if (++m > 12) { m = 1; y++; } } return o; };
+const firstMonth = sid => [...S.bd, ...S.insp, ...S.daily].filter(x => !sid || x.site === sid).reduce((m, x) => x.date < m ? x.date : m, TODAY).slice(0,7);
+function f059(sid, a, z) {
+  const st = site(sid), per = 22;
+  const all = S.bd.filter(b => b.site === sid).sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id));
+  const rows = all.filter(b => b.date.slice(0,7) >= a && b.date.slice(0,7) <= z);
+  const pages = chunk(rows, per), N = pages.length, ym = a === z ? a : null;
+  const rng = ym ? thYM(a) : `${thYM(a)} – ${thYM(z)}`;
+  const vth = (t, red) => `<th class="${red ? 'red' : ''}"><span class="vt">${t}</span></th>`;
+  return pages.map((rs, p) => `<section class="pg land">
+  <div class="hd3"><img src="${LOGO.bg}" alt="Beyond Green" style="height:12mm"><div style="text-align:center"><b style="font-size:10pt">บริษัท บียอนด์ กรีน จำกัด</b><br>ที่อยู่ ${'.'.repeat(120)}<br>โทรศัพท์ ${'.'.repeat(40)} โทรสาร ${'.'.repeat(40)}<br><b style="font-size:10pt">บันทึกรายงานรถเสียและอุปกรณ์ประจำสนาม</b></div><img src="${LOGO.ccg}" alt="" style="height:15mm"></div>
+  <div style="margin:1mm 0 2mm"><b>สนาม</b> <u>&nbsp;${h(st.name)}&nbsp;${'&nbsp;'.repeat(30)}</u></div>
+  <table><colgroup><col style="width:8mm"><col style="width:15mm"><col style="width:7mm"><col style="width:25mm"><col style="width:9mm"><col style="width:20mm">${'<col style="width:5mm">'.repeat(9)}<col style="width:50mm"><col style="width:18mm"><col style="width:22mm"><col style="width:22mm"><col></colgroup>
+  <tr><th rowspan="2">ลำดับ</th><th rowspan="2">วัน/เดือน/ปี<br>แจ้งซ่อม</th><th rowspan="2"><span class="vt">เบอร์รถ</span></th><th rowspan="2">Serial No./<br>ทะเบียนทรัพย์สิน<br>(เฉพาะอื่นๆ)</th><th rowspan="2">สีรถ</th><th rowspan="2">รุ่นรถ/ที่นั่ง</th><th colspan="3">ประเภทการใช้<br>งาน</th><th colspan="6">ประเภทอาการเสีย<br>(รถและอื่นๆ)</th><th rowspan="2">สาเหตุและอาการเสีย<br>(แจ้งอาการเบื้องต้น สำหรับพนักงานประจำสนาม)</th><th rowspan="2">ผู้แจ้ง<br>(ลงนาม)</th><th colspan="2">สถานะงานซ่อม</th><th rowspan="2">หมายเหตุ</th></tr>
+  <tr style="height:23mm">${USAGE.map(u => vth(u)).join('')}${FAIL.map((f, i) => vth(f, i === 3 || i === 4)).join('')}<th>วัน/เดือน/ปี<br>เข้าดำเนินการ/บันทึก<br>ชื่อช่าง</th><th>วัน/เดือน/ปี<br>ซ่อมแล้วเสร็จ/บันทึก<br>ชื่อช่าง</th></tr>
+  ${Array.from({length:per}, (_, i) => { const b = rs[i]; if (!b) return `<tr style="height:5.6mm">${'<td></td>'.repeat(20)}</tr>`; const c = cartInfo(sid, b.cart), ins = S.insp.filter(x => x.bd === b.id).map(x => x.id);
+    return `<tr style="height:5.6mm"><td>${all.indexOf(b)+1}</td><td>${fd(b.date)}</td><td class="b">${h(b.cart)}</td><td class="xs">${h(c.serial)}</td><td class="xs">${h(c.color)}</td><td class="xs">${h(c.model)}</td>${USAGE.map(u => `<td>${b.usage === u ? '✓' : ''}</td>`).join('')}${FAIL.map(f => `<td>${b.fail === f ? '✓' : ''}</td>`).join('')}<td class="l xs">${h(b.symptom)}</td><td class="xs">${h(short(b.reporter))}</td><td class="xs">${b.techDate ? fd(b.techDate) + ' ' + h(short(b.techName)) : ''}</td><td class="xs">${b.doneDate ? fd(b.doneDate) + ' ' + h(short(b.doneTech)) : ''}</td><td class="l xs">${h([b.id, ...ins, b.repCart ? 'ทดแทน ' + b.repCart : '', b.remark].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}
+  </table>
+  <div class="xs" style="margin-top:1.5mm"><b>หมายเหตุ</b> : อื่นๆ หมายถึงเครื่องมือช่าง/ อุปกรณ์ส่วนพ่วงต่างๆของรถ /อุปกรณ์สำนักงาน และอุปกรณ์ทั่วไปที่ใช้ประจำสนาม</div>
+  <div class="ftr"><span>${rng} · ลำดับนับต่อเนื่องตั้งแต่ใบแรกของสนาม · พิมพ์จากระบบ ${fd(TODAY)}</span><span>${p+1}/${N}</span><span>FM-BR-059 Rev.03 08/2569</span></div></section>`).join('');
+}
+
+const insp004 = (sid, no) => S.insp.filter(x => x.site === sid && x.cart === no).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+function f004(sid, no, sheet = 'all') {
+  const st = site(sid), c = cartInfo(sid, no), per = 24;
+  const groups = chunk(insp004(sid, no), per);
+  return groups.map((g, gi) => {
+    if (sheet !== 'all' && +sheet !== gi) return '';
+    const cols = Array.from({length:per}, (_, i) => g[i]);
+    const jobs = new Set(g.map(x => x.job));
+    const last = g[g.length - 1] || {};
+    let k = 0;
+    const items = CHECK.map(([gt, its], gidx) => `<tr style="height:4mm"><td class="l b yel">${h(gt)} <span class="en">${CHECK_EN[gidx][0]}</span></td>${'<td></td>'.repeat(per)}</tr>` +
+      its.map((it, j) => { const i = k++; return `<tr style="height:4.05mm"><td class="l it">${h(it)} <span class="en">${CHECK_EN[gidx][1][j]}</span></td>${cols.map(x => { const m = x ? MARK[(x.items || '')[i] || 'p'] : ''; return `<td class="${m === 'O' || m === 'X' ? 'red b' : ''}">${m}</td>`; }).join('')}</tr>`; }).join('')).join('');
+    const vrow = (lab, f) => `<tr style="height:15mm"><td class="l b">${lab}</td>${cols.map(x => `<td>${x && f(x) ? `<span class="vt">${h(short(f(x)))}</span>` : ''}</td>`).join('')}</tr>`;
+    const hist = [];
+    g.forEach(x => { const b = S.bd.find(y => y.id === x.bd); hist.push([fd(x.date), `${x.id} [${x.result}] ${x.data}${b ? ` — อ้างอิง ${b.id}: ${b.symptom}` : ''}`, [x.remark, short(x.tech)].filter(Boolean).join(' · ')]); });
+    return `<section class="pg port"><table class="f4">
+    <colgroup><col style="width:100mm">${'<col>'.repeat(per)}</colgroup>
+    <tr><td colspan="${per+1}" style="padding:2mm"><div class="hd3"><img src="${LOGO.bg}" alt="Beyond Green" style="height:10mm"><div style="text-align:center"><b style="font-size:11pt">บริษัท บียอนด์ กรีน จำกัด</b><br><span class="red">ที่อยู่ สาขา ${'.'.repeat(70)}</span><br><b style="font-size:10.5pt">แบบฟอร์มตรวจเช็ครถ (Inspection Form)</b>
+      <div class="jobs">${[['งานในระยะประกัน','(Warranty)'],['งานเช่า','(Rental)'],['งานสัมปทาน','(CONCESSION)'],['งานสัญญาบริการ','(Service Contract)'],['อื่นๆ','Other']].map(([t, e]) => `<span>${box(jobs.has(t))} ${t}<br><small>${e}</small></span>`).join('')}</div></div><img src="${LOGO.cc}" alt="" style="height:9mm"></div></td></tr>
+    <tr><td colspan="${per+1}" class="l" style="padding:1.5mm 2mm"><div class="cust">
+      <span><b>ชื่อลูกค้า</b> <small>CUSTOMER NAME</small> <u>${h(st.name)}</u></span><span><b>รุ่นรถ</b> <small>MODEL</small> <u>${h(c.model)}</u></span>
+      <span><b>ที่อยู่</b> <small>ADDRESS</small> <u>${'&nbsp;'.repeat(60)}</u></span><span><b>หมายเลขรถ</b> <small>SERIAL NUMBER</small> <u>${h(c.serial)}</u></span>
+      <span><b>โทร</b> <small>TEL.</small> <u>${'&nbsp;'.repeat(50)}</u></span><span><b>สีรถ</b> <small>COLOUR</small> <u>${h(c.color)}</u> &nbsp; <b>เบอร์รถ</b> <small>NO.CART</small> <u>${h(no)}</u></span>
+      <span><b>วันเริ่มสัญญา</b>/START Contract ${'.'.repeat(30)}</span><span><b>วันสิ้นสุดสัญญา</b>/END Contract ${'.'.repeat(30)}</span></div></td></tr>
+    <tr style="height:5mm"><td class="xs">/ (ปกติ/Normal) &nbsp;&nbsp; <span class="red">O</span> (แก้ไข/Corrective) &nbsp;&nbsp; <span class="red">X</span> (ชำรุด/Damaged)</td><td colspan="${per}" class="xs">ว/ด/ป ที่เข้าดำเนินการตรวจเช็ค (D/M/Y for Operation Check)</td></tr>
+    <tr style="height:15mm"><td class="b">รายละเอียดการตรวจเช็ค (Item for Check List)</td>${cols.map(x => `<td>${x ? `<span class="vt">${fd(x.date)}</span>` : ''}</td>`).join('')}</tr>
+    ${items}
+    ${vrow('ชื่อช่างผู้ตรวจเช็ค / Technician Name', x => x.tech)}
+    ${vrow('ชื่อลูกค้า / Customer Name', x => x.customer)}
+    <tr style="height:6mm"><td colspan="${per+1}" class="l"><b>รุ่นแบตเตอรี่ / ปีแบตเตอรี่ / ซีรี่ย์แบตเตอรี่</b> (Battery model / Year / Series): ${h(last.battery || '')}</td></tr>
+    </table><div class="ftr"><span>รถ ${h(no)} · ${h(st.name)}${groups.length > 1 ? ` · ชุดที่ ${gi+1}/${groups.length}` : ''}</span><span></span><span>FM-BR-004-07/66 Rev.01 ประกาศใช้ 12/07/66</span></div></section>
+    <section class="pg port"><table><colgroup><col style="width:22mm"><col><col style="width:32mm"></colgroup>
+    <tr style="height:7mm"><th>วันที่ Date</th><th>ข้อมูลการตรวจเช็คและซ่อมบำรุง (Check and Maintenance Data)</th><th>หมายเหตุ (Remark)</th></tr>
+    ${Array.from({length:Math.max(44, hist.length)}, (_, i) => { const r = hist[i]; return `<tr style="height:5.5mm"><td>${r ? r[0] : ''}</td><td class="l xs">${r ? h(r[1]) : ''}</td><td class="l xs">${r ? h(r[2]) : ''}</td></tr>`; }).join('')}
+    </table><div class="ftr"><span>รถ ${h(no)} · ${h(st.name)}</span><span></span><span>FM-BR-004-07/66 Rev.01 ประกาศใช้ 12/07/66</span></div></section>`;
+  }).join('');
+}
+
+function vForms() {
+  const f = sel.pf || '062', sid = sel.pSite || sel.site;
+  const a = sel.pA || sel.ym, z = (sel.pB && sel.pB >= a) ? sel.pB : a;
+  const carts = cartsOf(sid), cnt = no => S.insp.filter(x => x.site === sid && x.cart === no).length;
+  const no = sel.pCart && carts.some(c => c.no === sel.pCart) ? sel.pCart : (carts.find(c => cnt(c.no)) || carts[0] || {}).no;
+  const nSheets = Math.max(1, Math.ceil(cnt(no) / 24)), sheet = sel.pSh != null && (sel.pSh === 'all' || +sel.pSh < nSheets) ? sel.pSh : 'all';
+  const months = monthsBetween(a, z);
+  const pages = f === '062' ? months.map(m => f062(sid, m)).join('') : f === '059' ? f059(sid, a, z) : f004(sid, no, sheet);
+  const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  const nBd = S.bd.filter(b => b.site === sid && b.date.slice(0,7) >= a && b.date.slice(0,7) <= z).length;
+  const ins = insp004(sid, no);
+  return `<div class="noprint"><h1>พิมพ์ฟอร์มตามแบบ FM-BR</h1><p class="sub">ฟอร์มเป็นบันทึกสะสม: 059 นับลำดับต่อเนื่องตั้งแต่ใบแรกของสนาม · 004 เป็นบัตรประวัติรายคันตั้งแต่ครั้งแรกที่ตรวจ แผ่นละ 24 ครั้งแล้วต่อแผ่นใหม่ · 062 พิมพ์เป็นรายเดือนตามแบบฟอร์ม เลือกหลายเดือนได้</p>
+  <div class="bar"><label class="f">ฟอร์ม<select id="pF">${opt([['062','FM-BR-062 ตรวจเช็คประจำวัน'],['059','FM-BR-059 รายงานรถเสีย (สะสม)'],['004','FM-BR-004 บัตรตรวจเช็ครายคัน (สะสม)']], f)}</select></label>
+  <label class="f">สนาม<select id="pSite">${siteOpts(sid)}</select></label>
+  ${f === '004' ? `<label class="f">เบอร์รถ<select id="pCart">${opt(carts.map(c => [c.no, c.no + (cnt(c.no) ? ` (${cnt(c.no)} ครั้ง)` : '')]), no)}</select></label>
+    <label class="f">แผ่น<select id="pSh">${opt([['all', `ทุกแผ่น (${nSheets})`], ...Array.from({length:nSheets}, (_, i) => { const g = ins.slice(i*24, i*24+24); return [String(i), `แผ่นที่ ${i+1}${g.length ? ` · ${fd(g[0].date)}–${fd(g[g.length-1].date)}` : ''}`]; })], sheet)}</select></label>`
+  : `<label class="f">ตั้งแต่เดือน<input type="month" id="pA" value="${a}"></label><label class="f">ถึงเดือน<input type="month" id="pB" value="${z}" min="${a}"></label>
+    <button class="btn ghost" data-act="pAll" data-s="${sid}">ตั้งแต่เริ่มบันทึก</button>`}
+  <button class="btn" data-act="doPrint">พิมพ์ / บันทึก PDF</button></div>
+  <p class="sm mut">${f === '004' ? `รถ ${h(no)} ตรวจแล้ว ${ins.length} ครั้ง${ins.length ? ` ตั้งแต่ ${thD(ins[0].date)}` : ''} · แผ่นเต็มแล้วเก็บเข้าแฟ้มได้เลย พิมพ์เฉพาะแผ่นล่าสุดเมื่อมีการตรวจเพิ่ม` : f === '059' ? `${nBd} ใบในช่วงที่เลือก · เลขลำดับต่อจากใบก่อนหน้าเสมอ ไม่เริ่ม 1 ใหม่ทุกเดือน` : `${months.length} เดือน`} · ตั้งค่าเครื่องพิมพ์: A4 · ระยะขอบ “ไม่มี” · เปิด “กราฟิกพื้นหลัง”</p>
+  ${inFrame ? '<div class="note">หน้าตัวอย่างนี้เปิดอยู่ในกรอบของ claude.ai ซึ่งปิดการสั่งพิมพ์ไว้ — ปุ่มพิมพ์จะใช้ได้เมื่อเปิดจาก GitHub Pages หรือเปิดไฟล์ index.html ในเบราว์เซอร์โดยตรง</div>' : ''}</div>
+  <div class="pgs">${pages}</div>`;
+}
+
+/* ===== นำเข้าข้อมูลย้อนหลัง ===== */
+const IMP_COLS = {
+  '059': ['วันที่แจ้งซ่อม','เบอร์รถ','ประเภทการใช้งาน','ประเภทอาการเสีย','สาเหตุและอาการเสีย','ผู้แจ้ง','วันที่ช่างเข้าดำเนินการ','ชื่อช่าง','วันที่ซ่อมเสร็จ','ช่างผู้ซ่อมเสร็จ','รถทดแทน','เลขที่ใบเดิม','หมายเหตุ'],
+  '004': ['วันที่ตรวจเช็ค','เบอร์รถ','ประเภทงาน','ผลการตรวจ','อ้างอิงเลขที่ 059','ข้อมูลการตรวจเช็คและซ่อมบำรุง','ช่างผู้ตรวจเช็ค','ชื่อลูกค้า','รุ่น/ปีแบตเตอรี่','ผล 35 รายการ (/ O X -)','หมายเหตุ'],
+  '062': ['เบอร์รถ', ...Array.from({length:31}, (_, i) => String(i+1))]
+};
+let IMP = null;
+function pDate(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  let y, m, d, r = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (r) { y = +r[1]; m = +r[2]; d = +r[3]; }
+  else { r = v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/); if (!r) return null; d = +r[1]; m = +r[2]; y = +r[3]; if (y < 100) y += 2500; }
+  if (y > 2400) y -= 543;
+  const dt = new Date(y, m - 1, d);
+  if (dt.getMonth() !== m - 1 || dt.getDate() !== d || y < 2000) return null;
+  const s = ds(dt); return s > TODAY ? null : s;
+}
+const matchList = (list, v) => { v = String(v || '').trim(); if (!v) return ''; return list.find(x => x === v) || list.find(x => x.includes(v) || v.includes(x.replace(/\s*\(.*\)/, ''))) || null; };
+function genId(form, sid, date, used) {
+  const pre = `${form}-${sid}-${(+date.slice(0,4)+543)%100}${date.slice(5,7)}-`, arr = form === '059' ? S.bd : S.insp;
+  let n = 1, id; do { id = pre + String(n++).padStart(3, '0'); } while (arr.some(x => x.id === id) || used.has(id));
+  used.add(id); return id;
+}
+function splitPaste(txt) {
+  const lines = txt.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  const rows = lines.map(l => (l.includes('\t') ? l.split('\t') : l.split(',')).map(c => c.trim()));
+  if (rows.length && /วันที่|เบอร์/.test(rows[0][0] || '')) rows.shift();
+  return rows;
+}
+function parseImp(t, sid, txt) {
+  const rows = splitPaste(txt), used = new Set(), out = [];
+  if (t === '059') {
+    rows.forEach((c, n) => {
+      const [dt, cart, use, fail, sym, rep, td, tn, dd, dn, repC, oldNo, rem] = c, e = [];
+      const date = pDate(dt), tD = td ? pDate(td) : '', dD = dd ? pDate(dd) : '';
+      if (!date) e.push('วันที่แจ้งไม่ถูกต้อง');
+      if (!cartInfo(sid, cart).no) e.push(`ไม่พบรถ ${cart || '(ว่าง)'} ในทะเบียน`);
+      const fl = matchList(FAIL, fail); if (!fl) e.push('ประเภทอาการเสียไม่ตรงฟอร์ม');
+      const us = matchList(USAGE, use) || 'รถให้บริการ';
+      if (!sym) e.push('ไม่มีอาการเสีย');
+      if (td && !tD) e.push('วันที่ช่างรับงานผิด'); if (dd && !dD) e.push('วันที่ซ่อมเสร็จผิด');
+      if (date && dD && dD < date) e.push('ซ่อมเสร็จก่อนวันแจ้ง');
+      if (repC && !cartInfo(sid, repC).no) e.push(`ไม่พบรถทดแทน ${repC}`);
+      if (date && isLocked(sid, date)) e.push('เดือนนี้ปิดแล้ว');
+      const dup = date && S.bd.find(b => b.site === sid && b.cart === cart && b.date === date && b.symptom === sym);
+      out.push({n:n+1, err:e, dup:dup ? dup.id : '', show:`${fd(date || '')} · รถ ${cart || '?'} · ${sym || ''}${dD ? ' · เสร็จ ' + fd(dD) : ' · ยังไม่ปิด'}`, oldNo,
+        rec:{site:sid, cart, date, code:'', usage:us, fail:fl, symptom:sym, reporter:rep || '', repCart:repC || '', techDate:tD || '', techName:tn || '', doneDate:dD || '', doneTech:dn || tn || '', noon:false, remark:rem || '', src:'นำเข้าย้อนหลัง'}});
+    });
+    out.filter(r => !r.err.length && !r.dup).sort((a, b) => a.rec.date.localeCompare(b.rec.date)).forEach(r => {
+      r.rec.id = r.oldNo && !S.bd.some(b => b.id === r.oldNo) && !used.has(r.oldNo) ? (used.add(r.oldNo), r.oldNo) : genId('059', sid, r.rec.date, used);
+    });
+  } else if (t === '004') {
+    const RES = {ปกติ:'ปกติ', normal:'ปกติ', '/':'ปกติ', แก้ไข:'แก้ไข', corrective:'แก้ไข', o:'แก้ไข', ชำรุด:'ชำรุด', damaged:'ชำรุด', x:'ชำรุด'};
+    const CH = {'/':'p', '✓':'p', 'o':'o', 'O':'o', '○':'o', 'x':'x', 'X':'x', '-':'n', '–':'n'};
+    rows.forEach((c, n) => {
+      const [dt, cart, job, res, bdRef, data, tech, cus, bat, marks, rem] = c, e = [];
+      const date = pDate(dt); if (!date) e.push('วันที่ไม่ถูกต้อง');
+      if (!cartInfo(sid, cart).no) e.push(`ไม่พบรถ ${cart || '(ว่าง)'} ในทะเบียน`);
+      const rs = RES[String(res || '').trim().toLowerCase()] || RES[String(res || '').trim()]; if (!rs) e.push('ผลการตรวจต้องเป็น ปกติ/แก้ไข/ชำรุด');
+      const jb = matchList(JOBS, job) || 'งานสัมปทาน';
+      if (!tech) e.push('ไม่มีชื่อช่าง');
+      const b = bdRef ? S.bd.find(x => x.id === bdRef.trim()) : null; if (bdRef && !b) e.push(`ไม่พบใบ 059 เลขที่ ${bdRef} (นำเข้า 059 ก่อน)`);
+      if (b && b.cart !== cart) e.push(`ใบ ${b.id} เป็นของรถ ${b.cart}`);
+      let items = 'p'.repeat(NITEMS); const mk = String(marks || '').replace(/\s/g, '');
+      if (mk) { if (mk.length !== NITEMS) e.push(`ผลรายการต้องมี ${NITEMS} ช่อง (มี ${mk.length})`); else if ([...mk].some(ch => !CH[ch])) e.push('ผลรายการใช้ได้เฉพาะ / O X -'); else items = [...mk].map(ch => CH[ch]).join(''); }
+      if (date && isLocked(sid, date)) e.push('เดือนนี้ปิดแล้ว');
+      const dup = date && S.insp.find(x => x.site === sid && x.cart === cart && x.date === date && x.data === (data || ''));
+      out.push({n:n+1, err:e, dup:dup ? dup.id : '', show:`${fd(date || '')} · รถ ${cart || '?'} · ${rs || '?'} · ${data || ''}`,
+        rec:{site:sid, cart, date, job:jb, result:rs, bd:b ? b.id : '', items, battery:bat || '', data:data || '', remark:rem || '', tech:tech || '', customer:cus || '', src:'นำเข้าย้อนหลัง'}});
+    });
+    out.filter(r => !r.err.length && !r.dup).sort((a, b) => a.rec.date.localeCompare(b.rec.date)).forEach(r => r.rec.id = genId('004', sid, r.rec.date, used));
+  } else {
+    const ym = sel.iM || sel.ym, nd = daysIn(ym);
+    const CODE = {'✓':'ok', '/':'ok', '√':'ok', 'v':'ok', 'V':'ok', '1':'1', '2':'2', '3':'3', '4':'4', '○':'o', 'o':'o', 'O':'o'};
+    rows.forEach((c, n) => {
+      const [cart, ...days] = c, e = [], recs = []; let skip = 0;
+      if (!cartInfo(sid, cart).no) e.push(`ไม่พบรถ ${cart || '(ว่าง)'} ในทะเบียน`);
+      if (isLocked(sid, ym + '-01')) e.push('เดือนนี้ปิดแล้ว');
+      days.forEach((v, i) => {
+        if (!v) return;
+        if (i >= nd) return e.push(`เดือนนี้มี ${nd} วัน แต่มีข้อมูลวันที่ ${i+1}`);
+        const code = CODE[v]; if (!code) return e.push(`วันที่ ${i+1}: “${v}” ไม่ใช่สัญลักษณ์ในฟอร์ม`);
+        const d = `${ym}-${pad(i+1)}`; if (d > TODAY) return e.push(`วันที่ ${i+1} ยังไม่ถึง`);
+        const id = `${sid}|${d}|${cart}`; if (dIdx.has(id)) { skip++; return; }
+        recs.push({id, site:sid, date:d, cart, code, checker:sel.iC || '', verifier:sel.iV || '', src:'นำเข้าย้อนหลัง'});
+      });
+      const bad = recs.filter(r => r.code !== 'ok').length;
+      out.push({n:n+1, err:e, dup:'', recs, show:`รถ ${cart || '?'} · ${recs.length} วัน${bad ? ` · ผิดปกติ ${bad} วัน` : ''}${skip ? ` · มีในระบบแล้ว ${skip} วัน (ข้าม)` : ''}`});
+    });
+  }
+  return {t, sid, out, ok:out.filter(r => !r.err.length && !r.dup && (t !== '062' || r.recs.length)).length};
+}
+function vImport() {
+  const t = sel.it || '059', sid = sel.iSite || sel.site;
+  const imp = IMP && IMP.t === t && IMP.sid === sid ? IMP : null;
+  const hint = {
+    '059':'คัดลอกจากตาราง Excel หรือพิมพ์จากใบ FM-BR-059 กระดาษ หนึ่งแถวต่อหนึ่งใบแจ้งเสีย · วันที่ใช้ได้ทั้ง 03/11/69, 3/11/2569 หรือ 2026-11-03 · ประเภทอาการเสียต้องเป็นหนึ่งใน: ' + FAIL.join(', ') + ' · ถ้ามีเลขที่ใบเดิมให้ใส่ไว้ ระบบจะใช้เลขเดิม',
+    '004':'หนึ่งแถวต่อการตรวจหนึ่งครั้ง (หนึ่งคอลัมน์ในบัตร 004) · ถ้าเป็นการซ่อมจากใบแจ้งเสีย ให้ใส่เลขที่ 059 — ระบบจะปิดใบ 059 ให้ถ้ายังไม่ปิด · ช่องผล 35 รายการไม่บังคับ: ถ้าว่างจะถือว่าทุกรายการ “/” ถ้าจะใส่ ให้พิมพ์ต่อกัน 35 ตัวตามลำดับในฟอร์ม เช่น //////O////...',
+    '062':'หนึ่งแถวต่อรถหนึ่งคัน เหมือนตารางกระดาษ: คอลัมน์แรกเบอร์รถ ตามด้วยวันที่ 1–31 · ใช้ ✓ หรือ / = ปกติ, 1 2 3 4 = รหัสอาการ, o หรือ ○ = แก้ก่อน 12:00 · ช่องว่าง = ไม่ได้ตรวจ'}[t];
+  return `<h1>นำเข้าข้อมูลย้อนหลังจากเอกสารเดิม</h1>
+  <p class="sub">ให้ประวัติในระบบต่อเนื่องกับแฟ้มเดิม — ฟอร์ม 059 และบัตร 004 ที่พิมพ์ออกไปจะมีข้อมูลตั้งแต่ใบแรก · ลำดับที่ควรทำ: ทะเบียนรถ → 059 → 004 → 062</p>
+  <div class="bar"><label class="f">ข้อมูล<select id="iT">${opt([['059','FM-BR-059 ใบแจ้งรถเสีย'],['004','FM-BR-004 การตรวจเช็ค/ซ่อม'],['062','FM-BR-062 ตรวจเช็คประจำวัน (ทีละเดือน)']], t)}</select></label>
+  <label class="f">สนาม<select id="iS">${siteOpts(sid)}</select></label>
+  ${t === '062' ? `<label class="f">เดือน<input type="month" id="iM" value="${sel.iM || sel.ym}" max="${TODAY.slice(0,7)}"></label><label class="f">ผู้ตรวจเช็คตามใบ<input id="iC" value="${h(sel.iC || '')}"></label><label class="f">ผู้ทวนสอบตามใบ<input id="iV" value="${h(sel.iV || '')}"></label>` : ''}
+  <button class="btn ghost" data-act="impHead">คัดลอกหัวตารางไปทำแม่แบบ Excel</button></div>
+  <div class="note">${h(hint)}</div>
+  <p class="sm mut">คอลัมน์ตามลำดับ: ${IMP_COLS[t].length > 20 ? 'เบอร์รถ, 1, 2, … 31' : IMP_COLS[t].map(h).join(' · ')}</p>
+  <label class="f">วางข้อมูลที่คัดลอกจาก Excel (เลือกช่วง → Ctrl+C → คลิกที่นี่ → Ctrl+V)<textarea id="impTxt" style="min-height:190px;font-size:14px;white-space:pre;overflow-x:auto">${h(sel.itxt || '')}</textarea></label>
+  <div class="bar" style="margin-top:10px"><button class="btn ghost" data-act="impCheck">ตรวจข้อมูล</button><button class="btn" data-act="impGo" ${imp && imp.ok ? '' : 'disabled'}>นำเข้า ${imp ? imp.ok : 0} รายการ</button>
+  ${imp ? `<span class="sm"><span class="chip">${imp.ok} พร้อมนำเข้า</span> <span class="chip r">${imp.out.filter(r => r.err.length).length} ผิดพลาด</span> <span class="chip n">${imp.out.filter(r => r.dup).length} ซ้ำ (ข้าม)</span></span>` : ''}</div>
+  ${imp ? `<div class="card" style="padding:0"><table class="stack"><thead><tr><th>แถว</th><th>ข้อมูล</th><th>ผลตรวจ</th></tr></thead><tbody>${imp.out.map(r => `<tr><td>${r.n}</td><td>${h(r.show)}${r.rec && r.rec.id ? ` <span class="sm mut">→ ${h(r.rec.id)}</span>` : ''}</td><td>${r.err.length ? `<span class="chip r">${h(r.err.join(' · '))}</span>` : r.dup ? `<span class="chip n">ซ้ำกับ ${h(r.dup)}</span>` : '<span class="chip">พร้อม</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  <h2>ข้อมูลที่นำเข้าแล้ว</h2>
+  <p class="sm mut">${['bd','insp','daily'].map(k => `${{bd:'059', insp:'004', daily:'062'}[k]}: ${S[k].filter(x => x.site === sid && x.src === 'นำเข้าย้อนหลัง').length} รายการ`).join(' · ')} · ข้อมูลนำเข้าจะถูกตรวจความสอดคล้องเหมือนข้อมูลใหม่ — ช่องว่างในเอกสารเดิมจะขึ้นในหน้าตรวจ ISO ให้เห็นและตามเก็บได้</p>`;
+}
+async function impGo() {
+  if (!IMP || !IMP.ok) return;
+  if (!need(['admin','mgr'], 'การนำเข้าข้อมูลย้อนหลัง')) return;
+  const good = IMP.out.filter(r => !r.err.length && !r.dup);
+  const why = `นำเข้าย้อนหลัง ${IMP.out.length} แถว (${site(IMP.sid).name})`;
+  if (IMP.t === '059') await save('bd', good.map(r => r.rec), 'นำเข้า 059 ย้อนหลัง', why);
+  else if (IMP.t === '004') {
+    const recs = good.map(r => r.rec); await save('insp', recs, 'นำเข้า 004 ย้อนหลัง', why);
+    const closeRows = recs.filter(x => x.bd && x.result !== 'ชำรุด').map(x => { const b = S.bd.find(y => y.id === x.bd); return b && !b.doneDate ? {...b, doneDate:x.date, doneTech:x.tech, techDate:b.techDate || x.date, techName:b.techName || x.tech} : null; }).filter(Boolean);
+    if (closeRows.length) await save('bd', closeRows, 'ปิด 059 จาก 004 ที่นำเข้า', why);
+  } else { const recs = good.flatMap(r => r.recs); if (recs.length) await save('daily', recs, 'นำเข้า 062 ย้อนหลัง', why); }
+  toast(`นำเข้าแล้ว ${IMP.ok} รายการ`); IMP = null; sel.itxt = ''; draftKey = ''; render();
+}
+
+/* ===== Router & actions ===== */
+const VIEWS = {dash:vDash, daily:vDaily, breakdown:vBd, inspection:vInsp, summary:vSum, audit:vAudit, forms:vForms, import:vImport, flow:vFlow, master:vMaster};
+function render() {
+  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'dash';
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  $('#view').innerHTML = VIEWS[v]();
+  $('#userBtn').textContent = U.name ? `${U.name} · ${ROLES[U.role]}` : 'ระบุผู้ใช้';
+  $('#mode').textContent = API_URL ? 'เชื่อม Google Sheets' : 'โหมดสาธิต';
+}
+function userModal() {
+  modal(`<h2>ผู้ใช้งาน</h2><p class="sm mut">ชื่อนี้จะถูกบันทึกในประวัติทุกการบันทึก/แก้ไข</p><div class="fg"><label class="f">ชื่อ-สกุล<input id="uN" value="${h(U.name)}"></label><label class="f">บทบาท<select id="uR">${opt(Object.entries(ROLES), U.role)}</select></label></div><button class="btn" data-act="saveUser">ตกลง</button>`);
+}
+const ACT = {
+  close, user:userModal,
+  saveUser: () => { const n = $('#uN').value.trim(); if (!n) return toast('กรุณาระบุชื่อ', true); U = {name:n, role:$('#uR').value}; lsSet('bg-user', JSON.stringify(U)); close(); render(); },
+  setCode: a => { if (isLocked(sel.site, sel.date)) return; draft[a.dataset.c] = a.dataset.k; const seg = a.parentElement; seg.querySelectorAll('button').forEach(b => { const on = b === a; b.className = on ? 'on k' + b.dataset.k : ''; b.setAttribute('aria-pressed', on); }); },
+  allOk: () => { cartsOf(sel.site).forEach(c => { if (!draft[c.no]) draft[c.no] = 'ok'; }); meta.checker = $('#chk').value; meta.verifier = $('#ver').value; render(); },
+  saveDaily, confirmBatch,
+  openBd: a => bdModal(a.dataset.id), newBd: () => bdModal(null, {site:sel.fSite || sel.site}),
+  saveBd: a => saveBd(a.dataset.id),
+  acceptBd: async a => { const b = S.bd.find(x => x.id === a.dataset.id); if (!U.name) return userModal(); await save('bd', [{...b, techDate:TODAY, techName:U.name}], 'ช่างรับงาน'); close(); toast(`${b.id} ช่าง ${U.name} รับงานแล้ว`); render(); },
+  closeBd: a => { const b = S.bd.find(x => x.id === a.dataset.id); inspModal(null, {site:b.site, cart:b.cart, bd:b.id, tech:b.techName || (U.role === 'tech' ? U.name : ''), customer:b.reporter}); },
+  openInsp: a => inspModal(a.dataset.id), newInsp: () => inspModal(null, {site:sel.fSite || sel.site}),
+  saveInsp: a => saveInsp(a.dataset.id),
+  ci: a => { const i = +a.dataset.i; IT[i] = {p:'o', o:'x', f:'x', x:'n', n:'p'}[IT[i]] || 'p'; a.className = ckCls(IT[i]); a.textContent = MARK[IT[i]]; },
+  ckAll: () => { IT = IT.map(() => 'p'); document.querySelectorAll('[data-act=ci]').forEach(b => { b.className = ''; b.textContent = '/'; }); },
+  cell: a => { const v = avail(a.dataset.s, a.dataset.d); modal(`<h2>${h(site(a.dataset.s).name)} · ${thD(a.dataset.d)}</h2><p>ไม่พร้อมใช้ ${v.notReady} คัน · รถทดแทน ${v.rep} คัน · ${pct(v.pct)}</p>${v.open.map(b => `<div class="iss"><span class="chip r">รถ ${h(b.cart)}</span><span>${h(b.id)} · ${h(b.symptom)}<br><span class="sm mut">แจ้ง ${thD(b.date)}${b.repCart ? ' · ทดแทนด้วย ' + h(b.repCart) : ' · ไม่มีรถทดแทน'}</span></span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด</button></div>`).join('')}`); },
+  lock: async a => { if (!need(['mgr'], 'การลงนามปิดเดือน')) return; await save('locks', [{id:`${a.dataset.s}|${sel.ym}`, site:a.dataset.s, ym:sel.ym, at:new Date().toISOString(), snapshot:JSON.stringify(tableRows().filter(r => r[0] === site(a.dataset.s).name || r[0] === ''))}], 'ลงนามรับทราบ/อนุมัติ ปิดเดือน'); S.locks.at(-1).by = U.name; persist(); toast('ลงนามปิดเดือนแล้ว — ข้อมูลเดือนนี้ถูกล็อก'); render(); },
+  copyTsv: async () => { try { await navigator.clipboard.writeText(tableRows().map(r => r.join('\t')).join('\n')); toast('คัดลอกแล้ว วางใน Excel ได้เลย'); } catch (e) { toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก', true); } },
+  csv: () => { const csv = '﻿' + tableRows().map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = `ความพร้อมใช้_${sel.ym}.csv`; document.body.append(a); a.click(); a.remove(); toast('ถ้าไฟล์ไม่ดาวน์โหลด ให้ใช้ปุ่มคัดลอกแทน'); },
+  go: a => { const g = JSON.parse(a.dataset.go); if (g[0] === 'bd') bdModal(g[1]); else { sel.site = g[1]; sel.date = g[2]; draftKey = ''; location.hash = 'daily'; render(); } },
+  auditSite: a => { sel.fSite = a.dataset.s; },
+  trace: () => { sel.tSite = $('#tSite').value; sel.tCart = $('#tCart').value.trim(); render(); },
+  saveSites: async () => { if (!need(['admin','mgr'], 'การแก้ข้อมูลสนาม')) return; const rows = S.sites.map((s, i) => ({...s, name:$('#sn' + i).value.trim(), type:'สัมปทาน', contract:+$('#sc' + i).value, spare:+$('#ss' + i).value})); await save('sites', rows, 'แก้ไขข้อมูลสนาม'); toast('บันทึกแล้ว'); render(); },
+  addSite: async () => { if (!need(['admin','mgr'], 'การเพิ่มสนาม')) return; const id = 'S' + (S.sites.length + 1); await save('sites', [{id, name:'สนามใหม่', type:'สัมปทาน', contract:0, spare:0}], 'เพิ่มสนาม'); render(); },
+  saveCarts: async () => {
+    if (!need(['admin','mgr'], 'การแก้ทะเบียนรถ')) return;
+    const sid = sel.site, seen = new Set(), rows = [];
+    for (const [n, line] of $('#cartTxt').value.split('\n').entries()) {
+      if (!line.trim()) continue;
+      const [no, serial = '', model = '', color = '', role = 'contract'] = line.split(/\t|,/).map(s => s.trim());
+      if (!no) continue; if (seen.has(no)) return toast(`เบอร์รถ ${no} ซ้ำ (บรรทัด ${n + 1})`, true); seen.add(no);
+      rows.push({id:`${sid}-${no}`, site:sid, no, serial, model, color, role:/spare|สำรอง/i.test(role) ? 'spare' : 'contract', active:true});
+    }
+    const gone = cartsOf(sid).filter(c => !seen.has(c.no)).map(c => ({...c, active:false}));
+    await save('carts', [...rows, ...gone], 'แก้ไขทะเบียนรถ');
+    S.carts = S.carts.filter(c => c.active !== false); persist(); draftKey = ''; toast(`บันทึก ${rows.length} คัน${gone.length ? ` · ปลดออก ${gone.length} คัน` : ''}`); render();
+  },
+  doPrint: () => { try { window.print(); } catch (e) { toast('เบราว์เซอร์นี้ไม่อนุญาตให้สั่งพิมพ์', true); } },
+  printForm: a => { sel.pA = sel.pB = ''; sel.pSh = 'all'; sel.pf = a.dataset.f; sel.pSite = a.dataset.s || sel.site; if (a.dataset.c) sel.pCart = a.dataset.c; close(); location.hash = 'forms'; render(); },
+  pAll: a => { sel.pA = firstMonth(a.dataset.s); sel.pB = TODAY.slice(0,7); render(); },
+  impHead: async () => { const t = sel.it || '059'; try { await navigator.clipboard.writeText(IMP_COLS[t].join('\t')); toast('คัดลอกหัวตารางแล้ว วางในแถวแรกของ Excel'); } catch (e) { toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก', true); } },
+  impCheck: () => { sel.itxt = $('#impTxt').value; if (!sel.itxt.trim()) return toast('ยังไม่ได้วางข้อมูล', true); IMP = parseImp(sel.it || '059', sel.iSite || sel.site, sel.itxt); render(); },
+  impGo,
+  reset: () => { seed(); reindex(); draftKey = ''; toast('สร้างข้อมูลสาธิตใหม่แล้ว'); render(); }
+};
+document.addEventListener('click', e => {
+  if (e.target === $('#ov')) return close();
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.tagName === 'TR' && e.target.closest('button,a')) return;
+  const f = ACT[a.dataset.act]; if (f) { if (a.tagName !== 'A') e.preventDefault(); f(a, e); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'dSite') { sel.site = t.value; draftKey = ''; render(); }
+  else if (t.id === 'dDate') { if (t.value && t.value <= TODAY) { sel.date = t.value; draftKey = ''; render(); } }
+  else if (t.id === 'fYm') { if (t.value) { sel.ym = t.value; render(); } }
+  else if (t.id === 'fSite') { sel.fSite = t.value; render(); }
+  else if (t.id === 'fStat') { sel.fStat = t.value; render(); }
+  else if (t.id === 'pF') { sel.pf = t.value; render(); }
+  else if (t.id === 'pSite') { sel.pSite = t.value; sel.pCart = ''; render(); }
+  else if (t.id === 'pCart') { sel.pCart = t.value; sel.pSh = 'all'; render(); }
+  else if (t.id === 'pA') { if (t.value) { sel.pA = t.value; render(); } }
+  else if (t.id === 'pB') { if (t.value) { sel.pB = t.value; render(); } }
+  else if (t.id === 'pSh') { sel.pSh = t.value; render(); }
+  else if (t.id === 'iT' || t.id === 'iS' || t.id === 'iM') { sel.itxt = $('#impTxt').value; if (t.id === 'iT') sel.it = t.value; if (t.id === 'iS') sel.iSite = t.value; if (t.id === 'iM') sel.iM = t.value; IMP = null; render(); }
+  else if (t.id === 'iC' || t.id === 'iV') { sel[t.id] = t.value.trim(); }
+  else if (t.id === 'tSite') { sel.tSite = t.value; sel.tCart = ''; render(); }
+  else if (t.id === 'mSite' || t.id === 'mDate') { const s = $('#mSite').value, c = $('#mCart').value; bdModal(null, {site:s, cart:c, date:$('#mDate').value, symptom:$('#mSym').value, code:$('#mCode').value}); }
+  else if (t.id === 'mCart') { const ci = cartInfo($('#mSite').value, t.value); t.closest('.sheet').querySelector('p.sm').textContent = `Serial ${ci.serial || '—'} · ${ci.model || ''} · สี${ci.color || '—'}`; }
+  else if (t.id === 'iSite' || t.id === 'iCart') { inspModal(null, {site:$('#iSite').value, cart:t.id === 'iCart' ? t.value : '', date:$('#iDate').value, items:IT.join(''), tech:$('#iTech').value}); }
+  else if (t.id === 'iBd' && t.value && !$('#iClose').checked && $('#iRes').value !== 'ชำรุด') $('#iClose').checked = true;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ov').hidden) close(); });
+window.addEventListener('hashchange', render);
+load().then(() => { render(); if (!U.name) userModal(); });
+}
+</script>
+</body>
+</html>
