@@ -63,7 +63,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--g2)}
 .carts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .cart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .cart.down{border-color:var(--red);background:var(--red2)}
-.cno{font-weight:700;font-size:18px;width:52px}.cno small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+.cno{font-weight:700;font-size:18px;min-width:52px;max-width:150px;overflow-wrap:anywhere}.cno small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
 .seg{display:flex;gap:3px;margin-left:auto}
 .seg button{width:34px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;font-weight:700}
 .seg button.on.kok{background:var(--g);color:#fff;border-color:var(--g)}
@@ -415,7 +415,7 @@ function vDaily() {
   <div class="legend"><span>✓ ใช้งานได้ปกติ</span><span>1 เดินหน้า-ถอยหลัง</span><span>2 ระบบเบรก (หยุดเกิน 3 ม.)</span><span>3 พวงมาลัย</span><span>4 อื่นๆ หลังคา/บอดี้</span><span>○ แก้เสร็จก่อน 12:00</span><span style="color:var(--red)">รหัส 1–4 และ ○ ระบบจะเปิดใบ 059 ให้อัตโนมัติ</span></div>
   <div class="carts">${carts.map(c => {
     const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
-    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno">${h(c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : h(c.serial)}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
+    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" style="${c.no.length > 6 ? 'font-size:14px' : ''}">${h(c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : c.serial && c.serial !== c.no ? h(c.serial) : ''}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
     <div class="seg" role="group" aria-label="ผลตรวจรถ ${h(c.no)}">${Object.keys(CODES).map(k => `<button data-act="setCode" data-c="${h(c.no)}" data-k="${k}" class="${draft[c.no] === k ? 'on k' + k : ''}" aria-pressed="${draft[c.no] === k}" title="${h(CODE_TXT[k] || 'ปกติ')}">${CODES[k]}</button>`).join('')}</div></div>`;
   }).join('')}</div>`;
 }
