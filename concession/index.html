@@ -133,7 +133,7 @@ ol.find li{margin:0 0 8px}
     <div class="who"><span id="mode" class="pill" style="cursor:default"></span><button class="pill" id="userBtn" data-act="user"></button></div>
   </div>
   <nav class="tabs" id="tabs">
-    <a href="#dash">ภาพรวม</a><a href="#daily">ตรวจเช็คประจำวัน 062</a><a href="#breakdown">รถเสีย 059</a><a href="#inspection">ตรวจเช็ค/ซ่อม 004</a><a href="#summary">สรุปความพร้อมใช้</a><a href="#audit">ตรวจความสอดคล้อง ISO</a><a href="#forms">พิมพ์ฟอร์ม</a><a href="#import">นำเข้าย้อนหลัง</a><a href="#flow">สายเอกสาร</a><a href="#master">ข้อมูลหลัก</a>
+    <a href="#dash">ภาพรวม</a><a href="#car">แก้ CAR</a><a href="#daily">ตรวจเช็คประจำวัน 062</a><a href="#breakdown">รถเสีย 059</a><a href="#inspection">ตรวจเช็ค/ซ่อม 004</a><a href="#summary">สรุปความพร้อมใช้</a><a href="#audit">ตรวจความสอดคล้อง ISO</a><a href="#forms">พิมพ์ฟอร์ม</a><a href="#import">นำเข้าย้อนหลัง</a><a href="#flow">สายเอกสาร</a><a href="#master">ข้อมูลหลัก</a>
   </nav>
 </header>
 <main id="view"></main>
@@ -181,7 +181,7 @@ const NITEMS = CHECK.reduce((a, g) => a + g[1].length, 0);
 const ckCls = v => v === 'o' || v === 'f' ? 'f' : v === 'x' ? 'f x' : v === 'n' ? 'n' : '';
 
 /* ===== สถานะ ===== */
-let S = {sites:[], carts:[], daily:[], bd:[], insp:[], locks:[], log:[], legacy:[]};
+let S = {sites:[], carts:[], daily:[], bd:[], insp:[], locks:[], log:[], legacy:[], car:[]};
 let U = JSON.parse(lsGet('bg-user') || 'null') || {name:'', role:'staff'};
 let dIdx = new Map();
 const sel = {site:'', date:TODAY, ym:TODAY.slice(0,7), fSite:'', fStat:'', tSite:'', tCart:'', pf:'062', pSite:'', pCart:'', pA:'', pB:'', pSh:'all', it:'059', iSite:'', iM:'', iC:'', iV:'', itxt:''};
@@ -369,8 +369,10 @@ function vDash() {
   const ym = TODAY.slice(0,7), nd = +TODAY.slice(8);
   const iss = audit(ym), high = iss.filter(i => i.sev === 'high');
   const open = S.bd.filter(b => !b.doneDate).sort((a, b) => a.date.localeCompare(b.date));
+  const cars = carItems(), co = cars.filter(c => c.status !== 'done');
   return `<h1>${high.length ? `ข้อไม่สอดคล้อง ${high.length} รายการต้องแก้ก่อนปิดเดือน` : 'เอกสารทุกสนามสอดคล้องกันเดือนนี้'}</h1>
   <p class="sub">ข้อมูล ณ ${thD(TODAY)} · ตัวเลขความพร้อมใช้คำนวณจากใบแจ้งเสีย 059 ที่ยังไม่ปิด ไม่มีการพิมพ์ยอดเอง</p>
+  ${cars.length ? `<div class="card" style="margin-bottom:14px;border-color:var(--red)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">งานแก้ CAR ค้าง ${co.length} จาก ${cars.length} รายการ</h2><a class="btn" href="#car" style="text-decoration:none;display:inline-flex;align-items:center">ดูทั้งหมด</a></div>${co.slice(0, 5).map(carRow).join('') || '<p class="mut">เสร็จครบทุกรายการแล้ว</p>'}</div>` : ''}
   <div class="grid">${S.sites.map(st => {
     const a = avail(st.id, TODAY), n = cartsOf(st.id).length;
     const checked = cartsOf(st.id).filter(c => dIdx.has(`${st.id}|${TODAY}|${c.no}`)).length;
@@ -668,7 +670,7 @@ function vAudit() {
   <div class="bar"><label class="f">สนาม<select id="tSite">${siteOpts(tSite)}</select></label><label class="f">เบอร์รถ<input id="tCart" value="${h(tc)}" list="cl" placeholder="เช่น 8"></label><datalist id="cl">${cartsOf(tSite).map(c => `<option value="${h(c.no)}">`).join('')}</datalist><button class="btn" data-act="trace">ดูประวัติ</button></div>${trace}
   <h2>ประวัติการบันทึก/แก้ไข (Audit trail)</h2>
   <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>เอกสาร</th><th>การกระทำ</th><th>อ้างอิง</th><th>เหตุผล</th></tr></thead><tbody>
-  ${S.log.slice(-40).reverse().map(l => `<tr><td class="sm">${h(new Date(l.ts).toLocaleString('th-TH'))}</td><td>${h(l.user)} <span class="sm mut">${h(l.role)}</span></td><td>${h({daily:'062', bd:'059', insp:'004', locks:'ปิดเดือน', sites:'ข้อมูลหลัก', carts:'ทะเบียนรถ'}[l.table] || l.table)}</td><td>${h(l.action)}</td><td class="sm">${h(String(l.ref).slice(0, 80))}</td><td>${h(l.reason)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">ยังไม่มีการบันทึกในระบบ (ข้อมูลสาธิตสร้างไว้ล่วงหน้า)</td></tr>'}</tbody></table></div>`;
+  ${S.log.slice(-40).reverse().map(l => `<tr><td class="sm">${h(new Date(l.ts).toLocaleString('th-TH'))}</td><td>${h(l.user)} <span class="sm mut">${h(l.role)}</span></td><td>${h({daily:'062', bd:'059', insp:'004', locks:'ปิดเดือน', sites:'ข้อมูลหลัก', carts:'ทะเบียนรถ', car:'งานแก้ CAR', legacy:'ข้อมูลเดิม'}[l.table] || l.table)}</td><td>${h(l.action)}</td><td class="sm">${h(String(l.ref).slice(0, 80))}</td><td>${h(l.reason)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">ยังไม่มีการบันทึกในระบบ (ข้อมูลสาธิตสร้างไว้ล่วงหน้า)</td></tr>'}</tbody></table></div>`;
 }
 
 /* ===== หน้า: สายเอกสาร ===== */
@@ -987,8 +989,77 @@ async function impGo() {
   toast(`นำเข้าแล้ว ${IMP.ok} รายการ`); IMP = null; sel.itxt = ''; draftKey = ''; render();
 }
 
+/* ===== งานแก้ CAR: รายการสิ่งที่ต้องแก้จากข้อมูลเดิม + ติดตามสถานะ ===== */
+const CAR_ST = [['todo', 'ยังไม่เริ่ม', 'r'], ['doing', 'กำลังทำ', 'a'], ['done', 'เสร็จแล้ว', '']];
+const carRec = key => (S.car || []).find(c => c.id === key) || {};
+function carItems() {
+  const out = [];
+  for (const L of LEG()) {
+    const nd = daysIn(L.ym), con = +L.contract, d = [...Array(nd).keys()], mm = TH_MS[+L.ym.slice(5,7)-1], yy = (+L.ym.slice(0,4)+543)%100;
+    const base = {site:L.site, ym:L.ym};
+    const add = (k, sev, title, todo, auto) => out.push({...base, key:`${L.site}|${L.ym}|${k}`, sev, title, todo, auto});
+    const has = d.some(i => L.ready[i] || L.notReady[i]);
+    if (!has) { add('nodata', 'high', 'ไม่มีข้อมูลความพร้อมใช้ทั้งเดือน', 'หาใบ 062 และ 059 กระดาษของเดือนนี้ แล้วคีย์ผ่านหน้า "นำเข้าย้อนหลัง" · ถ้าไม่มีบันทึกจริง ให้ระบุใน CAR ว่าช่วงนี้ไม่มีบันทึก'); continue; }
+    const key = o => JSON.stringify([o.ready, o.notReady, o.rep]);
+    const dup = LEG().find(o => o !== L && o.site === L.site && key(o) === key(L) && o.ym < L.ym);
+    if (dup) { add('dup', 'high', `ตัวเลขทั้งเดือนซ้ำกับ${thYM(dup.ym)} (คัดลอกมา)`, 'เทียบกับใบ 062/059 กระดาษว่าเดือนนี้รถคันไหนเสียจริง แล้วนำเข้า 059 ตามจริง · ห้ามแก้ไฟล์ Excel เดิม ให้ชี้แจงใน CAR'); }
+    if (L.header && !L.header.includes(TH_M[+L.ym.slice(5,7)-1])) add('hdr', 'mid', `หัวตารางเขียนว่า “${L.header}”`, 'ชี้แจงใน CAR ว่าหัวตารางพิมพ์ผิด (ไม่ต้องแก้ไฟล์เดิม) · ระบบใหม่ใส่เดือนให้อัตโนมัติ');
+    const over = d.filter(i => L.pct[i] > 1);
+    if (over.length) add('over', 'mid', `% พร้อมใช้เกิน 100% จำนวน ${over.length} วัน`, 'สาเหตุ: นับรถสำรองเป็นรถทดแทนทั้งที่ไม่มีรถเสีย · ระบบใหม่นับรถทดแทนเฉพาะที่ผูกกับใบ 059 แล้ว — อ้างใน CAR เป็นการแก้ไขป้องกัน');
+    const mis = d.filter(i => (L.ready[i] || L.notReady[i]) && (+L.ready[i] || 0) + (+L.notReady[i] || 0) !== con);
+    if (mis.length) { const s = (+L.ready[mis[0]] || 0) + (+L.notReady[mis[0]] || 0); add('sum', 'high', `พร้อมใช้ + ไม่พร้อมใช้ = ${s} ไม่เท่ากับสัญญา ${con} คัน (${mis.length} วัน)`, 'ตรวจกับทะเบียนรถและใบ 062 กระดาษ ว่าวันนั้นรถหายไป/เกินมาคันไหน แล้วบันทึกชี้แจง'); }
+    if (dup) continue;
+    // ช่วงที่มีรถไม่พร้อมใช้ → ต้องมีใบ 059 ระบุเบอร์รถ (ระบบเทียบให้อัตโนมัติ)
+    let i = 0;
+    while (i < nd) {
+      const n = +L.notReady[i] || 0;
+      if (!n) { i++; continue; }
+      let j = i; while (j + 1 < nd && (+L.notReady[j+1] || 0) === n) j++;
+      const days = Array.from({length:j - i + 1}, (_, k) => `${L.ym}-${pad(i + k + 1)}`);
+      const ok = days.filter(dd => avail(L.site, dd).notReady === n).length;
+      add(`bd${pad(i+1)}`, 'high', `${i+1}${j > i ? '–' + (j+1) : ''} ${mm} ${yy}: รถไม่พร้อมใช้ ${n} คัน`, `หาใบ 059 กระดาษช่วงนี้ที่ระบุเบอร์รถ ${n} คัน แล้วนำเข้า · ระบบจะเทียบกับตัวเลขเดิมให้เอง`, {ok, total:days.length});
+      i = j + 1;
+    }
+  }
+  return out.map(it => { const r = carRec(it.key); const st = it.auto && it.auto.ok === it.auto.total ? 'done' : (r.status || 'todo'); return {...it, status:st, owner:r.owner || '', note:r.note || '', autoDone:!!(it.auto && it.auto.ok === it.auto.total)}; });
+}
+const carRow = it => { const [, t, c] = CAR_ST.find(s => s[0] === it.status); return `<div class="iss"><span class="chip ${c}">${t}</span><span><b>${h(site(it.site).name)} · ${h(thYM(it.ym))}</b> — ${h(it.title)}<br><span class="sm mut">${h(it.todo)}</span>${it.auto ? `<br><span class="sm" style="color:${it.autoDone ? 'var(--g)' : 'var(--red)'}">ใบ 059 ในระบบตรงกับตัวเลขเดิม ${it.auto.ok}/${it.auto.total} วัน${it.autoDone ? ' ✓' : ''}</span>` : ''}${it.owner || it.note ? `<br><span class="sm">${it.owner ? 'ผู้รับผิดชอบ: ' + h(it.owner) : ''}${it.owner && it.note ? ' · ' : ''}${it.note ? 'หมายเหตุ: ' + h(it.note) : ''}</span>` : ''}</span><button class="btn ghost" data-act="carEdit" data-k="${h(it.key)}">อัปเดต</button></div>`; };
+function vCar() {
+  const all = carItems(), f = sel.carSite || '', fs = sel.carSt || 'open';
+  const rows = all.filter(it => (!f || it.site === f) && (fs === 'all' || (fs === 'open' ? it.status !== 'done' : it.status === fs)));
+  const done = all.filter(it => it.status === 'done').length, p = all.length ? done / all.length : 0;
+  if (!all.length) return `<h1>งานแก้ CAR</h1><p class="sub">ยังไม่มีข้อมูลเดิมในระบบ — รายการจะขึ้นเมื่อมีข้อมูลในชีต Legacy_Excel (ใช้ระบบจริง ไม่ใช่หน้าตัวอย่าง)</p>`;
+  const groups = {}; rows.forEach(it => (groups[it.site + '|' + it.ym] = groups[it.site + '|' + it.ym] || []).push(it));
+  return `<h1>งานแก้ CAR: ค้าง ${all.length - done} จาก ${all.length} รายการ</h1>
+  <p class="sub">รายการสร้างจากไฟล์ความพร้อมใช้เดิม เม.ย.–ต.ค. 69 · รายการ "รถไม่พร้อมใช้" จะติ๊กเสร็จเองเมื่อนำเข้าใบ 059 ที่ตรงกับตัวเลขเดิม</p>
+  <div style="height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 16px"><div style="height:100%;width:${(p*100).toFixed(1)}%;background:var(--g)"></div></div>
+  <div class="bar"><label class="f">สนาม<select id="carSite">${siteOpts(f, true)}</select></label>
+  <label class="f">สถานะ<select id="carSt">${opt([['open','ยังไม่เสร็จ'],['all','ทั้งหมด'],['todo','ยังไม่เริ่ม'],['doing','กำลังทำ'],['done','เสร็จแล้ว']], fs)}</select></label>
+  <button class="btn ghost" data-act="carCopy">คัดลอกส่งทีม (LINE)</button><a class="btn ghost" href="#import" style="text-decoration:none;display:inline-flex;align-items:center">ไปหน้านำเข้าย้อนหลัง</a></div>
+  ${Object.entries(groups).map(([k, its]) => `<h2>${h(site(k.split('|')[0]).name)} · ${h(thYM(k.split('|')[1]))} <span class="chip ${its.some(i => i.sev === 'high') ? 'r' : 'a'}">${its.length} รายการ</span></h2><div class="card">${its.map(carRow).join('')}</div>`).join('') || '<div class="card"><p class="mut">ไม่มีรายการในเงื่อนไขนี้</p></div>'}`;
+}
+function carModal(key) {
+  const it = carItems().find(x => x.key === key); if (!it) return;
+  modal(`<h2>${h(site(it.site).name)} · ${h(thYM(it.ym))}</h2><p><b>${h(it.title)}</b></p><p class="sm mut">${h(it.todo)}</p>
+  ${it.auto ? `<div class="note">ใบ 059 ในระบบตรงกับตัวเลขเดิม ${it.auto.ok}/${it.auto.total} วัน — รายการนี้จะเสร็จเองเมื่อครบ</div>` : ''}
+  <div class="fg"><label class="f">สถานะ<select id="cSt" ${it.autoDone ? 'disabled' : ''}>${opt(CAR_ST.map(s => [s[0], s[1]]), it.status)}</select></label><label class="f">ผู้รับผิดชอบ<input id="cOw" value="${h(it.owner)}" placeholder="ชื่อ"></label></div>
+  <label class="f">หมายเหตุ / หลักฐาน (เช่น เลขที่เอกสาร, ที่เก็บแฟ้ม)<textarea id="cNo">${h(it.note)}</textarea></label>
+  <div class="bar" style="margin-top:12px"><button class="btn" data-act="carSave" data-k="${h(key)}">บันทึก</button></div>`);
+}
+async function carSave(key) {
+  if (!U.name) return userModal();
+  const rec = {id:key, status:$('#cSt').value, owner:$('#cOw').value.trim(), note:$('#cNo').value.trim()};
+  await save('car', [rec], 'อัปเดตงานแก้ CAR');
+  close(); toast('บันทึกแล้ว'); render();
+}
+function carCopy() {
+  const its = carItems().filter(it => it.status !== 'done');
+  const txt = `งานแก้ CAR ที่ยังค้าง (${its.length} รายการ) ณ ${thD(TODAY)}\n` + its.map((it, i) => `${i+1}. ${site(it.site).name} ${thYM(it.ym)} — ${it.title}\n   ทำ: ${it.todo}${it.owner ? `\n   ผู้รับผิดชอบ: ${it.owner}` : ''}`).join('\n') + `\nระบบ: ${location.href.split('#')[0]}#car`;
+  navigator.clipboard.writeText(txt).then(() => toast('คัดลอกแล้ว วางใน LINE ได้เลย'), () => toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก', true));
+}
+
 /* ===== Router & actions ===== */
-const VIEWS = {dash:vDash, daily:vDaily, breakdown:vBd, inspection:vInsp, summary:vSum, audit:vAudit, forms:vForms, import:vImport, flow:vFlow, master:vMaster};
+const VIEWS = {dash:vDash, daily:vDaily, breakdown:vBd, inspection:vInsp, summary:vSum, audit:vAudit, car:vCar, forms:vForms, import:vImport, flow:vFlow, master:vMaster};
 function render() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'dash';
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
@@ -1037,6 +1108,7 @@ const ACT = {
   },
   doPrint: () => { try { window.print(); } catch (e) { toast('เบราว์เซอร์นี้ไม่อนุญาตให้สั่งพิมพ์', true); } },
   printForm: a => { sel.pA = sel.pB = ''; sel.pSh = 'all'; sel.pf = a.dataset.f; sel.pSite = a.dataset.s || sel.site; if (a.dataset.c) sel.pCart = a.dataset.c; close(); location.hash = 'forms'; render(); },
+  carEdit: a => carModal(a.dataset.k), carSave: a => carSave(a.dataset.k), carCopy,
   goYm: a => { sel.ym = a.dataset.ym; render(); },
   pAll: a => { sel.pA = firstMonth(a.dataset.s); sel.pB = TODAY.slice(0,7); render(); },
   impHead: async () => { const t = sel.it || '059'; try { await navigator.clipboard.writeText(IMP_COLS[t].join('\t')); toast('คัดลอกหัวตารางแล้ว วางในแถวแรกของ Excel'); } catch (e) { toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก', true); } },
@@ -1057,6 +1129,8 @@ document.addEventListener('change', e => {
   else if (t.id === 'fYm') { if (t.value) { sel.ym = t.value; render(); } }
   else if (t.id === 'fSite') { sel.fSite = t.value; render(); }
   else if (t.id === 'fStat') { sel.fStat = t.value; render(); }
+  else if (t.id === 'carSite') { sel.carSite = t.value; render(); }
+  else if (t.id === 'carSt') { sel.carSt = t.value; render(); }
   else if (t.id === 'pF') { sel.pf = t.value; render(); }
   else if (t.id === 'pSite') { sel.pSite = t.value; sel.pCart = ''; render(); }
   else if (t.id === 'pCart') { sel.pCart = t.value; sel.pSh = 'all'; render(); }

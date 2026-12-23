@@ -25,7 +25,8 @@ const TABLES = {
   insp: 'Inspection_004',
   locks: 'MonthLock',
   log: 'AuditLog',
-  legacy: 'Legacy_Excel'
+  legacy: 'Legacy_Excel',
+  car: 'CAR_Actions'
 };
 const HEADERS = {
   sites: ['id', 'name', 'type', 'contract', 'spare', 'by', 'ts'],
@@ -35,7 +36,8 @@ const HEADERS = {
   insp: ['id', 'site', 'cart', 'date', 'job', 'result', 'bd', 'items', 'battery', 'data', 'remark', 'tech', 'customer', 'src', 'by', 'ts'],
   locks: ['id', 'site', 'ym', 'at', 'snapshot', 'by', 'ts'],
   log: ['id', 'ts', 'user', 'role', 'table', 'ref', 'action', 'reason'],
-  legacy: ['id', 'site', 'ym', 'contract', 'spare', 'header', 'ready', 'notReady', 'rep', 'pct']
+  legacy: ['id', 'site', 'ym', 'contract', 'spare', 'header', 'ready', 'notReady', 'rep', 'pct'],
+  car: ['id', 'status', 'owner', 'note', 'by', 'ts']
 };
 
 function ss_() {
