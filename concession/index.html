@@ -411,6 +411,7 @@ function vDaily() {
   <label class="f">วันที่<input type="date" id="dDate" value="${sel.date}" max="${TODAY}"></label>
   <label class="f">ผู้ตรวจเช็ค (พนง.สนาม)<input id="chk" value="${h(meta.checker || (U.role === 'staff' ? U.name : ''))}" placeholder="ลงชื่อ"></label>
   <label class="f">ผู้ทวนสอบ (พนง./ช่าง)<input id="ver" value="${h(meta.verifier)}" placeholder="ลงชื่อ"></label>
+  ${S.daily.some(r => r.site === sel.site && r.date === sel.date) && !lock ? '<label class="f">เหตุผลการแก้ไข (บันทึกแล้ว ต้องระบุ)<input id="dWhy" placeholder="เช่น แก้ชื่อผู้ตรวจเป็นชื่อจริง"></label>' : ''}
   <button class="btn ghost" data-act="allOk">✓ ปกติทุกคันที่ยังว่าง</button><button class="btn" data-act="saveDaily" ${lock ? 'disabled' : ''}>บันทึก</button><button class="btn ghost" data-act="printForm" data-f="062" data-s="${sel.site}">พิมพ์ฟอร์ม 062</button></div>
   ${(() => { const L = legacyFor(sel.site, sel.date.slice(0,7)); if (!L || saved) return ''; const i = +sel.date.slice(8) - 1, has = L.ready[i] || L.notReady[i];
     const it = carItems().find(c => c.site === sel.site && c.ym === L.ym && /^\d/.test(c.title) && +c.title.split(/[–\s]/)[0] <= i + 1 && +(c.title.match(/^(\d+)(?:–(\d+))?/)[2] || c.title.match(/^\d+/)[0]) >= i + 1);
@@ -430,6 +431,8 @@ async function saveDaily() {
   if (isLocked(sel.site, sel.date)) return toast('เดือนนี้ผู้จัดการลงนามปิดแล้ว', true);
   meta.checker = $('#chk').value.trim(); meta.verifier = $('#ver').value.trim();
   if (!meta.checker) return toast('กรุณาลงชื่อผู้ตรวจเช็ค', true);
+  dWhy = '';
+  if (S.daily.some(r => r.site === sel.site && r.date === sel.date)) { dWhy = ($('#dWhy')?.value || '').trim(); if (!dWhy) return toast('ใบ 062 วันนี้บันทึกไปแล้ว การแก้ไขต้องระบุเหตุผล', true); }
   const carts = cartsOf(sel.site), d = sel.date;
   const empty = carts.filter(c => !draft[c.no]);
   if (empty.length) return toast(`ยังไม่ได้ลงผล ${empty.length} คัน (${empty.slice(0,6).map(c => c.no).join(', ')}${empty.length > 6 ? '…' : ''})`, true);
@@ -460,10 +463,13 @@ async function confirmBatch() {
   }
   close(); await commitDaily(rows);
 }
+let dWhy = '';
 async function commitDaily(newBd) {
   if (newBd.length) await save('bd', newBd, 'เปิดใบ 059 จากการตรวจ 062');
   const rows = cartsOf(sel.site).map(c => ({id:`${sel.site}|${sel.date}|${c.no}`, site:sel.site, date:sel.date, cart:c.no, code:draft[c.no], checker:meta.checker, verifier:meta.verifier}));
-  await save('daily', rows, 'บันทึก FM-BR-062');
+  const old = S.daily.filter(r => r.site === sel.site && r.date === sel.date);
+  const was = old.length ? ` (เดิม: ผู้ตรวจ ${old[0].checker || '-'} / ผู้ทวนสอบ ${old[0].verifier || '-'} · ผิดปกติ ${old.filter(r => r.code !== 'ok').length} คัน)` : '';
+  await save('daily', rows, old.length ? 'แก้ไข FM-BR-062' : 'บันทึก FM-BR-062', old.length ? dWhy + was : '');
   draftKey = ''; toast(`บันทึก 062 แล้ว${newBd.length ? ` · เปิดใบ 059 ใหม่ ${newBd.length} ใบ` : ''}${meta.verifier ? '' : ' · ยังไม่มีผู้ทวนสอบ'}`); render();
 }
 
