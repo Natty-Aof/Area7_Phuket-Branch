@@ -406,16 +406,20 @@ function vDaily() {
   const carts = cartsOf(sel.site), lock = isLocked(sel.site, sel.date);
   const done = carts.filter(c => draft[c.no]).length, bad = carts.filter(c => draft[c.no] && draft[c.no] !== 'ok').length;
   const saved = carts.some(c => dIdx.has(`${sel.site}|${sel.date}|${c.no}`));
-  return `<h1>ตรวจเช็คสภาพรถประจำวัน</h1><p class="sub">FM-BR-062 Rev.04 · ลงผลครบ ${done}/${carts.length} คัน · ผิดปกติ ${bad} คัน · ${saved ? 'บันทึกแล้ว แก้ไขได้' : 'ยังไม่บันทึก'}${lock ? ' · <span class="chip r">เดือนนี้ปิดแล้ว แก้ไม่ได้</span>' : ''}</p>
+  return `<h1>ตรวจเช็คสภาพรถประจำวัน</h1><p class="sub">FM-BR-062 Rev.04 · <span id="dCnt">ลงผลครบ ${done}/${carts.length} คัน · ผิดปกติ ${bad} คัน</span> · ${saved ? 'บันทึกแล้ว แก้ไขได้' : 'ยังไม่บันทึก'}${lock ? ' · <span class="chip r">เดือนนี้ปิดแล้ว แก้ไม่ได้</span>' : ''}</p>
   <div class="bar"><label class="f">สนาม<select id="dSite">${siteOpts(sel.site)}</select></label>
   <label class="f">วันที่<input type="date" id="dDate" value="${sel.date}" max="${TODAY}"></label>
   <label class="f">ผู้ตรวจเช็ค (พนง.สนาม)<input id="chk" value="${h(meta.checker || (U.role === 'staff' ? U.name : ''))}" placeholder="ลงชื่อ"></label>
   <label class="f">ผู้ทวนสอบ (พนง./ช่าง)<input id="ver" value="${h(meta.verifier)}" placeholder="ลงชื่อ"></label>
-  <button class="btn ghost" data-act="allOk">คันที่ยังว่าง = ✓</button><button class="btn" data-act="saveDaily" ${lock ? 'disabled' : ''}>บันทึก</button><button class="btn ghost" data-act="printForm" data-f="062" data-s="${sel.site}">พิมพ์ฟอร์ม 062</button></div>
+  <button class="btn ghost" data-act="allOk">✓ ปกติทุกคันที่ยังว่าง</button><button class="btn" data-act="saveDaily" ${lock ? 'disabled' : ''}>บันทึก</button><button class="btn ghost" data-act="printForm" data-f="062" data-s="${sel.site}">พิมพ์ฟอร์ม 062</button></div>
   ${(() => { const L = legacyFor(sel.site, sel.date.slice(0,7)); if (!L || saved) return ''; const i = +sel.date.slice(8) - 1, has = L.ready[i] || L.notReady[i];
     const it = carItems().find(c => c.site === sel.site && c.ym === L.ym && /^\d/.test(c.title) && +c.title.split(/[–\s]/)[0] <= i + 1 && +(c.title.match(/^(\d+)(?:–(\d+))?/)[2] || c.title.match(/^\d+/)[0]) >= i + 1);
     return `<div class="note" style="border-left-color:var(--red)"><b>วันที่ ${thD(sel.date)} ไม่มีใบตรวจเช็ค 062 รายคัน</b> — ไฟล์เดิม (${h(legacyFile(L.ym))}) ${has ? `บันทึกไว้เป็นยอดรวมว่า <b>พร้อมใช้ ${h(L.ready[i])} · ไม่พร้อมใช้ ${h(L.notReady[i] ?? 0)} · รถทดแทน ${h(L.rep[i] ?? 0)}</b> แต่ไม่ระบุว่าเป็นรถคันไหน` : '<b>ไม่มีตัวเลขของวันนี้</b>'}<br>ถ้ามีใบ 062 กระดาษของวันนี้ ให้ลงตามกระดาษ (ใส่ชื่อผู้ตรวจตามใบจริง) · ถ้าไม่มี ห้ามลงแทน ให้ชี้แจงใน CAR${it ? `<br>งานแก้ CAR ที่เกี่ยวข้อง: <a href="#car">${h(it.title)}</a>` : ''}</div>`; })()}
   <div class="legend"><span>✓ ใช้งานได้ปกติ</span><span>1 เดินหน้า-ถอยหลัง</span><span>2 ระบบเบรก (หยุดเกิน 3 ม.)</span><span>3 พวงมาลัย</span><span>4 อื่นๆ หลังคา/บอดี้</span><span>○ แก้เสร็จก่อน 12:00</span><span style="color:var(--red)">รหัส 1–4 และ ○ ระบบจะเปิดใบ 059 ให้อัตโนมัติ</span></div>
+  ${carts.length && !lock ? `<div class="bar" style="align-items:center;background:var(--g2);border-radius:12px;padding:10px 12px;margin:0 0 12px">
+    <button class="btn" data-act="allOk" style="font-size:17px">✓ กดปกติทั้งหมด (${carts.length - done} คันที่ยังว่าง)</button>
+    <button class="btn ghost" data-act="clearDraft">ล้างผลที่ยังไม่บันทึก</button>
+    <span class="sm">ขั้นตอนเร็ว: กด "ปกติทั้งหมด" ก่อน แล้วค่อยเปลี่ยนเฉพาะคันที่ผิดปกติเป็น 1–4 หรือ ○ จากนั้นกดบันทึก</span></div>` : ''}
   <div class="carts">${carts.map(c => {
     const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
     return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" style="${c.no.length > 6 ? 'font-size:14px' : ''}">${h(c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : c.serial && c.serial !== c.no ? h(c.serial) : ''}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
@@ -1077,7 +1081,8 @@ function userModal() {
 const ACT = {
   close, user:userModal,
   saveUser: () => { const n = $('#uN').value.trim(); if (!n) return toast('กรุณาระบุชื่อ', true); U = {name:n, role:$('#uR').value}; lsSet('bg-user', JSON.stringify(U)); close(); render(); },
-  setCode: a => { if (isLocked(sel.site, sel.date)) return; draft[a.dataset.c] = a.dataset.k; const seg = a.parentElement; seg.querySelectorAll('button').forEach(b => { const on = b === a; b.className = on ? 'on k' + b.dataset.k : ''; b.setAttribute('aria-pressed', on); }); },
+  setCode: a => { if (isLocked(sel.site, sel.date)) return; draft[a.dataset.c] = a.dataset.k; { const cs = cartsOf(sel.site), dn = cs.filter(c => draft[c.no]).length, bd = cs.filter(c => draft[c.no] && draft[c.no] !== 'ok').length, sub = document.getElementById('dCnt'); if (sub) sub.textContent = `ลงผลครบ ${dn}/${cs.length} คัน · ผิดปกติ ${bd} คัน`; const bb = document.querySelector('.bar .btn[data-act=allOk][style]'); if (bb) bb.textContent = `✓ กดปกติทั้งหมด (${cs.length - dn} คันที่ยังว่าง)`; } const seg = a.parentElement; seg.querySelectorAll('button').forEach(b => { const on = b === a; b.className = on ? 'on k' + b.dataset.k : ''; b.setAttribute('aria-pressed', on); }); },
+  clearDraft: () => { meta.checker = $('#chk').value; meta.verifier = $('#ver').value; cartsOf(sel.site).forEach(c => { if (!dIdx.has(`${sel.site}|${sel.date}|${c.no}`) && !bdOpenFor(sel.site, c.no, sel.date).length) draft[c.no] = ''; }); render(); },
   allOk: () => { cartsOf(sel.site).forEach(c => { if (!draft[c.no]) draft[c.no] = 'ok'; }); meta.checker = $('#chk').value; meta.verifier = $('#ver').value; render(); },
   saveDaily, confirmBatch,
   openBd: a => bdModal(a.dataset.id), newBd: () => bdModal(null, {site:sel.fSite || sel.site}),
