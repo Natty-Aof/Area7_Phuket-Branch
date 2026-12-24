@@ -749,6 +749,7 @@ const CHECK_EN = [
  ['Charging system - battery', ['AC power cord and plug','DC cord and plug','Charger operation','Charger receptacle','Battery terminals (acid)','Jumper cable/terminal (acid)','Distilled water level (acid)','Battery case (lithium)','Connector plugs (lithium)','Battery level indicator (lithium)']]
 ];
 const MARK = {p:'/', o:'O', f:'O', x:'X', n:'–'};
+const carNo = c => c && c.no && c.no !== c.serial ? c.no : ''; // เบอร์รถจริง (ว่างถ้ายังใช้ Serial เป็นรหัส)
 
 function f062(sid, ym) {
   const st = site(sid), nd = daysIn(ym), per = 18, pages = chunk(cartsOf(sid), per), N = pages.length;
@@ -769,7 +770,7 @@ function f062(sid, ym) {
   <tr style="height:6mm"><td colspan="3" class="l b">ชื่อสนาม / NAME :</td><td colspan="20" class="l">${h(st.name)}</td><td colspan="12" class="l b">☑ สัมปทาน</td></tr>
   <tr><th rowspan="2">NO.</th><th rowspan="2">เบอร์รถ/<br>NUMBER</th><th rowspan="2">หมายเลขรถ /<br>SERIAL NUMBER</th><th colspan="31">ประจำเดือน ${TH_M[+ym.slice(5,7)-1]} / ปี ${+ym.slice(0,4)+543}</th><th rowspan="2">หมายเหตุ</th></tr>
   <tr>${Array.from({length:31}, (_, i) => `<th class="${i >= nd ? 'na' : ''}">${i+1}</th>`).join('')}</tr>
-  ${Array.from({length:per}, (_, i) => { const c = cs[i]; return `<tr style="height:5.4mm">${c ? `<td>${p*per+i+1}</td><td class="b">${h(c.no)}</td><td class="xs">${h(c.serial)}</td>${Array.from({length:31}, (_, d) => mk(c, d)).join('')}<td class="l xs">${h(remark(c))}</td>` : `<td></td><td></td><td></td>${Array.from({length:31}, (_, d) => `<td class="${d >= nd ? 'na' : ''}"></td>`).join('')}<td></td>`}</tr>`; }).join('')}
+  ${Array.from({length:per}, (_, i) => { const c = cs[i]; return `<tr style="height:5.4mm">${c ? `<td>${p*per+i+1}</td><td class="b">${h(carNo(c))}</td><td class="xs">${h(c.serial)}</td>${Array.from({length:31}, (_, d) => mk(c, d)).join('')}<td class="l xs">${h(remark(c))}</td>` : `<td></td><td></td><td></td>${Array.from({length:31}, (_, d) => `<td class="${d >= nd ? 'na' : ''}"></td>`).join('')}<td></td>`}</tr>`; }).join('')}
   ${sig('พนักงานประจำสนามที่ปฏิบัติงานตรวจเช็คในแต่ละวัน ลงชื่อ >>', r => r.checker)}
   ${sig('พนักงาน/ช่างเทคนิค ประจำสนามที่ปฏิบัติงานทวนสอบในแต่ละวัน ลงชื่อ >>', r => r.verifier)}
   <tr><td colspan="35" style="padding:0"><div class="leg3">
@@ -796,7 +797,7 @@ function f059(sid, a, z) {
   <tr><th rowspan="2">ลำดับ</th><th rowspan="2">วัน/เดือน/ปี<br>แจ้งซ่อม</th><th rowspan="2"><span class="vt">เบอร์รถ</span></th><th rowspan="2">Serial No./<br>ทะเบียนทรัพย์สิน<br>(เฉพาะอื่นๆ)</th><th rowspan="2">สีรถ</th><th rowspan="2">รุ่นรถ/ที่นั่ง</th><th colspan="3">ประเภทการใช้<br>งาน</th><th colspan="6">ประเภทอาการเสีย<br>(รถและอื่นๆ)</th><th rowspan="2">สาเหตุและอาการเสีย<br>(แจ้งอาการเบื้องต้น สำหรับพนักงานประจำสนาม)</th><th rowspan="2">ผู้แจ้ง<br>(ลงนาม)</th><th colspan="2">สถานะงานซ่อม</th><th rowspan="2">หมายเหตุ</th></tr>
   <tr style="height:23mm">${USAGE.map(u => vth(u)).join('')}${FAIL.map((f, i) => vth(f, i === 3 || i === 4)).join('')}<th>วัน/เดือน/ปี<br>เข้าดำเนินการ/บันทึก<br>ชื่อช่าง</th><th>วัน/เดือน/ปี<br>ซ่อมแล้วเสร็จ/บันทึก<br>ชื่อช่าง</th></tr>
   ${Array.from({length:per}, (_, i) => { const b = rs[i]; if (!b) return `<tr style="height:5.6mm">${'<td></td>'.repeat(20)}</tr>`; const c = cartInfo(sid, b.cart), ins = S.insp.filter(x => x.bd === b.id).map(x => x.id);
-    return `<tr style="height:5.6mm"><td>${all.indexOf(b)+1}</td><td>${fd(b.date)}</td><td class="b">${h(b.cart)}</td><td class="xs">${h(c.serial)}</td><td class="xs">${h(c.color)}</td><td class="xs">${h(c.model)}</td>${USAGE.map(u => `<td>${b.usage === u ? '✓' : ''}</td>`).join('')}${FAIL.map(f => `<td>${b.fail === f ? '✓' : ''}</td>`).join('')}<td class="l xs">${h(b.symptom)}</td><td class="xs">${h(short(b.reporter))}</td><td class="xs">${b.techDate ? fd(b.techDate) + ' ' + h(short(b.techName)) : ''}</td><td class="xs">${b.doneDate ? fd(b.doneDate) + ' ' + h(short(b.doneTech)) : ''}</td><td class="l xs">${h([b.id, ...ins, b.repCart ? 'ทดแทน ' + b.repCart : '', b.remark].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}
+    return `<tr style="height:5.6mm"><td>${all.indexOf(b)+1}</td><td>${fd(b.date)}</td><td class="b">${h(carNo(c))}</td><td class="xs">${h(c.serial)}</td><td class="xs">${h(c.color)}</td><td class="xs">${h(c.model)}</td>${USAGE.map(u => `<td>${b.usage === u ? '✓' : ''}</td>`).join('')}${FAIL.map(f => `<td>${b.fail === f ? '✓' : ''}</td>`).join('')}<td class="l xs">${h(b.symptom)}</td><td class="xs">${h(short(b.reporter))}</td><td class="xs">${b.techDate ? fd(b.techDate) + ' ' + h(short(b.techName)) : ''}</td><td class="xs">${b.doneDate ? fd(b.doneDate) + ' ' + h(short(b.doneTech)) : ''}</td><td class="l xs">${h([b.id, ...ins, b.repCart ? 'ทดแทน ' + b.repCart : '', b.remark].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}
   </table>
   <div class="xs" style="margin-top:1.5mm"><b>หมายเหตุ</b> : อื่นๆ หมายถึงเครื่องมือช่าง/ อุปกรณ์ส่วนพ่วงต่างๆของรถ /อุปกรณ์สำนักงาน และอุปกรณ์ทั่วไปที่ใช้ประจำสนาม</div>
   <div class="ftr"><span>${rng} · ลำดับนับต่อเนื่องตั้งแต่ใบแรกของสนาม · พิมพ์จากระบบ ${fd(TODAY)}</span><span>${p+1}/${N}</span><span>FM-BR-059 Rev.03 08/2569</span></div></section>`).join('');
@@ -824,7 +825,7 @@ function f004(sid, no, sheet = 'all') {
     <tr><td colspan="${per+1}" class="l" style="padding:1.5mm 2mm"><div class="cust">
       <span><b>ชื่อลูกค้า</b> <small>CUSTOMER NAME</small> <u>${h(st.name)}</u></span><span><b>รุ่นรถ</b> <small>MODEL</small> <u>${h(c.model)}</u></span>
       <span><b>ที่อยู่</b> <small>ADDRESS</small> <u>${'&nbsp;'.repeat(60)}</u></span><span><b>หมายเลขรถ</b> <small>SERIAL NUMBER</small> <u>${h(c.serial)}</u></span>
-      <span><b>โทร</b> <small>TEL.</small> <u>${'&nbsp;'.repeat(50)}</u></span><span><b>สีรถ</b> <small>COLOUR</small> <u>${h(c.color)}</u> &nbsp; <b>เบอร์รถ</b> <small>NO.CART</small> <u>${h(no)}</u></span>
+      <span><b>โทร</b> <small>TEL.</small> <u>${'&nbsp;'.repeat(50)}</u></span><span><b>สีรถ</b> <small>COLOUR</small> <u>${h(c.color)}</u> &nbsp; <b>เบอร์รถ</b> <small>NO.CART</small> <u>${h(carNo(c)) || '&nbsp;'.repeat(12)}</u></span>
       <span><b>วันเริ่มสัญญา</b>/START Contract ${'.'.repeat(30)}</span><span><b>วันสิ้นสุดสัญญา</b>/END Contract ${'.'.repeat(30)}</span></div></td></tr>
     <tr style="height:5mm"><td class="xs">/ (ปกติ/Normal) &nbsp;&nbsp; <span class="red">O</span> (แก้ไข/Corrective) &nbsp;&nbsp; <span class="red">X</span> (ชำรุด/Damaged)</td><td colspan="${per}" class="xs">ว/ด/ป ที่เข้าดำเนินการตรวจเช็ค (D/M/Y for Operation Check)</td></tr>
     <tr style="height:15mm"><td class="b">รายละเอียดการตรวจเช็ค (Item for Check List)</td>${cols.map(x => `<td>${x ? `<span class="vt">${fd(x.date)}</span>` : ''}</td>`).join('')}</tr>
