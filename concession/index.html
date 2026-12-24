@@ -845,26 +845,60 @@ function f004(sid, no, sheet = 'all') {
   }).join('');
 }
 
+
+function fLeg(sid, a, z) {
+  const st = site(sid);
+  return monthsBetween(a, z).map(ym => {
+    const L = legacyFor(sid, ym); if (!L) return '';
+    const nd = daysIn(ym), con = +L.contract, d = [...Array(31).keys()];
+    const cell = (i, v, warn) => i >= nd ? '<td class="na"></td>' : `<td class="${warn ? 'red b' : ''}">${v == null ? '' : h(v)}</td>`;
+    const sumBad = i => L.ready[i] != null && (L.ready[i] || L.notReady[i]) && (+L.ready[i] || 0) + (+L.notReady[i] || 0) !== con;
+    const iss = legacyIssues(L);
+    return `<section class="pg land">
+    <div class="hd3"><img src="${LOGO.bg}" alt="Beyond Green" style="height:12mm"><div style="text-align:center"><b style="font-size:12pt">ใบสรุปข้อมูลความพร้อมใช้ของรถสัมปทาน (ข้อมูลเดิม)</b><br><span class="red b" style="font-size:9pt">ไม่มีบันทึกการตรวจเช็คประจำวันรายคัน (FM-BR-062) — เอกสารนี้ไม่ใช่ FM-BR-062</span></div><img src="${LOGO.ccg}" alt="" style="height:15mm"></div>
+    <table style="margin-top:3mm"><colgroup><col style="width:34mm">${'<col>'.repeat(31)}</colgroup>
+    <tr style="height:7mm"><td class="l b">สนาม</td><td colspan="15" class="l">${h(st.name)} · สัญญา ${h(L.contract)} คัน · สำรอง ${h(L.spare)} คัน</td><td colspan="16" class="l"><b>ประจำเดือน</b> ${h(thYM(ym))}</td></tr>
+    <tr><th>รายการ</th>${d.map(i => `<th class="${i >= nd ? 'na' : ''}">${i+1}</th>`).join('')}</tr>
+    <tr style="height:8mm"><td class="l">พร้อมใช้</td>${d.map(i => cell(i, L.ready[i], sumBad(i))).join('')}</tr>
+    <tr style="height:8mm"><td class="l">ไม่พร้อมใช้</td>${d.map(i => cell(i, L.notReady[i], sumBad(i))).join('')}</tr>
+    <tr style="height:8mm"><td class="l">รถทดแทน</td>${d.map(i => cell(i, L.rep[i], false)).join('')}</tr>
+    <tr style="height:8mm"><td class="l">% พร้อมใช้งาน</td>${d.map(i => cell(i, L.pct[i] == null ? null : Math.round(L.pct[i] * 1000) / 10, L.pct[i] > 1)).join('')}</tr>
+    </table>
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:4mm;margin-top:4mm">
+      <div style="border:.6pt solid #000;padding:2.5mm 3mm;font-size:8pt;line-height:1.5">
+        <b>ที่มาของข้อมูล</b><br>คัดลอกตามไฟล์ ${h(legacyFile(ym))} โดยไม่แก้ไขตัวเลข · ไฟล์มีเฉพาะยอดรวมรายวัน ไม่ระบุเบอร์รถ ไม่มีเลขที่ใบ FM-BR-059 จึงสอบกลับรายคันไม่ได้ · ตัวเลขสีแดง = ขัดกันเอง (พร้อมใช้ + ไม่พร้อมใช้ ≠ ${con} คัน หรือ % เกิน 100%)
+        <br><br><b>ประเด็นที่ตรวจพบ</b><br>${iss.map(([c, t]) => `• ${h(t)}`).join('<br>')}
+        <br><br><b>การดำเนินการ</b><br>อ้างอิงใบตอบ CAR · บันทึกรายคันเริ่มในระบบตั้งแต่ 24 ธ.ค. 2569 · ไม่จัดทำบันทึก FM-BR-062 ย้อนหลังสำหรับช่วงนี้
+      </div>
+      <div style="border:.6pt solid #000;padding:2.5mm 3mm;font-size:8pt;display:flex;flex-direction:column;justify-content:space-around;text-align:center">
+        <div>ผู้จัดทำ ……………………………………<br>วันที่ ………/………/………</div>
+        <div>ผู้ตรวจสอบ / รับทราบ ……………………………………<br>(ผู้จัดการสาขา หรือผู้ที่ได้รับมอบหมาย)<br>วันที่ ………/………/………</div>
+      </div>
+    </div>
+    <div class="ftr"><span>เอกสารประกอบ CAR · พิมพ์จากระบบ ${fd(TODAY)}</span><span>${h(st.name)} · ${h(thYM(ym))}</span><span>ข้อมูลเดิม — ไม่ใช่ FM-BR-062</span></div></section>`;
+  }).join('') || '<section class="pg land"><p style="font-size:11pt">ไม่มีข้อมูลเดิมของสนามนี้ในช่วงที่เลือก</p></section>';
+}
 function vForms() {
   const f = sel.pf || '062', sid = sel.pSite || sel.site;
-  const a = sel.pA || sel.ym, z = (sel.pB && sel.pB >= a) ? sel.pB : a;
+  const legM = [...new Set(LEG().map(l => l.ym))].sort();
+  const a = sel.pA || (f === 'leg' && legM.length ? legM[0] : sel.ym), z = (sel.pB && sel.pB >= a) ? sel.pB : (f === 'leg' && legM.length && !sel.pB ? legM[legM.length - 1] : a);
   const carts = cartsOf(sid), cnt = no => S.insp.filter(x => x.site === sid && x.cart === no).length;
   const no = sel.pCart && carts.some(c => c.no === sel.pCart) ? sel.pCart : (carts.find(c => cnt(c.no)) || carts[0] || {}).no;
   const nSheets = Math.max(1, Math.ceil(cnt(no) / 24)), sheet = sel.pSh != null && (sel.pSh === 'all' || +sel.pSh < nSheets) ? sel.pSh : 'all';
   const months = monthsBetween(a, z);
-  const pages = f === '062' ? months.map(m => f062(sid, m)).join('') : f === '059' ? f059(sid, a, z) : f004(sid, no, sheet);
+  const pages = f === '062' ? months.map(m => f062(sid, m)).join('') : f === '059' ? f059(sid, a, z) : f === 'leg' ? fLeg(sid, a, z) : f004(sid, no, sheet);
   const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   const nBd = S.bd.filter(b => b.site === sid && b.date.slice(0,7) >= a && b.date.slice(0,7) <= z).length;
   const ins = insp004(sid, no);
   return `<div class="noprint"><h1>พิมพ์ฟอร์มตามแบบ FM-BR</h1><p class="sub">ฟอร์มเป็นบันทึกสะสม: 059 นับลำดับต่อเนื่องตั้งแต่ใบแรกของสนาม · 004 เป็นบัตรประวัติรายคันตั้งแต่ครั้งแรกที่ตรวจ แผ่นละ 24 ครั้งแล้วต่อแผ่นใหม่ · 062 พิมพ์เป็นรายเดือนตามแบบฟอร์ม เลือกหลายเดือนได้</p>
-  <div class="bar"><label class="f">ฟอร์ม<select id="pF">${opt([['062','FM-BR-062 ตรวจเช็คประจำวัน'],['059','FM-BR-059 รายงานรถเสีย (สะสม)'],['004','FM-BR-004 บัตรตรวจเช็ครายคัน (สะสม)']], f)}</select></label>
+  <div class="bar"><label class="f">ฟอร์ม<select id="pF">${opt([['062','FM-BR-062 ตรวจเช็คประจำวัน'],['059','FM-BR-059 รายงานรถเสีย (สะสม)'],['004','FM-BR-004 บัตรตรวจเช็ครายคัน (สะสม)'], ...(LEG().length ? [['leg','ใบสรุปข้อมูลเดิม (เม.ย.–ต.ค. 69) ประกอบ CAR']] : [])], f)}</select></label>
   <label class="f">สนาม<select id="pSite">${siteOpts(sid)}</select></label>
   ${f === '004' ? `<label class="f">เบอร์รถ<select id="pCart">${opt(carts.map(c => [c.no, c.no + (cnt(c.no) ? ` (${cnt(c.no)} ครั้ง)` : '')]), no)}</select></label>
     <label class="f">แผ่น<select id="pSh">${opt([['all', `ทุกแผ่น (${nSheets})`], ...Array.from({length:nSheets}, (_, i) => { const g = ins.slice(i*24, i*24+24); return [String(i), `แผ่นที่ ${i+1}${g.length ? ` · ${fd(g[0].date)}–${fd(g[g.length-1].date)}` : ''}`]; })], sheet)}</select></label>`
   : `<label class="f">ตั้งแต่เดือน<input type="month" id="pA" value="${a}"></label><label class="f">ถึงเดือน<input type="month" id="pB" value="${z}" min="${a}"></label>
     <button class="btn ghost" data-act="pAll" data-s="${sid}">ตั้งแต่เริ่มบันทึก</button>`}
   <button class="btn" data-act="doPrint">พิมพ์ / บันทึก PDF</button></div>
-  <p class="sm mut">${f === '004' ? `รถ ${h(no)} ตรวจแล้ว ${ins.length} ครั้ง${ins.length ? ` ตั้งแต่ ${thD(ins[0].date)}` : ''} · แผ่นเต็มแล้วเก็บเข้าแฟ้มได้เลย พิมพ์เฉพาะแผ่นล่าสุดเมื่อมีการตรวจเพิ่ม` : f === '059' ? `${nBd} ใบในช่วงที่เลือก · เลขลำดับต่อจากใบก่อนหน้าเสมอ ไม่เริ่ม 1 ใหม่ทุกเดือน` : `${months.length} เดือน`} · ตั้งค่าเครื่องพิมพ์: A4 · ระยะขอบ “ไม่มี” · เปิด “กราฟิกพื้นหลัง”</p>
+  <p class="sm mut">${f === '004' ? `รถ ${h(no)} ตรวจแล้ว ${ins.length} ครั้ง${ins.length ? ` ตั้งแต่ ${thD(ins[0].date)}` : ''} · แผ่นเต็มแล้วเก็บเข้าแฟ้มได้เลย พิมพ์เฉพาะแผ่นล่าสุดเมื่อมีการตรวจเพิ่ม` : f === 'leg' ? `${months.filter(m => legacyFor(sid, m)).length} หน้า (เดือนละหน้า) · เอกสารประกอบ CAR ระบุชัดว่าไม่ใช่ FM-BR-062` : f === '059' ? `${nBd} ใบในช่วงที่เลือก · เลขลำดับต่อจากใบก่อนหน้าเสมอ ไม่เริ่ม 1 ใหม่ทุกเดือน` : `${months.length} เดือน`} · ตั้งค่าเครื่องพิมพ์: A4 · ระยะขอบ “ไม่มี” · เปิด “กราฟิกพื้นหลัง”</p>
   ${inFrame ? '<div class="note">หน้าตัวอย่างนี้เปิดอยู่ในกรอบของ claude.ai ซึ่งปิดการสั่งพิมพ์ไว้ — ปุ่มพิมพ์จะใช้ได้เมื่อเปิดจาก GitHub Pages หรือเปิดไฟล์ index.html ในเบราว์เซอร์โดยตรง</div>' : ''}</div>
   <div class="pgs">${pages}</div>`;
 }
