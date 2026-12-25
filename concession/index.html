@@ -195,6 +195,7 @@ function splitVoid() { for (const t of ['bd','insp']) { const all = [...S[t], ..
 const site = id => S.sites.find(s => s.id === id) || {};
 const cartsOf = (sid, role) => S.carts.filter(c => c.site === sid && (!role || c.role === role) && c.active !== false && c.active !== 'false');
 const cartInfo = (sid, no) => S.carts.find(c => c.site === sid && c.no === no) || {};
+const lbl = (sid, no) => { const c = cartInfo(sid, no); return c.label || no || ''; }; // เบอร์รถที่พ่นบนตัวรถ (ถ้ามี) — รหัสภายในยังเป็น Serial
 const openOn = (b, d) => b.date <= d && (!b.doneDate || b.doneDate > d);
 const bdOpenFor = (sid, no, d) => S.bd.filter(b => b.site === sid && b.cart === no && openOn(b, d));
 const covered = (sid, no, d) => S.bd.some(b => b.site === sid && b.cart === no && b.date <= d && (!b.doneDate || b.doneDate >= d));
@@ -389,7 +390,7 @@ function vDash() {
   }).join('')}</div>
   <div class="grid" style="margin-top:14px">
     <div class="card"><h2 style="margin-top:0">ต้องแก้ไข (${iss.length})</h2>${iss.slice(0,7).map(issRow).join('') || '<p class="mut">ไม่มี</p>'}${iss.length > 7 ? `<p><a href="#audit">ดูทั้งหมด ${iss.length} รายการ</a></p>` : ''}</div>
-    <div class="card"><h2 style="margin-top:0">ใบแจ้งเสียที่ยังเปิด (${open.length})</h2>${open.map(b => { const [t,c] = bdStatus(b); return `<div class="iss"><span class="chip ${c}">${t}</span><span><b>${h(site(b.site).name)} รถ ${h(b.cart)}</b> · ${h(b.symptom)}<br><span class="sm mut">${h(b.id)} · แจ้ง ${thD(b.date)} · ${dayDiff(b.date, TODAY)} วัน${b.repCart ? ' · ทดแทนด้วย ' + h(b.repCart) : ' · ไม่มีรถทดแทน'}</span></span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด</button></div>`; }).join('') || '<p class="mut">ไม่มี</p>'}</div>
+    <div class="card"><h2 style="margin-top:0">ใบแจ้งเสียที่ยังเปิด (${open.length})</h2>${open.map(b => { const [t,c] = bdStatus(b); return `<div class="iss"><span class="chip ${c}">${t}</span><span><b>${h(site(b.site).name)} รถ ${h(lbl(b.site, b.cart))}</b> · ${h(b.symptom)}<br><span class="sm mut">${h(b.id)} · แจ้ง ${thD(b.date)} · ${dayDiff(b.date, TODAY)} วัน${b.repCart ? ' · ทดแทนด้วย ' + h(b.repCart) : ' · ไม่มีรถทดแทน'}</span></span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด</button></div>`; }).join('') || '<p class="mut">ไม่มี</p>'}</div>
   </div>`;
 }
 const issRow = i => `<div class="iss"><span class="chip ${i.sev === 'high' ? 'r' : 'a'}">${i.sev === 'high' ? 'สำคัญ' : 'เตือน'}</span><span><b>${h(i.type)}</b> · ${h(site(i.site).name)} ${thD(i.date)}<br><span class="sm mut">${h(i.msg)}</span></span><button class="btn ghost" data-act="go" data-go="${h(JSON.stringify(i.go))}">แก้</button></div>`;
@@ -427,7 +428,7 @@ function vDaily() {
     <span class="sm">ขั้นตอนเร็ว: กด "ปกติทั้งหมด" ก่อน แล้วค่อยเปลี่ยนเฉพาะคันที่ผิดปกติเป็น 1–4 หรือ ○ จากนั้นกดบันทึก</span></div>` : ''}
   <div class="carts">${carts.map(c => {
     const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
-    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" style="${c.no.length > 6 ? 'font-size:14px' : ''}">${h(c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : c.serial && c.serial !== c.no ? h(c.serial) : ''}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
+    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" style="${(c.label || c.no).length > 6 ? 'font-size:14px' : ''}">${h(c.label || c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : c.label && c.serial ? h(c.serial) : c.serial && c.serial !== c.no ? h(c.serial) : ''}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
     <div class="seg" role="group" aria-label="ผลตรวจรถ ${h(c.no)}">${Object.keys(CODES).map(k => `<button data-act="setCode" data-c="${h(c.no)}" data-k="${k}" class="${draft[c.no] === k ? 'on k' + k : ''}" aria-pressed="${draft[c.no] === k}" title="${h(CODE_TXT[k] || 'ปกติ')}">${CODES[k]}</button>`).join('')}</div></div>`;
   }).join('')}</div>`;
 }
@@ -441,14 +442,14 @@ async function saveDaily() {
   const empty = carts.filter(c => !draft[c.no]);
   if (empty.length) return toast(`ยังไม่ได้ลงผล ${empty.length} คัน (${empty.slice(0,6).map(c => c.no).join(', ')}${empty.length > 6 ? '…' : ''})`, true);
   const conf = carts.filter(c => draft[c.no] === 'ok' && bdOpenFor(sel.site, c.no, d).length);
-  if (conf.length) return modal(`<h2>ลง ✓ ไม่ได้ — ใบแจ้งเสียยังเปิดอยู่</h2><p>รถต่อไปนี้มีใบ 059 ที่ยังไม่ปิด ต้องให้ช่างปิดงานพร้อมใบตรวจเช็ค FM-BR-004 ก่อน จึงจะลงว่าใช้งานได้ปกติ</p>${conf.map(c => { const b = bdOpenFor(sel.site, c.no, d)[0]; return `<div class="iss"><span class="chip r">รถ ${h(c.no)}</span><span>${h(b.id)} · ${h(b.symptom)}</span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด 059</button></div>`; }).join('')}`);
+  if (conf.length) return modal(`<h2>ลง ✓ ไม่ได้ — ใบแจ้งเสียยังเปิดอยู่</h2><p>รถต่อไปนี้มีใบ 059 ที่ยังไม่ปิด ต้องให้ช่างปิดงานพร้อมใบตรวจเช็ค FM-BR-004 ก่อน จึงจะลงว่าใช้งานได้ปกติ</p>${conf.map(c => { const b = bdOpenFor(sel.site, c.no, d)[0]; return `<div class="iss"><span class="chip r">รถ ${h(c.label || c.no)}</span><span>${h(b.id)} · ${h(b.symptom)}</span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด 059</button></div>`; }).join('')}`);
   const nb = carts.filter(c => draft[c.no] !== 'ok' && !covered(sel.site, c.no, d));
   if (nb.length) return batchBd(nb);
   await commitDaily([]);
 }
 function batchBd(list) {
   modal(`<h2>เปิดใบแจ้งรถเสีย FM-BR-059 (${list.length} คัน)</h2><p class="sm mut">ทุกคันที่ลงรหัสอาการใน 062 ต้องมีใบ 059 — ระบบเชื่อมเลขที่ให้อัตโนมัติ</p>
-  ${list.map((c, i) => { const k = draft[c.no], sp = freeSpares(sel.site, sel.date); return `<div class="card" style="margin-bottom:10px"><b>รถ ${h(c.no)}</b> <span class="chip ${k === 'o' ? 'a' : 'r'}">รหัส ${CODES[k]}</span> <span class="sm mut">${h(c.serial)} · ${h(c.model)}</span>
+  ${list.map((c, i) => { const k = draft[c.no], sp = freeSpares(sel.site, sel.date); return `<div class="card" style="margin-bottom:10px"><b>รถ ${h(c.label || c.no)}</b> <span class="chip ${k === 'o' ? 'a' : 'r'}">รหัส ${CODES[k]}</span> <span class="sm mut">${h(c.serial)} · ${h(c.model)}</span>
     <div class="fg" style="margin-top:8px"><label class="f">ประเภทการใช้งาน<select id="bu${i}">${opt(USAGE, 'รถให้บริการ')}</select></label><label class="f">ประเภทอาการเสีย<select id="bf${i}">${opt(FAIL, k === 'o' ? 'ตรวจก่อนให้บริการ' : 'ระหว่างให้บริการ')}</select></label>
     ${k === 'o' ? '<span class="sm mut" style="align-self:center">แก้เสร็จก่อน 12:00 — ปิดใบในวันเดียวกัน</span>' : `<label class="f">รถทดแทน<select id="br${i}"><option value="">— ไม่มี —</option>${opt(sp, '')}</select></label>`}</div>
     <label class="f">สาเหตุและอาการเสีย<textarea id="bs${i}">${h(CODE_TXT[k])}: </textarea></label></div>`; }).join('')}
@@ -484,7 +485,7 @@ function vBd() {
   <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label>
   <label class="f">สถานะ<select id="fStat"><option value="">ทั้งหมด</option>${opt(['รอช่างรับงาน','กำลังซ่อม','ซ่อมเสร็จ','แก้ไขก่อน 12:00'], sel.fStat)}</select></label><button class="btn" data-act="newBd">+ แจ้งรถเสีย</button><button class="btn ghost" data-act="printForm" data-f="059" data-s="${sel.fSite || sel.site}">พิมพ์ฟอร์ม 059</button></div>
   <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่แจ้ง</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทอาการ</th><th>สาเหตุและอาการเสีย</th><th>ผู้แจ้ง</th><th>ช่างรับงาน</th><th>ซ่อมเสร็จ</th><th>FM-BR-004</th><th>สถานะ</th><th class="noprint"></th></tr></thead><tbody>
-  ${rows.map(b => { const [t,c] = bdStatus(b), ins = S.insp.filter(x => x.bd === b.id); return `<tr class="click" data-act="openBd" data-id="${h(b.id)}"><td><b>${h(b.id)}</b></td><td>${thD(b.date)}</td><td>${h(site(b.site).name)}</td><td>${h(b.cart)}</td><td>${h(b.fail)}</td><td>${h(b.symptom)}</td><td>${h(b.reporter)}</td><td>${b.techDate ? thD(b.techDate) + ' ' + h(b.techName) : ''}</td><td>${b.doneDate ? thD(b.doneDate) + ' ' + h(b.doneTech) : ''}</td><td>${ins.map(x => h(x.id)).join('<br>') || (b.doneDate && !b.noon ? '<span class="chip r">ไม่มี</span>' : '')}</td><td><span class="chip ${c}">${t}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="openBd" data-id="${h(b.id)}">✎ แก้ไข</button> <button class="btn ghost sm red" data-act="voidDoc" data-t="bd" data-id="${h(b.id)}">🗑 ลบ</button></td></tr>`; }).join('') || '<tr><td colspan="12" class="mut">ไม่มีรายการในเงื่อนไขนี้</td></tr>'}</tbody></table></div>${voidList('bd')}`;
+  ${rows.map(b => { const [t,c] = bdStatus(b), ins = S.insp.filter(x => x.bd === b.id); return `<tr class="click" data-act="openBd" data-id="${h(b.id)}"><td><b>${h(b.id)}</b></td><td>${thD(b.date)}</td><td>${h(site(b.site).name)}</td><td>${h(lbl(b.site, b.cart))}</td><td>${h(b.fail)}</td><td>${h(b.symptom)}</td><td>${h(b.reporter)}</td><td>${b.techDate ? thD(b.techDate) + ' ' + h(b.techName) : ''}</td><td>${b.doneDate ? thD(b.doneDate) + ' ' + h(b.doneTech) : ''}</td><td>${ins.map(x => h(x.id)).join('<br>') || (b.doneDate && !b.noon ? '<span class="chip r">ไม่มี</span>' : '')}</td><td><span class="chip ${c}">${t}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="openBd" data-id="${h(b.id)}">✎ แก้ไข</button> <button class="btn ghost sm red" data-act="voidDoc" data-t="bd" data-id="${h(b.id)}">🗑 ลบ</button></td></tr>`; }).join('') || '<tr><td colspan="12" class="mut">ไม่มีรายการในเงื่อนไขนี้</td></tr>'}</tbody></table></div>${voidList('bd')}`;
 }
 function bdModal(id, pre = {}) {
   const b = id ? S.bd.find(x => x.id === id) : {site:sel.site || S.sites[0].id, date:TODAY, usage:'รถให้บริการ', fail:'ระหว่างให้บริการ', reporter:U.name, code:'', ...pre};
@@ -494,7 +495,7 @@ function bdModal(id, pre = {}) {
   const lock = id && isLocked(b.site, b.date), closed = !!b.doneDate;
   modal(`<h2>${id ? h(id) : 'แจ้งรถเสียใหม่ FM-BR-059'} ${id ? `<span class="chip ${bdStatus(b)[1]}">${bdStatus(b)[0]}</span>` : ''}</h2>
   <div class="fg"><label class="f">สนาม<select id="mSite" ${id ? 'disabled' : ''}>${siteOpts(b.site)}</select></label>
-  <label class="f">เบอร์รถ<select id="mCart" ${id ? 'disabled' : ''}><option value="">— เลือก —</option>${opt(cartsOf(b.site).map(c => [c.no, c.no + (c.role === 'spare' ? ' (สำรอง)' : '')]), b.cart)}</select></label>
+  <label class="f">เบอร์รถ<select id="mCart" ${id ? 'disabled' : ''}><option value="">— เลือก —</option>${opt(cartsOf(b.site).map(c => [c.no, (c.label ? c.label + ' · ' + c.serial : c.no) + (c.role === 'spare' ? ' (สำรอง)' : '')]), b.cart)}</select></label>
   <label class="f">วันที่แจ้งซ่อม<input type="date" id="mDate" value="${b.date}" max="${TODAY}" ${id ? 'disabled' : ''}></label>
   <label class="f">รหัสอาการ (062)<select id="mCode">${opt([['','—'],...['1','2','3','4'].map(k => [k, k + ' ' + CODE_TXT[k]])], b.code)}</select></label>
   <label class="f">ประเภทการใช้งาน<select id="mUse">${opt(USAGE, b.usage)}</select></label>
@@ -539,7 +540,7 @@ function voidList(t) {
   if (!v.length) return '';
   return `<details style="margin-top:14px"><summary class="sm mut" style="cursor:pointer">ใบที่ถูกลบ (${v.length}) — เก็บไว้เป็นหลักฐาน ISO ไม่นับในสรุป</summary>
   <div class="card" style="padding:0;margin-top:8px"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่</th><th>สนาม</th><th>เบอร์รถ</th><th>รายละเอียด</th><th>ลบโดย</th><th>เหตุผล</th></tr></thead><tbody>
-  ${v.map(x => `<tr style="opacity:.7"><td><s>${h(x.id)}</s></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(x.cart)}</td><td>${h(x.symptom || x.data || '')}</td><td>${h(x.voidBy)} <span class="sm mut">${h(new Date(x.voidAt).toLocaleString('th-TH'))}</span></td><td>${h(x.voidWhy)}</td></tr>`).join('')}</tbody></table></div></details>`;
+  ${v.map(x => `<tr style="opacity:.7"><td><s>${h(x.id)}</s></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(lbl(x.site, x.cart))}</td><td>${h(x.symptom || x.data || '')}</td><td>${h(x.voidBy)} <span class="sm mut">${h(new Date(x.voidAt).toLocaleString('th-TH'))}</span></td><td>${h(x.voidWhy)}</td></tr>`).join('')}</tbody></table></div></details>`;
 }
 function voidModal(t, id) {
   if (!need(['admin','mgr'], 'การลบเอกสาร')) return;
@@ -548,7 +549,7 @@ function voidModal(t, id) {
   const ins = t === 'bd' ? S.insp.filter(i => i.bd === id) : [];
   const closes = t === 'insp' && x.bd ? S.bd.find(b => b.id === x.bd && b.doneDate) : null;
   modal(`<h2>ลบ ${h(id)}</h2>
-  <p>${t === 'bd' ? `ใบแจ้งรถเสีย รถ <b>${h(x.cart)}</b> แจ้งวันที่ ${thD(x.date)} — ${h(x.symptom)}` : `ใบตรวจเช็ค รถ <b>${h(x.cart)}</b> วันที่ ${thD(x.date)} — ${h(x.data)}`}</p>
+  <p>${t === 'bd' ? `ใบแจ้งรถเสีย รถ <b>${h(lbl(x.site, x.cart))}</b> แจ้งวันที่ ${thD(x.date)} — ${h(x.symptom)}` : `ใบตรวจเช็ค รถ <b>${h(lbl(x.site, x.cart))}</b> วันที่ ${thD(x.date)} — ${h(x.data)}`}</p>
   <div class="note">ใบจะถูกนำออกจากรายการ สรุปความพร้อมใช้ และฟอร์มที่พิมพ์ แต่ยังเก็บไว้ใน "ใบที่ถูกลบ" พร้อมชื่อผู้ลบและเหตุผล เพื่อให้ผู้ตรวจ ISO ตรวจสอบได้ · เลขที่ใบนี้จะไม่ถูกนำกลับมาใช้ซ้ำ</div>
   ${ins.length ? `<p class="red">มีใบตรวจเช็ค ${ins.map(i => h(i.id)).join(', ')} ผูกอยู่ จะถูกลบไปด้วย</p>` : ''}
   ${closes ? `<p class="red">ใบนี้ปิดงาน ${h(closes.id)} อยู่ — ลบแล้วใบ 059 จะกลับเป็น "กำลังซ่อม"</p>` : ''}
@@ -577,7 +578,7 @@ function vInsp() {
   return `<h1>แบบฟอร์มตรวจเช็ครถ (Inspection Form)</h1><p class="sub">FM-BR-004-07/66 Rev.01 · ${rows.length} ใบ · ใบที่ผูกกับ 059 จะปิดใบแจ้งเสียและคืนสถานะพร้อมใช้ให้รถ</p>
   <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label><button class="btn" data-act="newInsp">+ ใบตรวจเช็คใหม่</button></div>
   <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทงาน</th><th>ผล</th><th>อ้างอิง 059</th><th>ข้อมูลการตรวจเช็คและซ่อมบำรุง</th><th>ช่าง</th><th></th></tr></thead><tbody>
-  ${rows.map(x => `<tr class="click" data-act="openInsp" data-id="${h(x.id)}"><td><b>${h(x.id)}</b></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(x.cart)}</td><td>${h(x.job)}</td><td><span class="chip ${x.result === 'ชำรุด' ? 'r' : x.result === 'แก้ไข' ? 'a' : ''}">${h(x.result)}</span></td><td>${h(x.bd || '—')}</td><td>${h(x.data)}</td><td>${h(x.tech)}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="openInsp" data-id="${h(x.id)}">✎ แก้ไข</button> <button class="btn ghost sm red" data-act="voidDoc" data-t="insp" data-id="${h(x.id)}">🗑 ลบ</button></td></tr>`).join('') || '<tr><td colspan="10" class="mut">ไม่มีรายการ</td></tr>'}</tbody></table></div>${voidList('insp')}`;
+  ${rows.map(x => `<tr class="click" data-act="openInsp" data-id="${h(x.id)}"><td><b>${h(x.id)}</b></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(lbl(x.site, x.cart))}</td><td>${h(x.job)}</td><td><span class="chip ${x.result === 'ชำรุด' ? 'r' : x.result === 'แก้ไข' ? 'a' : ''}">${h(x.result)}</span></td><td>${h(x.bd || '—')}</td><td>${h(x.data)}</td><td>${h(x.tech)}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="openInsp" data-id="${h(x.id)}">✎ แก้ไข</button> <button class="btn ghost sm red" data-act="voidDoc" data-t="insp" data-id="${h(x.id)}">🗑 ลบ</button></td></tr>`).join('') || '<tr><td colspan="10" class="mut">ไม่มีรายการ</td></tr>'}</tbody></table></div>${voidList('insp')}`;
 }
 function inspModal(id, pre = {}) {
   const x = id ? S.insp.find(i => i.id === id) : {site:sel.site || S.sites[0].id, date:TODAY, job:'งานสัมปทาน', result:'แก้ไข', tech:U.role === 'tech' ? U.name : '', items:'', ...pre};
@@ -602,7 +603,7 @@ function inspModal(id, pre = {}) {
   <label class="f" style="margin-top:8px">หมายเหตุ<input id="iRem" value="${h(x.remark)}"></label>
   ${id ? '<label class="f" style="margin-top:8px">เหตุผลการแก้ไข<input id="iWhy"></label>' : ''}
   <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="iClose" style="min-height:auto;width:22px;height:22px" ${!id && x.bd && x.result !== 'ชำรุด' ? 'checked' : ''}> ซ่อมเสร็จ — ปิดใบแจ้งเสีย 059 ที่อ้างอิงในวันที่ตรวจเช็คนี้</label>
-  <div class="bar"><button class="btn" data-act="saveInsp" data-id="${h(id || '')}">บันทึกใบตรวจเช็ค</button>${id ? `<button class="btn ghost red" data-act="voidDoc" data-t="insp" data-id="${h(id)}">🗑 ลบใบนี้</button>` : ''}${id ? `<button class="btn ghost" data-act="printForm" data-f="004" data-s="${h(x.site)}" data-c="${h(x.cart)}">พิมพ์ FM-BR-004 รถคันนี้</button>` : ''}</div>`);
+  <div class="bar"><button class="btn" data-act="saveInsp" data-id="${h(id || '')}">บันทึกใบตรวจเช็ค</button>${id ? `<button class="btn ghost red" data-act="voidDoc" data-t="insp" data-id="${h(id)}">🗑 ลบใบนี้</button>` : ''}${id ? `<button class="btn ghost" data-act="printForm" data-f="004" data-s="${h(x.site)}" data-c="${h(lbl(x.site, x.cart))}">พิมพ์ FM-BR-004 รถคันนี้</button>` : ''}</div>`);
 }
 async function saveInsp(id) {
   const old = id ? S.insp.find(i => i.id === id) : null;
@@ -784,7 +785,7 @@ function vMaster() {
   <div class="bar" style="margin-top:10px"><button class="btn" data-act="saveSites">บันทึกข้อมูลสนาม</button><button class="btn ghost" data-act="addSite">+ เพิ่มสนาม</button></div>
   <h2>ทะเบียนรถ</h2>
   <div class="bar"><label class="f">สนาม<select id="dSite">${siteOpts(sid)}</select></label></div>
-  <label class="f">หนึ่งบรรทัดต่อหนึ่งคัน: เบอร์รถ, Serial, รุ่น, สี, contract หรือ spare (วางจาก Excel ได้)<textarea id="cartTxt" style="min-height:260px;font-size:14px">${h(cartsOf(sid).map(c => [c.no, c.serial, c.model, c.color, c.role].join(', ')).join('\n'))}</textarea></label>
+  <label class="f">หนึ่งบรรทัดต่อหนึ่งคัน: เบอร์รถ, Serial, รุ่น, สี, contract หรือ spare (วางจาก Excel ได้)<textarea id="cartTxt" style="min-height:260px;font-size:14px">${h(cartsOf(sid).map(c => [c.label || c.no, c.serial, c.model, c.color, c.role].join(', ')).join('\n'))}</textarea></label>
   <div class="bar" style="margin-top:10px"><button class="btn" data-act="saveCarts">บันทึกทะเบียนรถ</button><span class="sm mut">${cartsOf(sid, 'contract').length} คันตามสัญญา · ${cartsOf(sid, 'spare').length} คันสำรอง</span></div>
   ${API_URL ? '' : '<div class="note" style="margin-top:20px">โหมดสาธิต: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น <button class="link" data-act="reset">ล้างและสร้างข้อมูลสาธิตใหม่</button></div>'}`;
 }
@@ -803,7 +804,7 @@ const CHECK_EN = [
  ['Charging system - battery', ['AC power cord and plug','DC cord and plug','Charger operation','Charger receptacle','Battery terminals (acid)','Jumper cable/terminal (acid)','Distilled water level (acid)','Battery case (lithium)','Connector plugs (lithium)','Battery level indicator (lithium)']]
 ];
 const MARK = {p:'/', o:'O', f:'O', x:'X', n:'–'};
-const carNo = c => c && c.no && c.no !== c.serial ? c.no : ''; // เบอร์รถจริง (ว่างถ้ายังใช้ Serial เป็นรหัส)
+const carNo = c => c ? (c.label || (c.no && c.no !== c.serial ? c.no : '')) : ''; // เบอร์รถจริง (ว่างถ้ายังใช้ Serial เป็นรหัส)
 
 function f062(sid, ym) {
   const st = site(sid), nd = daysIn(ym), per = 18, pages = chunk(cartsOf(sid), per), N = pages.length;
@@ -1185,7 +1186,7 @@ const ACT = {
   saveInsp: a => saveInsp(a.dataset.id),
   ci: a => { const i = +a.dataset.i; IT[i] = {p:'o', o:'x', f:'x', x:'n', n:'p'}[IT[i]] || 'p'; a.className = ckCls(IT[i]); a.textContent = MARK[IT[i]]; },
   ckAll: () => { IT = IT.map(() => 'p'); document.querySelectorAll('[data-act=ci]').forEach(b => { b.className = ''; b.textContent = '/'; }); },
-  cell: a => { const v = avail(a.dataset.s, a.dataset.d); modal(`<h2>${h(site(a.dataset.s).name)} · ${thD(a.dataset.d)}</h2><p>ไม่พร้อมใช้ ${v.notReady} คัน · รถทดแทน ${v.rep} คัน · ${pct(v.pct)}</p>${v.open.map(b => `<div class="iss"><span class="chip r">รถ ${h(b.cart)}</span><span>${h(b.id)} · ${h(b.symptom)}<br><span class="sm mut">แจ้ง ${thD(b.date)}${b.repCart ? ' · ทดแทนด้วย ' + h(b.repCart) : ' · ไม่มีรถทดแทน'}</span></span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด</button></div>`).join('')}`); },
+  cell: a => { const v = avail(a.dataset.s, a.dataset.d); modal(`<h2>${h(site(a.dataset.s).name)} · ${thD(a.dataset.d)}</h2><p>ไม่พร้อมใช้ ${v.notReady} คัน · รถทดแทน ${v.rep} คัน · ${pct(v.pct)}</p>${v.open.map(b => `<div class="iss"><span class="chip r">รถ ${h(lbl(b.site, b.cart))}</span><span>${h(b.id)} · ${h(b.symptom)}<br><span class="sm mut">แจ้ง ${thD(b.date)}${b.repCart ? ' · ทดแทนด้วย ' + h(b.repCart) : ' · ไม่มีรถทดแทน'}</span></span><button class="btn ghost" data-act="openBd" data-id="${h(b.id)}">เปิด</button></div>`).join('')}`); },
   lock: async a => { if (!need(['mgr'], 'การลงนามปิดเดือน')) return; await save('locks', [{id:`${a.dataset.s}|${sel.ym}`, site:a.dataset.s, ym:sel.ym, at:new Date().toISOString(), snapshot:JSON.stringify(tableRows().filter(r => r[0] === site(a.dataset.s).name || r[0] === ''))}], 'ลงนามรับทราบ/อนุมัติ ปิดเดือน'); S.locks.at(-1).by = U.name; persist(); toast('ลงนามปิดเดือนแล้ว — ข้อมูลเดือนนี้ถูกล็อก'); render(); },
   copyTsv: async () => { try { await navigator.clipboard.writeText(tableRows().map(r => r.join('\t')).join('\n')); toast('คัดลอกแล้ว วางใน Excel ได้เลย'); } catch (e) { toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก', true); } },
   csv: () => { const csv = '﻿' + tableRows().map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = `ความพร้อมใช้_${sel.ym}.csv`; document.body.append(a); a.click(); a.remove(); toast('ถ้าไฟล์ไม่ดาวน์โหลด ให้ใช้ปุ่มคัดลอกแทน'); },
@@ -1196,12 +1197,16 @@ const ACT = {
   addSite: async () => { if (!need(['admin','mgr'], 'การเพิ่มสนาม')) return; const id = 'S' + (S.sites.length + 1); await save('sites', [{id, name:'สนามใหม่', type:'สัมปทาน', contract:0, spare:0}], 'เพิ่มสนาม'); render(); },
   saveCarts: async () => {
     if (!need(['admin','mgr'], 'การแก้ทะเบียนรถ')) return;
-    const sid = sel.site, seen = new Set(), rows = [];
+    const sid = sel.site, seen = new Set(), seenL = new Set(), rows = [];
     for (const [n, line] of $('#cartTxt').value.split('\n').entries()) {
       if (!line.trim()) continue;
       const [no, serial = '', model = '', color = '', role = 'contract'] = line.split(/\t|,/).map(s => s.trim());
-      if (!no) continue; if (seen.has(no)) return toast(`เบอร์รถ ${no} ซ้ำ (บรรทัด ${n + 1})`, true); seen.add(no);
-      rows.push({id:`${sid}-${no}`, site:sid, no, serial, model, color, role:/spare|สำรอง/i.test(role) ? 'spare' : 'contract', active:true});
+      if (!no) continue; if (seenL.has(no)) return toast(`เบอร์รถ ${no} ซ้ำ (บรรทัด ${n + 1})`, true); seenL.add(no);
+      // รหัสภายใน = Serial (คงที่ ประวัติ 062/059/004 ไม่หลุด) · เบอร์ที่พ่นบนรถเก็บเป็น label
+      const old = serial && cartsOf(sid).find(c => c.serial === serial) || cartsOf(sid).find(c => c.no === no);
+      const key = old ? old.no : (serial || no);
+      if (seen.has(key)) return toast(`รถซ้ำ (บรรทัด ${n + 1})`, true); seen.add(key);
+      rows.push({...(old || {}), id:old ? old.id : `${sid}-${key}`, site:sid, no:key, label:no !== key ? no : '', serial, model, color, role:/spare|สำรอง/i.test(role) ? 'spare' : 'contract', active:true});
     }
     const gone = cartsOf(sid).filter(c => !seen.has(c.no)).map(c => ({...c, active:false}));
     await save('carts', [...rows, ...gone], 'แก้ไขทะเบียนรถ');
