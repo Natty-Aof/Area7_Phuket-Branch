@@ -421,6 +421,7 @@ function vDaily() {
   ${(() => { const L = legacyFor(sel.site, sel.date.slice(0,7)); if (!L || saved) return ''; const i = +sel.date.slice(8) - 1, has = L.ready[i] || L.notReady[i];
     const it = carItems().find(c => c.site === sel.site && c.ym === L.ym && /^\d/.test(c.title) && +c.title.split(/[–\s]/)[0] <= i + 1 && +(c.title.match(/^(\d+)(?:–(\d+))?/)[2] || c.title.match(/^\d+/)[0]) >= i + 1);
     return `<div class="note" style="border-left-color:var(--red)"><b>วันที่ ${thD(sel.date)} ไม่มีใบตรวจเช็ค 062 รายคัน</b> — ไฟล์เดิม (${h(legacyFile(L.ym))}) ${has ? `บันทึกไว้เป็นยอดรวมว่า <b>พร้อมใช้ ${h(L.ready[i])} · ไม่พร้อมใช้ ${h(L.notReady[i] ?? 0)} · รถทดแทน ${h(L.rep[i] ?? 0)}</b> แต่ไม่ระบุว่าเป็นรถคันไหน` : '<b>ไม่มีตัวเลขของวันนี้</b>'}<br>ถ้ามีใบ 062 กระดาษของวันนี้ ให้ลงตามกระดาษ (ใส่ชื่อผู้ตรวจตามใบจริง) · ถ้าไม่มี ห้ามลงแทน ให้ชี้แจงใน CAR${it ? `<br>งานแก้ CAR ที่เกี่ยวข้อง: <a href="#car">${h(it.title)}</a>` : ''}</div>`; })()}
+  ${(() => { const nl = carts.filter(c => !c.label).length; return nl ? `<div class="note" style="border-left-color:var(--a,#e0a030)"><b>ยังไม่มีเบอร์รถ ${nl} คัน</b> — แตะ "✎ ใส่เบอร์" ที่ช่องรถ แล้วพิมพ์เบอร์ที่พ่นบนตัวรถ (ดู Serial ใต้ช่องให้ตรงกับป้ายบนรถ) ใส่ครั้งเดียว เบอร์จะขึ้นในทุกหน้าและฟอร์มที่พิมพ์ รวมใบเก่า</div>` : ''; })()}
   <div class="legend"><span>✓ ใช้งานได้ปกติ</span><span>1 เดินหน้า-ถอยหลัง</span><span>2 ระบบเบรก (หยุดเกิน 3 ม.)</span><span>3 พวงมาลัย</span><span>4 อื่นๆ หลังคา/บอดี้</span><span>○ แก้เสร็จก่อน 12:00</span><span style="color:var(--red)">รหัส 1–4 และ ○ ระบบจะเปิดใบ 059 ให้อัตโนมัติ</span></div>
   ${carts.length && !lock ? `<div class="bar" style="align-items:center;background:var(--g2);border-radius:12px;padding:10px 12px;margin:0 0 12px">
     <button class="btn" data-act="allOk" style="font-size:17px">✓ กดปกติทั้งหมด (${carts.length - done} คันที่ยังว่าง)</button>
@@ -428,9 +429,33 @@ function vDaily() {
     <span class="sm">ขั้นตอนเร็ว: กด "ปกติทั้งหมด" ก่อน แล้วค่อยเปลี่ยนเฉพาะคันที่ผิดปกติเป็น 1–4 หรือ ○ จากนั้นกดบันทึก</span></div>` : ''}
   <div class="carts">${carts.map(c => {
     const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
-    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" style="${(c.label || c.no).length > 6 ? 'font-size:14px' : ''}">${h(c.label || c.no)}<small>${c.role === 'spare' ? 'รถสำรอง' : c.label && c.serial ? h(c.serial) : c.serial && c.serial !== c.no ? h(c.serial) : ''}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
+    return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" data-act="setLabel" data-c="${h(c.no)}" role="button" title="${c.label ? 'แก้เบอร์รถ' : 'แตะเพื่อใส่เบอร์รถที่พ่นบนตัวรถ'}" style="cursor:pointer;${(c.label || c.no).length > 6 ? 'font-size:14px' : ''}">${c.label ? h(c.label) : `<span style="font-size:12px;color:var(--a,#e0a030)">✎ ใส่เบอร์</span>`}<small>${c.role === 'spare' ? 'รถสำรอง · ' : ''}${h(c.serial || (c.label ? '' : c.no))}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
     <div class="seg" role="group" aria-label="ผลตรวจรถ ${h(c.no)}">${Object.keys(CODES).map(k => `<button data-act="setCode" data-c="${h(c.no)}" data-k="${k}" class="${draft[c.no] === k ? 'on k' + k : ''}" aria-pressed="${draft[c.no] === k}" title="${h(CODE_TXT[k] || 'ปกติ')}">${CODES[k]}</button>`).join('')}</div></div>`;
   }).join('')}</div>`;
+}
+
+function labelModal(no) {
+  const c = cartInfo(sel.site, no); if (!c.no) return;
+  const canEdit = !c.label || ['admin','mgr'].includes(U.role);
+  modal(`<h2>${c.label ? 'แก้เบอร์รถ' : 'ใส่เบอร์รถ'}</h2>
+  <p>Serial <b>${h(c.serial || c.no)}</b> · ${h(c.model || '')} ${c.color ? '· สี' + h(c.color) : ''} · ${h(site(sel.site).name)}${c.role === 'spare' ? ' · รถสำรอง' : ''}</p>
+  <div class="note">ตรวจ Serial กับป้ายบนตัวรถให้ตรงก่อน แล้วพิมพ์เบอร์ที่พ่นบนตัวรถ</div>
+  ${canEdit ? `<label class="f">เบอร์รถ<input id="lbN" value="${h(c.label || '')}" inputmode="text" placeholder="เช่น 15"></label>
+  ${c.label ? '<label class="f" style="margin-top:8px">เหตุผลการแก้ไข<input id="lbW" placeholder="เช่น ใส่เบอร์ผิดคัน"></label>' : ''}
+  <div class="bar" style="margin-top:14px"><button class="btn" data-act="saveLabel" data-c="${h(c.no)}">บันทึกเบอร์รถ</button></div>`
+  : `<p>เบอร์ปัจจุบัน <b>${h(c.label)}</b> — ถ้าผิด แจ้งแอดมินหรือผู้จัดการให้แก้</p>`}`);
+}
+async function saveLabel(no) {
+  const c = cartInfo(sel.site, no); if (!c.no) return;
+  if (!U.name) return userModal();
+  const v = $('#lbN').value.trim(); if (!v) return toast('กรุณาใส่เบอร์รถ', true);
+  if (v === c.label) return close();
+  const dup = cartsOf(sel.site).find(x => x.no !== c.no && (x.label || '').toLowerCase() === v.toLowerCase());
+  if (dup) return toast(`เบอร์ ${v} ใช้กับรถ Serial ${dup.serial || dup.no} แล้ว`, true);
+  const why = c.label ? ($('#lbW')?.value || '').trim() : '';
+  if (c.label && !why) return toast('การแก้เบอร์รถต้องระบุเหตุผล', true);
+  await save('carts', [{...c, label:v}], c.label ? `แก้เบอร์รถ ${c.label} → ${v}` : `ใส่เบอร์รถ ${v}`, why || `Serial ${c.serial || c.no}`);
+  close(); toast(`บันทึกเบอร์ ${v} แล้ว`); render();
 }
 async function saveDaily() {
   if (isLocked(sel.site, sel.date)) return toast('เดือนนี้ผู้จัดการลงนามปิดแล้ว', true);
@@ -1178,6 +1203,7 @@ const ACT = {
   saveDaily, confirmBatch,
   openBd: a => bdModal(a.dataset.id), newBd: () => bdModal(null, {site:sel.fSite || sel.site}),
   saveBd: a => saveBd(a.dataset.id),
+  setLabel: a => labelModal(a.dataset.c), saveLabel: a => saveLabel(a.dataset.c),
   voidDoc: a => voidModal(a.dataset.t, a.dataset.id),
   voidConfirm: a => voidConfirm(a.dataset.t, a.dataset.id),
   acceptBd: async a => { const b = S.bd.find(x => x.id === a.dataset.id); if (!U.name) return userModal(); await save('bd', [{...b, techDate:TODAY, techName:U.name}], 'ช่างรับงาน'); close(); toast(`${b.id} ช่าง ${U.name} รับงานแล้ว`); render(); },
