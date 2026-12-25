@@ -43,6 +43,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--g);border:1.5px solid var(--g)}
 .btn.warn{background:var(--red)}
+.btn.red{background:var(--red);color:#fff}.btn.ghost.red{background:transparent;color:var(--red);border-color:var(--red)}.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .kpi{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1}
 .mut{color:var(--mut)}.sm{font-size:13px}
@@ -188,7 +189,9 @@ const sel = {site:'', date:TODAY, ym:TODAY.slice(0,7), fSite:'', fStat:'', tSite
 let draft = {}, draftKey = '', meta = {checker:'', verifier:''}, IT = [];
 
 const reindex = () => { dIdx = new Map(S.daily.map(r => [r.id, r])); };
-const persist = () => { if (!API_URL) lsSet(LS, JSON.stringify(S)); };
+const VOID = {bd:[], insp:[]};
+const persist = () => { if (!API_URL) lsSet(LS, JSON.stringify({...S, bd:[...S.bd, ...VOID.bd], insp:[...S.insp, ...VOID.insp]})); };
+function splitVoid() { for (const t of ['bd','insp']) { const all = [...S[t], ...VOID[t].filter(v => !S[t].some(x => x.id === v.id))]; VOID[t] = all.filter(x => x.voidAt); S[t] = all.filter(x => !x.voidAt); } }
 const site = id => S.sites.find(s => s.id === id) || {};
 const cartsOf = (sid, role) => S.carts.filter(c => c.site === sid && (!role || c.role === role) && c.active !== false && c.active !== 'false');
 const cartInfo = (sid, no) => S.carts.find(c => c.site === sid && c.no === no) || {};
@@ -199,7 +202,7 @@ const isLocked = (sid, d) => S.locks.some(l => l.id === `${sid}|${d.slice(0,7)}`
 const bdStatus = b => b.doneDate ? (b.noon ? ['แก้ไขก่อน 12:00','a'] : ['ซ่อมเสร็จ','']) : b.techDate ? ['กำลังซ่อม','a'] : ['รอช่างรับงาน','r'];
 function nextNo(form, sid, date, extra = 0) {
   const pre = `${form}-${sid}-${(+date.slice(0,4)+543)%100}${date.slice(5,7)}-`;
-  const arr = form === '059' ? S.bd : S.insp;
+  const arr = form === '059' ? [...S.bd, ...VOID.bd] : [...S.insp, ...VOID.insp];
   const n = arr.filter(x => String(x.id).startsWith(pre)).length + 1 + extra;
   return pre + String(n).padStart(3, '0');
 }
@@ -260,6 +263,7 @@ async function save(t, rows, action, reason = '') {
   const log = {id:'L' + Date.now() + Math.random().toString(36).slice(2,6), ts:now, user:U.name, role:ROLES[U.role], table:t, ref, action, reason};
   S.log.push(log);
   if (t === 'daily') reindex();
+  if (t === 'bd' || t === 'insp') splitVoid();
   persist();
   if (API_URL) {
     try {
@@ -277,7 +281,7 @@ async function load() {
     const raw = lsGet(LS);
     if (raw) { try { S = JSON.parse(raw); } catch (e) { seed(); } } else seed();
   }
-  reindex();
+  splitVoid(); reindex();
   sel.site = sel.site || S.sites[0]?.id || '';
 }
 
@@ -479,8 +483,8 @@ function vBd() {
   return `<h1>บันทึกรายงานรถเสียและอุปกรณ์ประจำสนาม</h1><p class="sub">FM-BR-059 Rev.03 · ${rows.length} ใบ · ใบที่ยังไม่ปิด = รถไม่พร้อมใช้ในตารางสรุปโดยอัตโนมัติ</p>
   <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label>
   <label class="f">สถานะ<select id="fStat"><option value="">ทั้งหมด</option>${opt(['รอช่างรับงาน','กำลังซ่อม','ซ่อมเสร็จ','แก้ไขก่อน 12:00'], sel.fStat)}</select></label><button class="btn" data-act="newBd">+ แจ้งรถเสีย</button><button class="btn ghost" data-act="printForm" data-f="059" data-s="${sel.fSite || sel.site}">พิมพ์ฟอร์ม 059</button></div>
-  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่แจ้ง</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทอาการ</th><th>สาเหตุและอาการเสีย</th><th>ผู้แจ้ง</th><th>ช่างรับงาน</th><th>ซ่อมเสร็จ</th><th>FM-BR-004</th><th>สถานะ</th></tr></thead><tbody>
-  ${rows.map(b => { const [t,c] = bdStatus(b), ins = S.insp.filter(x => x.bd === b.id); return `<tr class="click" data-act="openBd" data-id="${h(b.id)}"><td><b>${h(b.id)}</b></td><td>${thD(b.date)}</td><td>${h(site(b.site).name)}</td><td>${h(b.cart)}</td><td>${h(b.fail)}</td><td>${h(b.symptom)}</td><td>${h(b.reporter)}</td><td>${b.techDate ? thD(b.techDate) + ' ' + h(b.techName) : ''}</td><td>${b.doneDate ? thD(b.doneDate) + ' ' + h(b.doneTech) : ''}</td><td>${ins.map(x => h(x.id)).join('<br>') || (b.doneDate && !b.noon ? '<span class="chip r">ไม่มี</span>' : '')}</td><td><span class="chip ${c}">${t}</span></td></tr>`; }).join('') || '<tr><td colspan="11" class="mut">ไม่มีรายการในเงื่อนไขนี้</td></tr>'}</tbody></table></div>`;
+  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่แจ้ง</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทอาการ</th><th>สาเหตุและอาการเสีย</th><th>ผู้แจ้ง</th><th>ช่างรับงาน</th><th>ซ่อมเสร็จ</th><th>FM-BR-004</th><th>สถานะ</th><th class="noprint"></th></tr></thead><tbody>
+  ${rows.map(b => { const [t,c] = bdStatus(b), ins = S.insp.filter(x => x.bd === b.id); return `<tr class="click" data-act="openBd" data-id="${h(b.id)}"><td><b>${h(b.id)}</b></td><td>${thD(b.date)}</td><td>${h(site(b.site).name)}</td><td>${h(b.cart)}</td><td>${h(b.fail)}</td><td>${h(b.symptom)}</td><td>${h(b.reporter)}</td><td>${b.techDate ? thD(b.techDate) + ' ' + h(b.techName) : ''}</td><td>${b.doneDate ? thD(b.doneDate) + ' ' + h(b.doneTech) : ''}</td><td>${ins.map(x => h(x.id)).join('<br>') || (b.doneDate && !b.noon ? '<span class="chip r">ไม่มี</span>' : '')}</td><td><span class="chip ${c}">${t}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="openBd" data-id="${h(b.id)}">✎ แก้ไข</button> <button class="btn ghost sm red" data-act="voidDoc" data-t="bd" data-id="${h(b.id)}">🗑 ลบ</button></td></tr>`; }).join('') || '<tr><td colspan="12" class="mut">ไม่มีรายการในเงื่อนไขนี้</td></tr>'}</tbody></table></div>${voidList('bd')}`;
 }
 function bdModal(id, pre = {}) {
   const b = id ? S.bd.find(x => x.id === id) : {site:sel.site || S.sites[0].id, date:TODAY, usage:'รถให้บริการ', fail:'ระหว่างให้บริการ', reporter:U.name, code:'', ...pre};
@@ -507,6 +511,7 @@ function bdModal(id, pre = {}) {
   <div class="bar" style="margin-top:14px"><button class="btn" data-act="saveBd" data-id="${h(id || '')}" ${lock ? 'disabled' : ''}>บันทึก</button>
   ${id && !b.techDate ? `<button class="btn ghost" data-act="acceptBd" data-id="${h(id)}">ช่างรับงานวันนี้</button>` : ''}
   ${id && !closed ? `<button class="btn ghost" data-act="closeBd" data-id="${h(id)}">ซ่อมเสร็จ → ทำใบ FM-BR-004</button>` : ''}
+  ${id && !lock ? `<button class="btn ghost red" data-act="voidDoc" data-t="bd" data-id="${h(id)}">🗑 ลบใบนี้</button>` : ''}
   ${lock ? '<span class="chip r">เดือนนี้ปิดแล้ว</span>' : ''}</div>`);
 }
 async function saveBd(id) {
@@ -527,13 +532,52 @@ async function saveBd(id) {
   close(); draftKey = ''; toast(`บันทึก ${b.id} แล้ว`); render();
 }
 
+
+/* ===== ลบ (ยกเลิก) เอกสาร — เก็บไว้ในประวัติ ไม่ลบจริง ===== */
+function voidList(t) {
+  const v = VOID[t].filter(x => (!sel.fSite || x.site === sel.fSite)).sort((a, b) => b.voidAt.localeCompare(a.voidAt));
+  if (!v.length) return '';
+  return `<details style="margin-top:14px"><summary class="sm mut" style="cursor:pointer">ใบที่ถูกลบ (${v.length}) — เก็บไว้เป็นหลักฐาน ISO ไม่นับในสรุป</summary>
+  <div class="card" style="padding:0;margin-top:8px"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่</th><th>สนาม</th><th>เบอร์รถ</th><th>รายละเอียด</th><th>ลบโดย</th><th>เหตุผล</th></tr></thead><tbody>
+  ${v.map(x => `<tr style="opacity:.7"><td><s>${h(x.id)}</s></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(x.cart)}</td><td>${h(x.symptom || x.data || '')}</td><td>${h(x.voidBy)} <span class="sm mut">${h(new Date(x.voidAt).toLocaleString('th-TH'))}</span></td><td>${h(x.voidWhy)}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function voidModal(t, id) {
+  if (!need(['admin','mgr'], 'การลบเอกสาร')) return;
+  const x = S[t].find(r => r.id === id); if (!x) return;
+  if (isLocked(x.site, x.date)) return toast('เดือนนี้ผู้จัดการลงนามปิดแล้ว ลบไม่ได้', true);
+  const ins = t === 'bd' ? S.insp.filter(i => i.bd === id) : [];
+  const closes = t === 'insp' && x.bd ? S.bd.find(b => b.id === x.bd && b.doneDate) : null;
+  modal(`<h2>ลบ ${h(id)}</h2>
+  <p>${t === 'bd' ? `ใบแจ้งรถเสีย รถ <b>${h(x.cart)}</b> แจ้งวันที่ ${thD(x.date)} — ${h(x.symptom)}` : `ใบตรวจเช็ค รถ <b>${h(x.cart)}</b> วันที่ ${thD(x.date)} — ${h(x.data)}`}</p>
+  <div class="note">ใบจะถูกนำออกจากรายการ สรุปความพร้อมใช้ และฟอร์มที่พิมพ์ แต่ยังเก็บไว้ใน "ใบที่ถูกลบ" พร้อมชื่อผู้ลบและเหตุผล เพื่อให้ผู้ตรวจ ISO ตรวจสอบได้ · เลขที่ใบนี้จะไม่ถูกนำกลับมาใช้ซ้ำ</div>
+  ${ins.length ? `<p class="red">มีใบตรวจเช็ค ${ins.map(i => h(i.id)).join(', ')} ผูกอยู่ จะถูกลบไปด้วย</p>` : ''}
+  ${closes ? `<p class="red">ใบนี้ปิดงาน ${h(closes.id)} อยู่ — ลบแล้วใบ 059 จะกลับเป็น "กำลังซ่อม"</p>` : ''}
+  <label class="f">เหตุผลการลบ (บังคับ)<input id="vWhy" placeholder="เช่น บันทึกซ้ำ / ผู้ใช้กรอกผิดรายการ / ทดสอบระบบ"></label>
+  <div class="bar" style="margin-top:14px"><button class="btn red" data-act="voidConfirm" data-t="${t}" data-id="${h(id)}">ยืนยันลบ</button><button class="btn ghost" data-act="close">ยกเลิก</button></div>`);
+}
+async function voidConfirm(t, id) {
+  const why = $('#vWhy').value.trim(); if (why.length < 4) return toast('กรุณาระบุเหตุผลการลบ', true);
+  const x = S[t].find(r => r.id === id); if (!x) return;
+  const now = new Date().toISOString(), mark = r => ({...r, voidAt:now, voidBy:U.name, voidWhy:why});
+  if (t === 'bd') {
+    const ins = S.insp.filter(i => i.bd === id).map(mark);
+    if (ins.length) await save('insp', ins, 'ลบ 004 (พร้อมใบ 059 ' + id + ')', why);
+    await save('bd', [mark(x)], 'ลบ 059', why);
+  } else {
+    const b = x.bd && S.bd.find(y => y.id === x.bd && y.doneDate && !S.insp.some(i => i.id !== id && i.bd === y.id && i.result !== 'ชำรุด'));
+    await save('insp', [mark(x)], 'ลบ 004', why);
+    if (b) await save('bd', [{...b, doneDate:'', doneTech:''}], 'เปิด 059 กลับ (ลบใบ 004 ที่ปิดงาน)', why);
+  }
+  close(); toast(`ลบ ${id} แล้ว · เก็บไว้ในใบที่ถูกลบ`); render();
+}
+
 /* ===== หน้า: 004 ตรวจเช็ค/ซ่อม ===== */
 function vInsp() {
   const rows = S.insp.filter(x => (!sel.fSite || x.site === sel.fSite) && x.date.startsWith(sel.ym)).sort((a, b) => b.date.localeCompare(a.date));
   return `<h1>แบบฟอร์มตรวจเช็ครถ (Inspection Form)</h1><p class="sub">FM-BR-004-07/66 Rev.01 · ${rows.length} ใบ · ใบที่ผูกกับ 059 จะปิดใบแจ้งเสียและคืนสถานะพร้อมใช้ให้รถ</p>
   <div class="bar"><label class="f">เดือน<input type="month" id="fYm" value="${sel.ym}"></label><label class="f">สนาม<select id="fSite">${siteOpts(sel.fSite, true)}</select></label><button class="btn" data-act="newInsp">+ ใบตรวจเช็คใหม่</button></div>
-  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทงาน</th><th>ผล</th><th>อ้างอิง 059</th><th>ข้อมูลการตรวจเช็คและซ่อมบำรุง</th><th>ช่าง</th></tr></thead><tbody>
-  ${rows.map(x => `<tr class="click" data-act="openInsp" data-id="${h(x.id)}"><td><b>${h(x.id)}</b></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(x.cart)}</td><td>${h(x.job)}</td><td><span class="chip ${x.result === 'ชำรุด' ? 'r' : x.result === 'แก้ไข' ? 'a' : ''}">${h(x.result)}</span></td><td>${h(x.bd || '—')}</td><td>${h(x.data)}</td><td>${h(x.tech)}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">ไม่มีรายการ</td></tr>'}</tbody></table></div>`;
+  <div class="card" style="padding:0"><table class="stack"><thead><tr><th>เลขที่</th><th>วันที่</th><th>สนาม</th><th>เบอร์รถ</th><th>ประเภทงาน</th><th>ผล</th><th>อ้างอิง 059</th><th>ข้อมูลการตรวจเช็คและซ่อมบำรุง</th><th>ช่าง</th><th></th></tr></thead><tbody>
+  ${rows.map(x => `<tr class="click" data-act="openInsp" data-id="${h(x.id)}"><td><b>${h(x.id)}</b></td><td>${thD(x.date)}</td><td>${h(site(x.site).name)}</td><td>${h(x.cart)}</td><td>${h(x.job)}</td><td><span class="chip ${x.result === 'ชำรุด' ? 'r' : x.result === 'แก้ไข' ? 'a' : ''}">${h(x.result)}</span></td><td>${h(x.bd || '—')}</td><td>${h(x.data)}</td><td>${h(x.tech)}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="openInsp" data-id="${h(x.id)}">✎ แก้ไข</button> <button class="btn ghost sm red" data-act="voidDoc" data-t="insp" data-id="${h(x.id)}">🗑 ลบ</button></td></tr>`).join('') || '<tr><td colspan="10" class="mut">ไม่มีรายการ</td></tr>'}</tbody></table></div>${voidList('insp')}`;
 }
 function inspModal(id, pre = {}) {
   const x = id ? S.insp.find(i => i.id === id) : {site:sel.site || S.sites[0].id, date:TODAY, job:'งานสัมปทาน', result:'แก้ไข', tech:U.role === 'tech' ? U.name : '', items:'', ...pre};
@@ -558,7 +602,7 @@ function inspModal(id, pre = {}) {
   <label class="f" style="margin-top:8px">หมายเหตุ<input id="iRem" value="${h(x.remark)}"></label>
   ${id ? '<label class="f" style="margin-top:8px">เหตุผลการแก้ไข<input id="iWhy"></label>' : ''}
   <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="iClose" style="min-height:auto;width:22px;height:22px" ${!id && x.bd && x.result !== 'ชำรุด' ? 'checked' : ''}> ซ่อมเสร็จ — ปิดใบแจ้งเสีย 059 ที่อ้างอิงในวันที่ตรวจเช็คนี้</label>
-  <div class="bar"><button class="btn" data-act="saveInsp" data-id="${h(id || '')}">บันทึกใบตรวจเช็ค</button>${id ? `<button class="btn ghost" data-act="printForm" data-f="004" data-s="${h(x.site)}" data-c="${h(x.cart)}">พิมพ์ FM-BR-004 รถคันนี้</button>` : ''}</div>`);
+  <div class="bar"><button class="btn" data-act="saveInsp" data-id="${h(id || '')}">บันทึกใบตรวจเช็ค</button>${id ? `<button class="btn ghost red" data-act="voidDoc" data-t="insp" data-id="${h(id)}">🗑 ลบใบนี้</button>` : ''}${id ? `<button class="btn ghost" data-act="printForm" data-f="004" data-s="${h(x.site)}" data-c="${h(x.cart)}">พิมพ์ FM-BR-004 รถคันนี้</button>` : ''}</div>`);
 }
 async function saveInsp(id) {
   const old = id ? S.insp.find(i => i.id === id) : null;
@@ -928,7 +972,7 @@ function pDate(v) {
 }
 const matchList = (list, v) => { v = String(v || '').trim(); if (!v) return ''; return list.find(x => x === v) || list.find(x => x.includes(v) || v.includes(x.replace(/\s*\(.*\)/, ''))) || null; };
 function genId(form, sid, date, used) {
-  const pre = `${form}-${sid}-${(+date.slice(0,4)+543)%100}${date.slice(5,7)}-`, arr = form === '059' ? S.bd : S.insp;
+  const pre = `${form}-${sid}-${(+date.slice(0,4)+543)%100}${date.slice(5,7)}-`, arr = form === '059' ? [...S.bd, ...VOID.bd] : [...S.insp, ...VOID.insp];
   let n = 1, id; do { id = pre + String(n++).padStart(3, '0'); } while (arr.some(x => x.id === id) || used.has(id));
   used.add(id); return id;
 }
@@ -1127,6 +1171,8 @@ const ACT = {
   saveDaily, confirmBatch,
   openBd: a => bdModal(a.dataset.id), newBd: () => bdModal(null, {site:sel.fSite || sel.site}),
   saveBd: a => saveBd(a.dataset.id),
+  voidDoc: a => voidModal(a.dataset.t, a.dataset.id),
+  voidConfirm: a => voidConfirm(a.dataset.t, a.dataset.id),
   acceptBd: async a => { const b = S.bd.find(x => x.id === a.dataset.id); if (!U.name) return userModal(); await save('bd', [{...b, techDate:TODAY, techName:U.name}], 'ช่างรับงาน'); close(); toast(`${b.id} ช่าง ${U.name} รับงานแล้ว`); render(); },
   closeBd: a => { const b = S.bd.find(x => x.id === a.dataset.id); inspModal(null, {site:b.site, cart:b.cart, bd:b.id, tech:b.techName || (U.role === 'tech' ? U.name : ''), customer:b.reporter}); },
   openInsp: a => inspModal(a.dataset.id), newInsp: () => inspModal(null, {site:sel.fSite || sel.site}),
