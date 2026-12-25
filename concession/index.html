@@ -931,7 +931,9 @@ function fLeg(sid, a, z) {
 function vForms() {
   const f = sel.pf || '062', sid = sel.pSite || sel.site;
   const legM = [...new Set(LEG().map(l => l.ym))].sort();
-  const a = sel.pA || (f === 'leg' && legM.length ? legM[0] : sel.ym), z = (sel.pB && sel.pB >= a) ? sel.pB : (f === 'leg' && legM.length && !sel.pB ? legM[legM.length - 1] : a);
+  const bdM = [...new Set(S.bd.filter(b => b.site === sid).map(b => b.date.slice(0,7)))].sort();
+  const a = sel.pA || (f === 'leg' && legM.length ? legM[0] : f === '059' && bdM.length ? bdM[0] : sel.ym);
+  const z = (sel.pB && sel.pB >= a) ? sel.pB : (f === 'leg' && legM.length && !sel.pB ? legM[legM.length - 1] : f === '059' && !sel.pA && bdM.length ? (bdM[bdM.length - 1] > sel.ym ? bdM[bdM.length - 1] : sel.ym) : a);
   const carts = cartsOf(sid), cnt = no => S.insp.filter(x => x.site === sid && x.cart === no).length;
   const no = sel.pCart && carts.some(c => c.no === sel.pCart) ? sel.pCart : (carts.find(c => cnt(c.no)) || carts[0] || {}).no;
   const nSheets = Math.max(1, Math.ceil(cnt(no) / 24)), sheet = sel.pSh != null && (sel.pSh === 'all' || +sel.pSh < nSheets) ? sel.pSh : 'all';
@@ -949,6 +951,7 @@ function vForms() {
     <button class="btn ghost" data-act="pAll" data-s="${sid}">ตั้งแต่เริ่มบันทึก</button>`}
   <button class="btn" data-act="doPrint">พิมพ์ / บันทึก PDF</button></div>
   <p class="sm mut">${f === '004' ? `รถ ${h(no)} ตรวจแล้ว ${ins.length} ครั้ง${ins.length ? ` ตั้งแต่ ${thD(ins[0].date)}` : ''} · แผ่นเต็มแล้วเก็บเข้าแฟ้มได้เลย พิมพ์เฉพาะแผ่นล่าสุดเมื่อมีการตรวจเพิ่ม` : f === 'leg' ? `${months.filter(m => legacyFor(sid, m)).length} หน้า (เดือนละหน้า) · เอกสารประกอบ CAR ระบุชัดว่าไม่ใช่ FM-BR-062` : f === '059' ? `${nBd} ใบในช่วงที่เลือก · เลขลำดับต่อจากใบก่อนหน้าเสมอ ไม่เริ่ม 1 ใหม่ทุกเดือน` : `${months.length} เดือน`} · ตั้งค่าเครื่องพิมพ์: A4 · ระยะขอบ “ไม่มี” · เปิด “กราฟิกพื้นหลัง”</p>
+  ${f === '059' && !nBd ? `<div class="note" style="border-left-color:var(--red)"><b>ไม่มีใบ 059 ของ${h(site(sid).name)}ในช่วงที่เลือก</b> — ${bdM.length ? `สนามนี้มีใบในเดือน ${bdM.map(m => thYM(m)).join(', ')} · กด "ตั้งแต่เริ่มบันทึก" เพื่อพิมพ์ทั้งหมด` : 'สนามนี้ยังไม่มีใบ 059 ในระบบ'}</div>` : ''}
   ${inFrame ? '<div class="note">หน้าตัวอย่างนี้เปิดอยู่ในกรอบของ claude.ai ซึ่งปิดการสั่งพิมพ์ไว้ — ปุ่มพิมพ์จะใช้ได้เมื่อเปิดจาก GitHub Pages หรือเปิดไฟล์ index.html ในเบราว์เซอร์โดยตรง</div>' : ''}</div>
   <div class="pgs">${pages}</div>`;
 }
