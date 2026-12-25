@@ -932,13 +932,16 @@ function vForms() {
   const f = sel.pf || '062', sid = sel.pSite || sel.site;
   const legM = [...new Set(LEG().map(l => l.ym))].sort();
   const bdM = [...new Set(S.bd.filter(b => b.site === sid).map(b => b.date.slice(0,7)))].sort();
-  const a = sel.pA || (f === 'leg' && legM.length ? legM[0] : f === '059' && bdM.length ? bdM[0] : sel.ym);
-  const z = (sel.pB && sel.pB >= a) ? sel.pB : (f === 'leg' && legM.length && !sel.pB ? legM[legM.length - 1] : f === '059' && !sel.pA && bdM.length ? (bdM[bdM.length - 1] > sel.ym ? bdM[bdM.length - 1] : sel.ym) : a);
+  const dM = [...new Set(S.daily.filter(r => r.site === sid).map(r => r.date.slice(0,7)))].sort();
+  const hasM = f === '059' ? bdM : f === '062' ? dM : [];
+  const a = sel.pA || (f === 'leg' && legM.length ? legM[0] : hasM.length ? hasM[0] : sel.ym);
+  const z = (sel.pB && sel.pB >= a) ? sel.pB : (f === 'leg' && legM.length && !sel.pB ? legM[legM.length - 1] : !sel.pA && hasM.length ? (hasM[hasM.length - 1] > sel.ym ? hasM[hasM.length - 1] : sel.ym) : a);
   const carts = cartsOf(sid), cnt = no => S.insp.filter(x => x.site === sid && x.cart === no).length;
   const no = sel.pCart && carts.some(c => c.no === sel.pCart) ? sel.pCart : (carts.find(c => cnt(c.no)) || carts[0] || {}).no;
   const nSheets = Math.max(1, Math.ceil(cnt(no) / 24)), sheet = sel.pSh != null && (sel.pSh === 'all' || +sel.pSh < nSheets) ? sel.pSh : 'all';
   const months = monthsBetween(a, z);
-  const pages = f === '062' ? months.map(m => f062(sid, m)).join('') : f === '059' ? f059(sid, a, z) : f === 'leg' ? fLeg(sid, a, z) : f004(sid, no, sheet);
+  const m062 = months.filter(m => dM.includes(m)).length ? months.filter(m => dM.includes(m)) : [z];
+  const pages = f === '062' ? m062.map(m => f062(sid, m)).join('') : f === '059' ? f059(sid, a, z) : f === 'leg' ? fLeg(sid, a, z) : f004(sid, no, sheet);
   const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   const nBd = S.bd.filter(b => b.site === sid && b.date.slice(0,7) >= a && b.date.slice(0,7) <= z).length;
   const ins = insp004(sid, no);
@@ -950,7 +953,7 @@ function vForms() {
   : `<label class="f">ตั้งแต่เดือน<input type="month" id="pA" value="${a}"></label><label class="f">ถึงเดือน<input type="month" id="pB" value="${z}" min="${a}"></label>
     <button class="btn ghost" data-act="pAll" data-s="${sid}">ตั้งแต่เริ่มบันทึก</button>`}
   <button class="btn" data-act="doPrint">พิมพ์ / บันทึก PDF</button></div>
-  <p class="sm mut">${f === '004' ? `รถ ${h(no)} ตรวจแล้ว ${ins.length} ครั้ง${ins.length ? ` ตั้งแต่ ${thD(ins[0].date)}` : ''} · แผ่นเต็มแล้วเก็บเข้าแฟ้มได้เลย พิมพ์เฉพาะแผ่นล่าสุดเมื่อมีการตรวจเพิ่ม` : f === 'leg' ? `${months.filter(m => legacyFor(sid, m)).length} หน้า (เดือนละหน้า) · เอกสารประกอบ CAR ระบุชัดว่าไม่ใช่ FM-BR-062` : f === '059' ? `${nBd} ใบในช่วงที่เลือก · เลขลำดับต่อจากใบก่อนหน้าเสมอ ไม่เริ่ม 1 ใหม่ทุกเดือน` : `${months.length} เดือน`} · ตั้งค่าเครื่องพิมพ์: A4 · ระยะขอบ “ไม่มี” · เปิด “กราฟิกพื้นหลัง”</p>
+  <p class="sm mut">${f === '004' ? `รถ ${h(no)} ตรวจแล้ว ${ins.length} ครั้ง${ins.length ? ` ตั้งแต่ ${thD(ins[0].date)}` : ''} · แผ่นเต็มแล้วเก็บเข้าแฟ้มได้เลย พิมพ์เฉพาะแผ่นล่าสุดเมื่อมีการตรวจเพิ่ม` : f === 'leg' ? `${months.filter(m => legacyFor(sid, m)).length} หน้า (เดือนละหน้า) · เอกสารประกอบ CAR ระบุชัดว่าไม่ใช่ FM-BR-062` : f === '059' ? `${nBd} ใบในช่วงที่เลือก · เลขลำดับต่อจากใบก่อนหน้าเสมอ ไม่เริ่ม 1 ใหม่ทุกเดือน` : `${dM.some(m => months.includes(m)) ? `${m062.length} หน้า (เฉพาะเดือนที่มีบันทึก: ${m062.map(m => thYM(m)).join(', ')})` : 'ยังไม่มีบันทึก 062 ในช่วงนี้ — พิมพ์เป็นฟอร์มเปล่า'}`} · ตั้งค่าเครื่องพิมพ์: A4 · ระยะขอบ “ไม่มี” · เปิด “กราฟิกพื้นหลัง”</p>
   ${f === '059' && !nBd ? `<div class="note" style="border-left-color:var(--red)"><b>ไม่มีใบ 059 ของ${h(site(sid).name)}ในช่วงที่เลือก</b> — ${bdM.length ? `สนามนี้มีใบในเดือน ${bdM.map(m => thYM(m)).join(', ')} · กด "ตั้งแต่เริ่มบันทึก" เพื่อพิมพ์ทั้งหมด` : 'สนามนี้ยังไม่มีใบ 059 ในระบบ'}</div>` : ''}
   ${inFrame ? '<div class="note">หน้าตัวอย่างนี้เปิดอยู่ในกรอบของ claude.ai ซึ่งปิดการสั่งพิมพ์ไว้ — ปุ่มพิมพ์จะใช้ได้เมื่อเปิดจาก GitHub Pages หรือเปิดไฟล์ index.html ในเบราว์เซอร์โดยตรง</div>' : ''}</div>
   <div class="pgs">${pages}</div>`;
