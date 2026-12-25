@@ -1102,7 +1102,7 @@ function carItems() {
     const key = o => JSON.stringify([o.ready, o.notReady, o.rep]);
     const dup = LEG().find(o => o.id !== L.id && o.site === L.site && key(o) === key(L) && o.ym < L.ym);
     if (dup) { add('dup', 'high', `ตัวเลขทั้งเดือนซ้ำกับ${thYM(dup.ym)} (คัดลอกมา)`, 'เทียบกับใบ 062/059 กระดาษว่าเดือนนี้รถคันไหนเสียจริง แล้วนำเข้า 059 ตามจริง · ห้ามแก้ไฟล์ Excel เดิม ให้ชี้แจงใน CAR'); }
-    if (L.header && !L.header.includes(TH_M[+L.ym.slice(5,7)-1])) add('hdr', 'mid', `หัวตารางเขียนว่า “${L.header}”`, 'ชี้แจงใน CAR ว่าหัวตารางพิมพ์ผิด (ไม่ต้องแก้ไฟล์เดิม) · ระบบใหม่ใส่เดือนให้อัตโนมัติ');
+    if (L.header && !L.header.includes(TH_M[+L.ym.slice(5,7)-1])) add('hdr', 'mid', `หัวตารางเขียนว่า “${L.header}”`, 'ชี้แจงใน CAR ว่าหัวตารางพิมพ์ผิด (ไม่ต้องแก้ไฟล์เดิม) · ระบบใหม่ใส่เดือนให้อัตโนมัติ', {ok:1, total:1, txt:`แก้แล้ว: ใบสรุปข้อมูลเดิมในระบบพิมพ์หัวเป็น “${thYM(L.ym)}” ตามข้อมูลจริง · ไฟล์ Excel เดิมเก็บไว้ตามสภาพเป็นหลักฐาน`});
     const over = d.filter(i => L.pct[i] > 1);
     if (over.length) add('over', 'mid', `% พร้อมใช้เกิน 100% จำนวน ${over.length} วัน`, 'สาเหตุ: นับรถสำรองเป็นรถทดแทนทั้งที่ไม่มีรถเสีย · ระบบใหม่นับรถทดแทนเฉพาะที่ผูกกับใบ 059 แล้ว — อ้างใน CAR เป็นการแก้ไขป้องกัน');
     const mis = d.filter(i => (L.ready[i] || L.notReady[i]) && (+L.ready[i] || 0) + (+L.notReady[i] || 0) !== con);
@@ -1122,7 +1122,7 @@ function carItems() {
   }
   return out.map(it => { const r = carRec(it.key); const st = it.auto && it.auto.ok === it.auto.total ? 'done' : (r.status || 'todo'); return {...it, status:st, owner:r.owner || '', note:r.note || '', autoDone:!!(it.auto && it.auto.ok === it.auto.total)}; });
 }
-const carRow = it => { const [, t, c] = CAR_ST.find(s => s[0] === it.status); return `<div class="iss"><span class="chip ${c}">${t}</span><span><b>${h(site(it.site).name)} · ${h(thYM(it.ym))}</b> — ${h(it.title)}<br><span class="sm mut">${h(it.todo)}</span>${it.auto ? `<br><span class="sm" style="color:${it.autoDone ? 'var(--g)' : 'var(--red)'}">ใบ 059 ในระบบตรงกับตัวเลขเดิม ${it.auto.ok}/${it.auto.total} วัน${it.autoDone ? ' ✓' : ''}</span>` : ''}${it.owner || it.note ? `<br><span class="sm">${it.owner ? 'ผู้รับผิดชอบ: ' + h(it.owner) : ''}${it.owner && it.note ? ' · ' : ''}${it.note ? 'หมายเหตุ: ' + h(it.note) : ''}</span>` : ''}</span><button class="btn ghost" data-act="carEdit" data-k="${h(it.key)}">อัปเดต</button></div>`; };
+const carRow = it => { const [, t, c] = CAR_ST.find(s => s[0] === it.status); return `<div class="iss"><span class="chip ${c}">${t}</span><span><b>${h(site(it.site).name)} · ${h(thYM(it.ym))}</b> — ${h(it.title)}<br><span class="sm mut">${h(it.todo)}</span>${it.auto ? `<br><span class="sm" style="color:${it.autoDone ? 'var(--g)' : 'var(--red)'}">${it.auto.txt ? h(it.auto.txt) : `ใบ 059 ในระบบตรงกับตัวเลขเดิม ${it.auto.ok}/${it.auto.total} วัน`}${it.autoDone ? ' ✓' : ''}</span>` : ''}${it.owner || it.note ? `<br><span class="sm">${it.owner ? 'ผู้รับผิดชอบ: ' + h(it.owner) : ''}${it.owner && it.note ? ' · ' : ''}${it.note ? 'หมายเหตุ: ' + h(it.note) : ''}</span>` : ''}</span><button class="btn ghost" data-act="carEdit" data-k="${h(it.key)}">อัปเดต</button></div>`; };
 function vCar() {
   const all = carItems(), f = sel.carSite || '', fs = sel.carSt || 'open';
   const rows = all.filter(it => (!f || it.site === f) && (fs === 'all' || (fs === 'open' ? it.status !== 'done' : it.status === fs)));
@@ -1140,7 +1140,7 @@ function vCar() {
 function carModal(key) {
   const it = carItems().find(x => x.key === key); if (!it) return;
   modal(`<h2>${h(site(it.site).name)} · ${h(thYM(it.ym))}</h2><p><b>${h(it.title)}</b></p><p class="sm mut">${h(it.todo)}</p>
-  ${it.auto ? `<div class="note">ใบ 059 ในระบบตรงกับตัวเลขเดิม ${it.auto.ok}/${it.auto.total} วัน — รายการนี้จะเสร็จเองเมื่อครบ</div>` : ''}
+  ${it.auto ? `<div class="note">${it.auto.txt ? h(it.auto.txt) : `ใบ 059 ในระบบตรงกับตัวเลขเดิม ${it.auto.ok}/${it.auto.total} วัน — รายการนี้จะเสร็จเองเมื่อครบ`}</div>` : ''}
   <div class="fg"><label class="f">สถานะ<select id="cSt" ${it.autoDone ? 'disabled' : ''}>${opt(CAR_ST.map(s => [s[0], s[1]]), it.status)}</select></label><label class="f">ผู้รับผิดชอบ<input id="cOw" value="${h(it.owner)}" placeholder="ชื่อ"></label></div>
   <label class="f">หมายเหตุ / หลักฐาน (เช่น เลขที่เอกสาร, ที่เก็บแฟ้ม)<textarea id="cNo">${h(it.note)}</textarea></label>
   <div class="bar" style="margin-top:12px"><button class="btn" data-act="carSave" data-k="${h(key)}">บันทึก</button></div>`);
