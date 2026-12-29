@@ -431,7 +431,8 @@ function vDaily() {
     const ob = bdOpenFor(sel.site, c.no, sel.date)[0];
     return `<div class="cart ${ob ? 'down' : ''}"><div class="cno" data-act="setLabel" data-c="${h(c.no)}" role="button" title="${c.label ? 'แก้เบอร์รถ' : 'แตะเพื่อใส่เบอร์รถที่พ่นบนตัวรถ'}" style="cursor:pointer;${(c.label || c.no).length > 6 ? 'font-size:14px' : ''}">${c.label ? h(c.label) : `<span style="font-size:12px;color:var(--a,#e0a030)">✎ ใส่เบอร์</span>`}<small>${c.role === 'spare' ? 'รถสำรอง · ' : ''}${h(c.serial || (c.label ? '' : c.no))}</small></div>${ob ? `<button class="link" data-act="openBd" data-id="${h(ob.id)}">${h(ob.id)}</button>` : ''}
     <div class="seg" role="group" aria-label="ผลตรวจรถ ${h(c.no)}">${Object.keys(CODES).map(k => `<button data-act="setCode" data-c="${h(c.no)}" data-k="${k}" class="${draft[c.no] === k ? 'on k' + k : ''}" aria-pressed="${draft[c.no] === k}" title="${h(CODE_TXT[k] || 'ปกติ')}">${CODES[k]}</button>`).join('')}</div></div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+  ${['admin','mgr'].includes(U.role) ? `<div class="bar" style="margin-top:12px"><button class="btn ghost" data-act="addCart">+ เพิ่มรถเข้าสนามนี้</button><span class="sm mut">นำรถออก: แตะที่เบอร์รถของคันนั้น</span></div>` : ''}`;
 }
 
 function labelModal(no) {
@@ -443,7 +444,44 @@ function labelModal(no) {
   ${canEdit ? `<label class="f">เบอร์รถ<input id="lbN" value="${h(c.label || '')}" inputmode="text" placeholder="เช่น 15"></label>
   ${c.label ? '<label class="f" style="margin-top:8px">เหตุผลการแก้ไข<input id="lbW" placeholder="เช่น ใส่เบอร์ผิดคัน"></label>' : ''}
   <div class="bar" style="margin-top:14px"><button class="btn" data-act="saveLabel" data-c="${h(c.no)}">บันทึกเบอร์รถ</button></div>`
-  : `<p>เบอร์ปัจจุบัน <b>${h(c.label)}</b> — ถ้าผิด แจ้งแอดมินหรือผู้จัดการให้แก้</p>`}`);
+  : `<p>เบอร์ปัจจุบัน <b>${h(c.label)}</b> — ถ้าผิด แจ้งแอดมินหรือผู้จัดการให้แก้</p>`}
+  ${['admin','mgr'].includes(U.role) ? `<hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><h3 style="margin:0 0 6px">นำรถคันนี้ออกจากสนาม</h3>
+  <p class="sm mut">ใช้เมื่อรถไม่ได้อยู่ในสนามนี้ (ไม่มีจริง ย้ายสนาม ส่งคืน) ประวัติเดิมของรถยังเก็บไว้ ระบบบันทึกชื่อผู้นำออกและเหตุผล</p>
+  <label class="f">เหตุผล<input id="rmW" placeholder="เช่น ไม่มีรถคันนี้ในสนาม / ย้ายไปสนามอื่น"></label>
+  <div class="bar" style="margin-top:10px"><button class="btn ghost red" data-act="removeCart" data-c="${h(c.no)}">นำออกจากสนาม</button></div>` : ''}`);
+}
+async function removeCart(no) {
+  if (!need(['admin','mgr'], 'การนำรถออก')) return;
+  const c = cartInfo(sel.site, no); if (!c.no) return;
+  const why = ($('#rmW')?.value || '').trim(); if (why.length < 4) return toast('กรุณาระบุเหตุผล', true);
+  const ob = S.bd.filter(b => b.site === sel.site && b.cart === no && !b.doneDate);
+  if (ob.length) return toast(`รถคันนี้มีใบ 059 ค้างอยู่ (${ob.map(b => b.id).join(', ')}) ต้องปิดหรือลบใบก่อน`, true);
+  await save('carts', [{...c, active:false, removedAt:new Date().toISOString(), removedBy:U.name, removedWhy:why}], `นำรถออกจากสนาม ${c.label || c.serial || c.no}`, why);
+  close(); toast('นำรถออกจากสนามแล้ว'); render();
+}
+function addCartModal() {
+  if (!need(['admin','mgr'], 'การเพิ่มรถ')) return;
+  modal(`<h2>เพิ่มรถเข้า${h(site(sel.site).name)}</h2>
+  <div class="fg"><label class="f">Serial (ตามป้ายบนรถ)<input id="acS" placeholder="เช่น PQ0811-884956"></label>
+  <label class="f">เบอร์รถที่พ่นบนตัวรถ<input id="acN" placeholder="เช่น 101"></label>
+  <label class="f">รุ่นรถ<input id="acM" placeholder="เช่น PRECEDENT 2 seater"></label>
+  <label class="f">สี<input id="acC"></label>
+  <label class="f">ประเภท<select id="acR"><option value="contract">รถตามสัญญา</option><option value="spare">รถสำรอง</option></select></label>
+  <label class="f">เหตุผล<input id="acW" placeholder="เช่น รถเข้าสนามใหม่ / ตกหล่นจากทะเบียน"></label></div>
+  <div class="bar" style="margin-top:14px"><button class="btn" data-act="saveNewCart">เพิ่มรถ</button></div>`);
+}
+async function saveNewCart() {
+  const sid = sel.site, serial = $('#acS').value.trim(), label = $('#acN').value.trim(), why = $('#acW').value.trim();
+  if (!serial) return toast('กรุณาใส่ Serial', true);
+  if (why.length < 4) return toast('กรุณาระบุเหตุผล', true);
+  const all = S.carts.filter(c => c.site === sid);
+  const old = all.find(c => (c.serial || c.no) === serial);
+  if (old && old.active !== false && old.active !== 'false') return toast('รถ Serial นี้มีอยู่ในสนามแล้ว', true);
+  if (label && cartsOf(sid).some(c => (c.label || '').toLowerCase() === label.toLowerCase())) return toast(`เบอร์ ${label} ใช้กับรถคันอื่นแล้ว`, true);
+  const row = old ? {...old, active:true, label:label || old.label || '', model:$('#acM').value.trim() || old.model, color:$('#acC').value.trim() || old.color, role:$('#acR').value, removedAt:'', removedBy:'', removedWhy:''}
+    : {id:`${sid}-${serial}`, site:sid, no:serial, serial, label, model:$('#acM').value.trim(), color:$('#acC').value.trim(), role:$('#acR').value, active:true};
+  await save('carts', [row], `${old ? 'นำรถกลับเข้าสนาม' : 'เพิ่มรถ'} ${label || serial}`, why);
+  close(); toast('เพิ่มรถแล้ว'); render();
 }
 async function saveLabel(no) {
   const c = cartInfo(sel.site, no); if (!c.no) return;
@@ -1204,6 +1242,7 @@ const ACT = {
   openBd: a => bdModal(a.dataset.id), newBd: () => bdModal(null, {site:sel.fSite || sel.site}),
   saveBd: a => saveBd(a.dataset.id),
   setLabel: a => labelModal(a.dataset.c), saveLabel: a => saveLabel(a.dataset.c),
+  removeCart: a => removeCart(a.dataset.c), addCart: () => addCartModal(), saveNewCart: () => saveNewCart(),
   voidDoc: a => voidModal(a.dataset.t, a.dataset.id),
   voidConfirm: a => voidConfirm(a.dataset.t, a.dataset.id),
   acceptBd: async a => { const b = S.bd.find(x => x.id === a.dataset.id); if (!U.name) return userModal(); await save('bd', [{...b, techDate:TODAY, techName:U.name}], 'ช่างรับงาน'); close(); toast(`${b.id} ช่าง ${U.name} รับงานแล้ว`); render(); },
