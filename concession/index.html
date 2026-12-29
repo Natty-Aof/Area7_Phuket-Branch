@@ -193,7 +193,11 @@ const VOID = {bd:[], insp:[]};
 const persist = () => { if (!API_URL) lsSet(LS, JSON.stringify({...S, bd:[...S.bd, ...VOID.bd], insp:[...S.insp, ...VOID.insp]})); };
 function splitVoid() { for (const t of ['bd','insp']) { const all = [...S[t], ...VOID[t].filter(v => !S[t].some(x => x.id === v.id))]; VOID[t] = all.filter(x => x.voidAt); S[t] = all.filter(x => !x.voidAt); } }
 const site = id => S.sites.find(s => s.id === id) || {};
-const cartsOf = (sid, role) => S.carts.filter(c => c.site === sid && (!role || c.role === role) && c.active !== false && c.active !== 'false');
+const isAct = c => c.active !== false && c.active !== 'false';
+// รถอยู่ในสนามวันที่ d หรือไม่ — รถที่นำออกแล้ว นับถึงก่อนวันออก (outFrom) · รถที่เพิ่มใหม่ นับตั้งแต่วันเข้า (inFrom)
+const onSite = (c, d) => { if (!d) return isAct(c); if (c.inFrom && d < c.inFrom) return false; return isAct(c) || !!(c.outFrom && d < c.outFrom); };
+const cartsOf = (sid, role, d) => S.carts.filter(c => c.site === sid && (!role || c.role === role) && onSite(c, d));
+const cartsInMonth = (sid, ym) => { const nd = daysIn(ym); return S.carts.filter(c => c.site === sid && Array.from({length:nd}, (_, i) => `${ym}-${pad(i+1)}`).some(d => onSite(c, d))); };
 const cartInfo = (sid, no) => S.carts.find(c => c.site === sid && c.no === no) || {};
 const lbl = (sid, no) => { const c = cartInfo(sid, no); return c.label || no || ''; }; // เบอร์รถที่พ่นบนตัวรถ (ถ้ามี) — รหัสภายในยังเป็น Serial
 const openOn = (b, d) => b.date <= d && (!b.doneDate || b.doneDate > d);
@@ -209,13 +213,13 @@ function nextNo(form, sid, date, extra = 0) {
 }
 function freeSpares(sid, d, exceptId) {
   const used = new Set(S.bd.filter(b => b.site === sid && b.id !== exceptId && openOn(b, d) && b.repCart).map(b => b.repCart));
-  return cartsOf(sid, 'spare').filter(c => !used.has(c.no) && !bdOpenFor(sid, c.no, d).length).map(c => c.no);
+  return cartsOf(sid, 'spare', d).filter(c => !used.has(c.no) && !bdOpenFor(sid, c.no, d).length).map(c => c.no);
 }
 
 /* ความพร้อมใช้ — คำนวณจากใบ 059 เท่านั้น ไม่มีการพิมพ์ตัวเลขเอง */
 function avail(sid, d) {
   const st = site(sid), con = +st.contract || 0;
-  const cn = new Set(cartsOf(sid, 'contract').map(c => c.no));
+  const cn = new Set(cartsOf(sid, 'contract', d).map(c => c.no));
   const open = S.bd.filter(b => b.site === sid && openOn(b, d) && cn.has(b.cart));
   const down = [...new Set(open.map(b => b.cart))];
   const reps = [...new Set(open.filter(b => b.repCart).map(b => b.repCart))];
@@ -227,9 +231,9 @@ function avail(sid, d) {
 function audit(ym, sid) {
   const out = [], nd = daysIn(ym), start = ym + '-01', end = `${ym}-${pad(nd)}`;
   for (const st of (sid ? [site(sid)] : S.sites)) {
-    const carts = cartsOf(st.id);
     for (let i = 1; i <= nd; i++) {
       const d = `${ym}-${pad(i)}`; if (d > TODAY) break;
+      const carts = cartsOf(st.id, null, d);
       let miss = 0, any = false, noVer = false;
       for (const c of carts) {
         const r = dIdx.get(`${st.id}|${d}|${c.no}`);
@@ -309,7 +313,7 @@ function seed() {
       const evs = Array.from({length: 2 + Math.floor(rnd()*3)}, () => ({day: 1 + Math.floor(rnd()*(pnd - 6)), cart: String(1 + Math.floor(rnd()*st.contract)), dur: 1 + Math.floor(rnd()*4), code: String(1 + Math.floor(rnd()*4))})).sort((a, b) => a.day - b.day);
       for (const e of evs) {
         const date = `${pym}-${pad(e.day)}`, done = `${pym}-${pad(e.day + e.dur)}`, sy = SYM[e.code];
-        const rep = cartsOf(st.id, 'spare').map(c => c.no).find(n => !busy[n] || busy[n] <= date) || '';
+        const rep = cartsOf(st.id, 'spare', date).map(c => c.no).find(n => !busy[n] || busy[n] <= date) || '';
         if (rep) busy[rep] = done;
         const id = nextNo('059', st.id, date);
         S.bd.push({id, site:st.id, cart:e.cart, date, code:e.code, usage:'รถให้บริการ', fail:FAIL[Math.floor(rnd()*3)], symptom:sy[Math.floor(rnd()*sy.length)], reporter:REP[st.id], repCart:rep, techDate:date, techName:TECH, doneDate:done, doneTech:TECH, noon:false, remark:'', by:'ข้อมูลสาธิต', ts:''});
@@ -399,7 +403,7 @@ const issRow = i => `<div class="iss"><span class="chip ${i.sev === 'high' ? 'r'
 function initDraft() {
   const key = sel.site + '|' + sel.date; if (draftKey === key) return;
   draft = {}; meta = {checker:'', verifier:''};
-  for (const c of cartsOf(sel.site)) {
+  for (const c of cartsOf(sel.site, null, sel.date)) {
     const r = dIdx.get(`${sel.site}|${sel.date}|${c.no}`), ob = bdOpenFor(sel.site, c.no, sel.date)[0];
     draft[c.no] = r ? r.code : ob ? (ob.code || '4') : '';
     if (r) { meta.checker = meta.checker || r.checker || ''; meta.verifier = meta.verifier || r.verifier || ''; }
@@ -408,7 +412,7 @@ function initDraft() {
 }
 function vDaily() {
   initDraft();
-  const carts = cartsOf(sel.site), lock = isLocked(sel.site, sel.date);
+  const carts = cartsOf(sel.site, null, sel.date), lock = isLocked(sel.site, sel.date);
   const done = carts.filter(c => draft[c.no]).length, bad = carts.filter(c => draft[c.no] && draft[c.no] !== 'ok').length;
   const saved = carts.some(c => dIdx.has(`${sel.site}|${sel.date}|${c.no}`));
   return `<h1>ตรวจเช็คสภาพรถประจำวัน</h1><p class="sub">FM-BR-062 Rev.04 · <span id="dCnt">ลงผลครบ ${done}/${carts.length} คัน · ผิดปกติ ${bad} คัน</span> · ${saved ? 'บันทึกแล้ว แก้ไขได้' : 'ยังไม่บันทึก'}${lock ? ' · <span class="chip r">เดือนนี้ปิดแล้ว แก้ไม่ได้</span>' : ''}</p>
@@ -447,16 +451,20 @@ function labelModal(no) {
   : `<p>เบอร์ปัจจุบัน <b>${h(c.label)}</b> — ถ้าผิด แจ้งแอดมินหรือผู้จัดการให้แก้</p>`}
   ${['admin','mgr'].includes(U.role) ? `<hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><h3 style="margin:0 0 6px">นำรถคันนี้ออกจากสนาม</h3>
   <p class="sm mut">ใช้เมื่อรถไม่ได้อยู่ในสนามนี้ (ไม่มีจริง ย้ายสนาม ส่งคืน) ประวัติเดิมของรถยังเก็บไว้ ระบบบันทึกชื่อผู้นำออกและเหตุผล</p>
-  <label class="f">เหตุผล<input id="rmW" placeholder="เช่น ไม่มีรถคันนี้ในสนาม / ย้ายไปสนามอื่น"></label>
+  <div class="fg"><label class="f">ออกจากสนามตั้งแต่วันที่<input id="rmD" type="date" value="${TODAY}"></label>
+  <label class="f">เหตุผล<input id="rmW" placeholder="เช่น ให้เช่าที่สนามอื่น / ไม่มีรถคันนี้ในสนาม"></label></div>
+  <p class="sm mut">บันทึก 062 ก่อนวันนี้ยังนับรถคันนี้ตามเดิม ตั้งแต่วันนี้ไปรถจะไม่ขึ้นในใบ 062 และไม่นับในความพร้อมใช้ ถ้าไม่เคยมีในสนามเลย ให้ใส่วันที่เริ่มบันทึก</p>
   <div class="bar" style="margin-top:10px"><button class="btn ghost red" data-act="removeCart" data-c="${h(c.no)}">นำออกจากสนาม</button></div>` : ''}`);
 }
 async function removeCart(no) {
   if (!need(['admin','mgr'], 'การนำรถออก')) return;
   const c = cartInfo(sel.site, no); if (!c.no) return;
   const why = ($('#rmW')?.value || '').trim(); if (why.length < 4) return toast('กรุณาระบุเหตุผล', true);
-  const ob = S.bd.filter(b => b.site === sel.site && b.cart === no && !b.doneDate);
-  if (ob.length) return toast(`รถคันนี้มีใบ 059 ค้างอยู่ (${ob.map(b => b.id).join(', ')}) ต้องปิดหรือลบใบก่อน`, true);
-  await save('carts', [{...c, active:false, removedAt:new Date().toISOString(), removedBy:U.name, removedWhy:why}], `นำรถออกจากสนาม ${c.label || c.serial || c.no}`, why);
+  const out = $('#rmD').value || TODAY;
+  const ob = S.bd.filter(b => b.site === sel.site && b.cart === no && (!b.doneDate || b.doneDate >= out));
+  if (ob.length) return toast(`รถคันนี้มีใบ 059 ที่ยังเปิดอยู่หลังวันที่ออก (${ob.map(b => b.id).join(', ')}) ต้องปิดหรือลบใบก่อน`, true);
+  const after = S.daily.filter(r => r.site === sel.site && r.cart === no && r.date >= out).length;
+  await save('carts', [{...c, active:false, outFrom:out, removedAt:new Date().toISOString(), removedBy:U.name, removedWhy:why}], `นำรถออกจากสนาม ${c.label || c.serial || c.no} ตั้งแต่ ${thD(out)}`, why + (after ? ` · มีบันทึก 062 หลังวันออก ${after} วันที่ไม่นับแล้ว` : ''));
   close(); toast('นำรถออกจากสนามแล้ว'); render();
 }
 function addCartModal() {
@@ -467,6 +475,7 @@ function addCartModal() {
   <label class="f">รุ่นรถ<input id="acM" placeholder="เช่น PRECEDENT 2 seater"></label>
   <label class="f">สี<input id="acC"></label>
   <label class="f">ประเภท<select id="acR"><option value="contract">รถตามสัญญา</option><option value="spare">รถสำรอง</option></select></label>
+  <label class="f">เข้าสนามตั้งแต่วันที่<input id="acD" type="date" value="${TODAY}"></label>
   <label class="f">เหตุผล<input id="acW" placeholder="เช่น รถเข้าสนามใหม่ / ตกหล่นจากทะเบียน"></label></div>
   <div class="bar" style="margin-top:14px"><button class="btn" data-act="saveNewCart">เพิ่มรถ</button></div>`);
 }
@@ -478,8 +487,8 @@ async function saveNewCart() {
   const old = all.find(c => (c.serial || c.no) === serial);
   if (old && old.active !== false && old.active !== 'false') return toast('รถ Serial นี้มีอยู่ในสนามแล้ว', true);
   if (label && cartsOf(sid).some(c => (c.label || '').toLowerCase() === label.toLowerCase())) return toast(`เบอร์ ${label} ใช้กับรถคันอื่นแล้ว`, true);
-  const row = old ? {...old, active:true, label:label || old.label || '', model:$('#acM').value.trim() || old.model, color:$('#acC').value.trim() || old.color, role:$('#acR').value, removedAt:'', removedBy:'', removedWhy:''}
-    : {id:`${sid}-${serial}`, site:sid, no:serial, serial, label, model:$('#acM').value.trim(), color:$('#acC').value.trim(), role:$('#acR').value, active:true};
+  const row = old ? {...old, active:true, label:label || old.label || '', model:$('#acM').value.trim() || old.model, color:$('#acC').value.trim() || old.color, role:$('#acR').value, inFrom:old.inFrom || '', outFrom:'', removedAt:'', removedBy:'', removedWhy:''}
+    : {id:`${sid}-${serial}`, site:sid, no:serial, serial, label, model:$('#acM').value.trim(), color:$('#acC').value.trim(), role:$('#acR').value, inFrom:$('#acD').value || TODAY, active:true};
   await save('carts', [row], `${old ? 'นำรถกลับเข้าสนาม' : 'เพิ่มรถ'} ${label || serial}`, why);
   close(); toast('เพิ่มรถแล้ว'); render();
 }
@@ -501,7 +510,7 @@ async function saveDaily() {
   if (!meta.checker) return toast('กรุณาลงชื่อผู้ตรวจเช็ค', true);
   dWhy = '';
   if (S.daily.some(r => r.site === sel.site && r.date === sel.date)) { dWhy = ($('#dWhy')?.value || '').trim(); if (!dWhy) return toast('ใบ 062 วันนี้บันทึกไปแล้ว การแก้ไขต้องระบุเหตุผล', true); }
-  const carts = cartsOf(sel.site), d = sel.date;
+  const carts = cartsOf(sel.site, null, sel.date), d = sel.date;
   const empty = carts.filter(c => !draft[c.no]);
   if (empty.length) return toast(`ยังไม่ได้ลงผล ${empty.length} คัน (${empty.slice(0,6).map(c => c.no).join(', ')}${empty.length > 6 ? '…' : ''})`, true);
   const conf = carts.filter(c => draft[c.no] === 'ok' && bdOpenFor(sel.site, c.no, d).length);
@@ -534,7 +543,7 @@ async function confirmBatch() {
 let dWhy = '';
 async function commitDaily(newBd) {
   if (newBd.length) await save('bd', newBd, 'เปิดใบ 059 จากการตรวจ 062');
-  const rows = cartsOf(sel.site).map(c => ({id:`${sel.site}|${sel.date}|${c.no}`, site:sel.site, date:sel.date, cart:c.no, code:draft[c.no], checker:meta.checker, verifier:meta.verifier}));
+  const rows = cartsOf(sel.site, null, sel.date).map(c => ({id:`${sel.site}|${sel.date}|${c.no}`, site:sel.site, date:sel.date, cart:c.no, code:draft[c.no], checker:meta.checker, verifier:meta.verifier}));
   const old = S.daily.filter(r => r.site === sel.site && r.date === sel.date);
   const was = old.length ? ` (เดิม: ผู้ตรวจ ${old[0].checker || '-'} / ผู้ทวนสอบ ${old[0].verifier || '-'} · ผิดปกติ ${old.filter(r => r.code !== 'ok').length} คัน)` : '';
   await save('daily', rows, old.length ? 'แก้ไข FM-BR-062' : 'บันทึก FM-BR-062', old.length ? dWhy + was : '');
@@ -735,7 +744,7 @@ function vSum() {
   <div class="bar" style="margin-top:-6px${LEG().length ? '' : ';display:none'}"><span class="sm mut">ข้อมูลเดิมจากไฟล์ Excel:</span>${[...new Set(LEG().map(l => l.ym))].sort().map(m => `<button class="chip ${m === ym ? '' : 'n'}" style="cursor:pointer;border:0;min-height:32px" data-act="goYm" data-ym="${m}">${TH_MS[+m.slice(5,7)-1]} ${(+m.slice(0,4)+543)%100}</button>`).join('')}<button class="btn ghost" data-act="csv">ดาวน์โหลด CSV</button></div>
   <div class="note">สูตร: ไม่พร้อมใช้ = จำนวนรถตามสัญญาที่มีใบ 059 เปิดอยู่ · พร้อมใช้ = สัญญา − ไม่พร้อมใช้ · % = (พร้อมใช้ + รถทดแทนที่ใช้แทนจริง) ÷ สัญญา ไม่เกิน 100% · รถสำรองนับเป็นรถทดแทนเฉพาะวันที่ถูกผูกกับใบ 059</div>
   ${S.sites.map(st => {
-    const A = Array.from({length:nd}, (_, i) => { const d = `${ym}-${pad(i+1)}`; return d > TODAY ? null : {d, ...avail(st.id, d), chk: cartsOf(st.id).filter(c => dIdx.has(`${st.id}|${d}|${c.no}`)).length}; });
+    const A = Array.from({length:nd}, (_, i) => { const d = `${ym}-${pad(i+1)}`; return d > TODAY ? null : {d, ...avail(st.id, d), chk: cartsOf(st.id, null, d).filter(c => dIdx.has(`${st.id}|${d}|${c.no}`)).length}; });
     const val = A.filter(Boolean), avg = val.length ? val.reduce((s, a) => s + a.pct, 0) / val.length : 0;
     const L = legacyFor(st.id, ym), live = S.bd.some(b => b.site === st.id && b.date.startsWith(ym)) || S.daily.some(r => r.site === st.id && r.date.startsWith(ym));
     if (L && !live) return `<h2>${h(st.name)} <span class="chip a">ข้อมูลเดิมจากไฟล์ Excel</span></h2>${legacyBlock(st, L)}`;
@@ -870,17 +879,18 @@ const MARK = {p:'/', o:'O', f:'O', x:'X', n:'–'};
 const carNo = c => c ? (c.label || (c.no && c.no !== c.serial ? c.no : '')) : ''; // เบอร์รถจริง (ว่างถ้ายังใช้ Serial เป็นรหัส)
 
 function f062(sid, ym) {
-  const st = site(sid), nd = daysIn(ym), per = 18, pages = chunk(cartsOf(sid), per), N = pages.length;
+  const st = site(sid), nd = daysIn(ym), per = 18, pages = chunk(cartsInMonth(sid, ym), per), N = pages.length;
   const day = i => `${ym}-${pad(i)}`;
   const recs = Array.from({length:31}, (_, i) => i < nd ? S.daily.find(r => r.site === sid && r.date === day(i+1)) : null);
   const lk = S.locks.find(l => l.id === `${sid}|${ym}`);
   const mk = (c, i) => {
     if (i >= nd) return '<td class="na"></td>';
+    if (!onSite(c, day(i+1))) return '<td class="na">–</td>';
     const r = dIdx.get(`${sid}|${day(i+1)}|${c.no}`);
     if (!r) return '<td></td>';
     return r.code === 'ok' ? '<td>✓</td>' : r.code === 'o' ? '<td class="red b">○</td>' : `<td class="red b">${h(r.code)}</td>`;
   };
-  const remark = c => S.bd.filter(b => b.site === sid && b.cart === c.no && b.date.startsWith(ym)).map(b => b.id).join(', ');
+  const remark = c => [...S.bd.filter(b => b.site === sid && b.cart === c.no && b.date.startsWith(ym)).map(b => b.id), ...(c.outFrom && c.outFrom.startsWith(ym) ? [`ออกจากสนาม ${thD(c.outFrom)}${c.removedWhy ? ' (' + c.removedWhy + ')' : ''}`] : []), ...(c.inFrom && c.inFrom.startsWith(ym) ? [`เข้าสนาม ${thD(c.inFrom)}`] : [])].join(', ');
   const sig = (lab, f) => `<tr style="height:15mm"><td colspan="3" class="r xs">${lab}</td>${recs.map(r => `<td>${r && f(r) ? `<span class="vt">${h(short(f(r)))}</span>` : ''}</td>`).join('')}<td></td></tr>`;
   return pages.map((cs, p) => `<section class="pg land"><table>
   <colgroup><col style="width:7mm"><col style="width:12mm"><col style="width:25mm">${'<col>'.repeat(31)}<col style="width:38mm"></colgroup>
@@ -1235,9 +1245,9 @@ function userModal() {
 const ACT = {
   close, user:userModal,
   saveUser: () => { const n = $('#uN').value.trim(); if (!n) return toast('กรุณาระบุชื่อ', true); U = {name:n, role:$('#uR').value}; lsSet('bg-user', JSON.stringify(U)); close(); render(); },
-  setCode: a => { if (isLocked(sel.site, sel.date)) return; draft[a.dataset.c] = a.dataset.k; { const cs = cartsOf(sel.site), dn = cs.filter(c => draft[c.no]).length, bd = cs.filter(c => draft[c.no] && draft[c.no] !== 'ok').length, sub = document.getElementById('dCnt'); if (sub) sub.textContent = `ลงผลครบ ${dn}/${cs.length} คัน · ผิดปกติ ${bd} คัน`; const bb = document.querySelector('.bar .btn[data-act=allOk][style]'); if (bb) bb.textContent = `✓ กดปกติทั้งหมด (${cs.length - dn} คันที่ยังว่าง)`; } const seg = a.parentElement; seg.querySelectorAll('button').forEach(b => { const on = b === a; b.className = on ? 'on k' + b.dataset.k : ''; b.setAttribute('aria-pressed', on); }); },
-  clearDraft: () => { meta.checker = $('#chk').value; meta.verifier = $('#ver').value; cartsOf(sel.site).forEach(c => { if (!dIdx.has(`${sel.site}|${sel.date}|${c.no}`) && !bdOpenFor(sel.site, c.no, sel.date).length) draft[c.no] = ''; }); render(); },
-  allOk: () => { cartsOf(sel.site).forEach(c => { if (!draft[c.no]) draft[c.no] = 'ok'; }); meta.checker = $('#chk').value; meta.verifier = $('#ver').value; render(); },
+  setCode: a => { if (isLocked(sel.site, sel.date)) return; draft[a.dataset.c] = a.dataset.k; { const cs = cartsOf(sel.site, null, sel.date), dn = cs.filter(c => draft[c.no]).length, bd = cs.filter(c => draft[c.no] && draft[c.no] !== 'ok').length, sub = document.getElementById('dCnt'); if (sub) sub.textContent = `ลงผลครบ ${dn}/${cs.length} คัน · ผิดปกติ ${bd} คัน`; const bb = document.querySelector('.bar .btn[data-act=allOk][style]'); if (bb) bb.textContent = `✓ กดปกติทั้งหมด (${cs.length - dn} คันที่ยังว่าง)`; } const seg = a.parentElement; seg.querySelectorAll('button').forEach(b => { const on = b === a; b.className = on ? 'on k' + b.dataset.k : ''; b.setAttribute('aria-pressed', on); }); },
+  clearDraft: () => { meta.checker = $('#chk').value; meta.verifier = $('#ver').value; cartsOf(sel.site, null, sel.date).forEach(c => { if (!dIdx.has(`${sel.site}|${sel.date}|${c.no}`) && !bdOpenFor(sel.site, c.no, sel.date).length) draft[c.no] = ''; }); render(); },
+  allOk: () => { cartsOf(sel.site, null, sel.date).forEach(c => { if (!draft[c.no]) draft[c.no] = 'ok'; }); meta.checker = $('#chk').value; meta.verifier = $('#ver').value; render(); },
   saveDaily, confirmBatch,
   openBd: a => bdModal(a.dataset.id), newBd: () => bdModal(null, {site:sel.fSite || sel.site}),
   saveBd: a => saveBd(a.dataset.id),
